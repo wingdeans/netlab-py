@@ -1,0 +1,199 @@
+import json
+from datetime import date, datetime
+from decimal import Decimal
+
+
+DATE_FIELDS = {
+    # Class
+    'cls_end_date', 'cls_start_date',
+
+    # System
+    'sys_lic_exp_date', 'sys_sdn_release_date',
+
+    # Reservation
+    'local_ymd',
+}
+
+DATETIME_FIELDS = {
+    # HDR
+    'time', 'hdr_time',
+
+    # System
+    'sys_maint_ends',
+
+    # User
+    'acc_last_login', 'acc_session_time_started', 'acc_time_created', 'acc_time_last_access',
+
+    # Pod
+    'time', 'vh_bios_date', 'vh_date_modified', 'vh_date_tested', 'vm_date_added', 'vh_date_added',
+    'pod_dyn_vlan', 'vm_date_added',
+
+    # Reservation
+    'res_active_time', 'res_attend_time', 'res_end', 'res_post_time', 'res_preload_time',
+    'res_start', 'utc', 'local', 'time_in_local', 'time_in_utc', 'time_out_local', 'time_out_utc',
+    'res_end_utc', 'res_start_utc', 'start_time', 'end_time', 'end', 'start',
+
+    # VM
+    'vdc_date_added', 'vdc_date_tested', 'vh_bios_date', 'vh_date_added', 'vh_date_modified', 'vh_date_tested',
+    'vm_date_added',
+}
+
+BOOLEAN_FIELDS = {
+    # Class
+    'cls_change_ex', 'cls_no_delete', 'cls_retain_ilt', 'cls_retain_st', 'cls_self_sched', 'cls_team_sched', 'lead',
+
+    # System
+    'sys_logins_enabled',
+
+    # User
+    'acc_can_login', 'acc_pw_change', 'acc_sys', 'test_taken', 'com_enabled',
+    'enabled', 'logout', 'changed',
+
+    # Pod
+    'pod_acl_enabled', 'pod_auto_net_enabled', 'pod_auto_net_host_setup', 'pod_auto_net_host_teardown',
+    'pod_managed', 'pt_removable', 'pc_online', 'pc_revert_to_scrub', 'pc_vnc_use_copy_rect',
+    'vh_online', 'vh_pra_enabled', 'vm_auto_display', 'vm_auto_network', 'vm_auto_settings', 'vm_sanity_checks',
+    'pc_revert_to_scrub', 'pc_vnc_use_copy_rect', 'vh_pra_enabled', 'vm_auto_display', 'vm_auto_network',
+    'vm_auto_settings', 'vm_sanity_checks', 'pt_removable', 'pod_managed',
+
+    # Reservation
+    'res_done', 'res_is_active', 'tz_is_dst',
+
+    # VM
+    'notify_progress', 'notify_complete', 'vh_online', 'vh_pra_enabled',
+}
+
+DECIMAL_FIELDS = {
+    # System
+    'gnice_pct', 'guest_pct', 'idle_pct', 'iowait_pct', 'irq_pct', 'nice_pct', 'soft_pct',
+    'steal_pct', 'sys_pct', 'usr_pct', 'uptime_sec', 'used_pct'
+}
+
+INT_FIELDS = {
+    # Class
+    'cls_max_slots_per_res', 'cls_min_hours_btw_res', 'cls_retain_period', 'com_id' 'cls_id', 'acc_id',
+
+    # Lab
+    'con_build', 'con_fs_id', 'con_trustee', 'ex_index', 'ex_minutes', 'ex_fs_id',
+
+    # Pod
+    'acc_id', 'pod_id', 'pod_csw_base_port', 'pod_csw_base_vlan', 'pod_csw_id', 'pod_id', 'pod_id_avail_count',
+    'pod_id_base', 'pod_id_range_min', 'pod_id_range_max', 'pod_osm_enabled', 'non_osm_pod_count', 'pod_vlan_pool_size',
+    'sys_total_pod_count', 'clone_vh_id', 'pl_index', 'dev_id', 'line', 'pc_id', 'pev_id', 'pod_id', 'res_id',
+    'severity', 'device_count', 'pt_apc_port_count', 'pt_as_port_count', 'pt_build', 'pt_csw_port_count', 'pt_pod_max',
+    'pt_vlan_pool', 'remote_pc_count', 'pod_res_id', 'pc_pod_id', 'pc_pod_index', 'pc_vnc_port', 'pl_index', 'vdc_id',
+    'vh_cpu_cores', 'vh_cpu_mhz', 'vh_cpu_threads', 'vh_cpu_threads', 'vh_id', 'vh_memory_mb', 'vh_pra_max_cpu',
+    'vh_pra_max_mem_mb', 'vh_pra_max_vm', 'vhg_id', 'vm_alloc_cpu_n', 'vm_alloc_mem_mb', 'vm_child_count', 'vm_id',
+    'vm_parent_id', 'vm_runtime_vh_id', 'pt_apc_port_count', 'pt_as_port_count', 'pt_build', 'pt_csw_port_count',
+    'pt_index', 'pt_pod_max', 'pt_vlan_pool', 'remote_pc_count', 'pt_apc_port_count', 'pt_as_port_count',
+    'pt_csw_port_count', 'pt_index', 'pt_pod_max', 'pt_vlan_pool', 'remote_pc_count',
+
+    # Reservation
+    'acc_com_id', 'acc_id', 'cls_div_id', 'cls_id', 'pod_id', 'res_acc_id', 'res_cls_id', 'res_com_id', 'res_flags',
+    'res_id', 'res_init_fail', 'res_minutes', 'res_pod_id', 'res_remaining_sec', 'res_id', 'res_minutes', 'serial',
+    'slot_minutes', 'acc_com_id', 'cls_div_id', 'cls_id', 'pod_id', 'res_acc_id', 'res_cls_id', 'res_com_id',
+    'res_flags', 'res_init_fail', 'res_minutes', 'res_pod_id', 'active_reservations', 'completed_reservations',
+    'future_reservations', 'pods_in_use', 'total_reservations', 'days', 'hours', 'minutes', 'months', 'local_day',
+    'local_day_of_week', 'local_hour_12', 'local_hour_24', 'local_minute', 'local_second', 'local_year', 'tz_id',
+    'tz_id_in', 'tz_id_out',
+
+    # System
+    'cpu_n', 'free_b', 'avail_b', 'total_b', 'used_b',
+
+    # User
+    'acc_id', 'acc_fs_id', 'acc_logins', 'com_id', 'tz_id', 'com_alt_banner_height', 'com_alt_banner_width',
+    'com_max_slots_per_res', 'com_min_hours_btw_res', 'active', 'logouts', 'acc_fs_id', 'acc_maint_notify',
+    'acc_session_tx_number', 'acc_sys', 'acc_session_tx_number',
+
+    # VM
+    'progress', 'vdc_id', 'vh_id', 'vh_cpu_cores', 'vh_cpu_count', 'vh_cpu_mhz', 'vh_cpu_threads', 'vh_memory_mb',
+    'vh_pra_max_cpu', 'vh_pra_max_mem_mb', 'vh_pra_max_vm', 'vm_id', 'pc_id', 'pc_pod_id', 'pc_vm_id', 'vdc_id',
+    'vh_id', 'vhg_id', 'vm_alloc_cpu_n', 'vm_alloc_mem_mb', 'vm_child_count', 'vm_parent_id',
+}
+
+
+def deserialize(data):
+    return json.loads(data, object_hook=process)
+
+
+def process(obj):
+    for field, value in obj.items():
+        if field in DATE_FIELDS:
+            obj[field] = to_date(value)
+        if field in DATETIME_FIELDS:
+            obj[field] = to_datetime(value)
+        if field in BOOLEAN_FIELDS:
+            obj[field] = to_bool(value)
+        if field in DECIMAL_FIELDS:
+            obj[field] = to_decimal(value)
+        if field in INT_FIELDS:
+            obj[field] = to_int(value)
+    return obj
+
+
+def to_date(value):
+    if value:
+        return datetime.strptime(value, '%Y-%m-%d').date()
+    else:
+        return None
+
+
+def to_datetime(value):
+    if value:
+        try:
+            return datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+        except ValueError:
+            # rarely timestamps include microseconds. catch and process those
+            return datetime.strptime(value, '%Y-%m-%d %H:%M:%S.%f')
+    else:
+        return None
+
+
+def to_bool(value):
+    truth_values = ('1', 'true', 'yes')
+    normalized_value = str(value).lower()
+    return normalized_value in truth_values
+
+
+def to_decimal(value):
+    if value:
+        return Decimal(value)
+    else:
+        return None
+
+
+def to_int(value):
+    if value:
+        return int(value)
+    else:
+        return None
+
+
+def serialize(data, pretty=False):
+    extra_args = {}
+    if pretty:
+        extra_args['indent'] = 2
+        extra_args['sort_keys'] = True
+    return json.dumps(data, default=default, **extra_args)
+
+
+def default(obj):
+    if isinstance(obj, date):
+        return from_datetime(obj)
+    if isinstance(obj, datetime):
+        return from_datetime(obj)
+    if isinstance(obj, Decimal):
+        return from_decimal(obj)
+    return obj
+
+
+def from_date(value):
+    return value.strftime("%Y-%m-%d")
+
+
+def from_datetime(value):
+    return value.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def from_decimal(value):
+    return str(value)
