@@ -9,6 +9,10 @@ class InvalidConfig(Exception):
     """Config is not readable or contains errors."""
 
 
+class InvalidVersion(Exception):
+    """The remote API version is not compatible."""
+
+
 class NetlabError(Exception):
     """Base error from NETLAB+ api."""
     str_error = "E_NETLAB_ERROR"

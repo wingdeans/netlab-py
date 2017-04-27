@@ -165,11 +165,11 @@ class PodApiMixin:
         pod_id
             Unique pod identifier.
         pod_managed
-            Is this pod managed?
+            Pod is managed.
         pod_name
             Pod name.
         pod_origin
-            Where is the pod originate?
+            Pod origin.
         pod_res_id
             Current pod reservation identifier.
         pod_task_type
@@ -211,11 +211,11 @@ class PodApiMixin:
         pt_org
             Pod design organization.
         pt_origin
-            Where did the pod type originate?
+            Pod type origin.
         pt_pod_max
             Max pod count of this type.
         pt_removable
-            Is this pod type removable?
+            Pod type is removable.
         pt_tabs
             Pod type tabs enabled.
         pt_url
@@ -226,6 +226,8 @@ class PodApiMixin:
             List of remote PCs in pod type with their expanded properties. See Remote PC table below.
         remote_pc_count
             Count of remote PCs in pod type.
+        reservations
+            The number of reservations scheduled or in progress for this pod.
         sched_image
             Scheduler image URL.
         """
@@ -302,7 +304,7 @@ class PodApiMixin:
         pc_online
             PC online.
         pc_origin
-            Where did this PC originate from?
+            PC origin.
         pc_os_id
             PC operating system identifier.
         pc_os_name
@@ -381,7 +383,7 @@ class PodApiMixin:
         vh_name
             Virtual host hostname.
         vh_online
-            Is the virtual host online?
+            Virtual host is online.
         vh_os_build
             Operating system build number.
         vh_os_description
@@ -397,7 +399,7 @@ class PodApiMixin:
         vh_outside_ipv4_addr
             Outside interface ipv4 address.
         vh_pra_enabled
-            Is Proactive resource awareness enabled?
+            Proactive resource awareness is enabled.
         vh_pra_max_cpu
             Max number of CPUs for PRA.
         vh_pra_max_mem_mb

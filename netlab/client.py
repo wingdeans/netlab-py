@@ -33,6 +33,7 @@ class Client(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, Us
         self.connection = connection_class(self.config.user, self.config.token, self.config.host, self.config.port,
                                            socket_timeout=self.config.timeout)
         self.connection.connect()
+        self._get_server_version()
 
     def __repr__(self):
         return "NetlabClient<system={system},user={user},host={host}>".format(
@@ -134,3 +135,6 @@ class Client(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, Us
 
     def task_check(self, task_id):
         return self.call('task.check', task_id=task_id)
+
+    def _get_server_version(self):
+        self._server_version = self.call('system.status.get')['sys_sdn_version']

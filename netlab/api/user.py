@@ -5,7 +5,10 @@ class UserApiMixin:
                                'acc_logins', 'acc_privs', 'acc_pw_change', 'acc_session_time_started', 'acc_sort_name',
                                'acc_sys', 'acc_time_created', 'acc_time_last_access', 'acc_type', 'acc_user_id',
                                'acc_uuid', 'com_id', 'tz_id']
-    user_account_get_props = user_account_list_props + ['com_full_name', 'tz_iana', 'tz_name']
+    user_account_get_props = user_account_list_props + ['com_full_name', 'tz_iana', 'tz_name', 'acc_nlx_terms',
+                                                        'acc_npd_terms', 'acc_pw_console', 'acc_pw_enable',
+                                                        'accman_list_com_id', 'date_format', 'time_format',
+                                                        'first_weekday', 'page_length']
 
     user_account_privs = ['COMWIDE', 'SYSWIDE', 'POD_DESIGNER', 'LAB_DESIGNER']
 
@@ -153,7 +156,13 @@ class UserApiMixin:
             Number of account logins.
         acc_privs
             Supplemental account privileges for instructors only.
-            **('COMWIDE', 'SYSWIDE', 'POD_DESIGNER', 'LAB_DESIGNER')**
+
+            ================= ===
+            **COMWIDE**       Community Administrator
+            **SYSWIDE**       Systemwide Administrator
+            **POD_DESIGNER**  Allows use of Pod Designer.
+            **LAB_DESIGNER**  Allows use of Lab Designer.
+            ================= ===
         acc_pw_change
             Force user to change password.
         acc_session_time_started
@@ -182,6 +191,43 @@ class UserApiMixin:
             Time zone identifier.
         tz_name
             Time zone name.
+        acc_nlx_terms
+            Lab designer terms and conditions acknowleged.
+        acc_npd_terms
+            Pod designer terms and conditions acknowleged.
+        acc_pw_console
+            Instructor's lab device console password.
+        acc_pw_enable
+            Instructor's lab device enable password.
+        accman_list_com_id
+            Persist account manager community selection in list view (admin and syswide).
+        date_format
+            Date format preference.
+
+            =============== ===
+            **ISO**         YYYY-MM-DD
+            **DMY_SLASH**   DD/MM/YYYY
+            **DMY_HYPHEN**  DD-MM-YYYY
+            **DMY_DOT**     DD.MM.YYYY
+            **DMY_SPACE**   DD MM YYYY
+            **DD_MMM_YYYY** DD-Mon-YYYY
+            **MDY_SLASH**   MM/DD/YYYY
+            **DAY_MDY**     Day Mon D, YYYY
+            **CHINESE**     YYYY M D
+            **JAPANESE**    YYYY MM DD
+            =============== ===
+        time_format
+            Time format preference.
+
+            =============== ===
+            **24**          24 Hour
+            **12**          12 hour (am/pm)
+            =============== ===
+        first_weekday
+            First day of week preference. An integer from 0 - 6 mapping to Sunday - Saturday.
+        page_length
+            The number of items to display in paginated lists. Possible values are *10, 25, 50, 100*. A value of
+            *-1* will disable pagination and return all items.
         """
         method = 'user.account.get'
 
@@ -194,9 +240,11 @@ class UserApiMixin:
 
     def user_account_add(self, *, com_id, acc_user_id, acc_password, acc_full_name, acc_type="S", acc_privs=None,
                          acc_display_name=None, acc_sort_name=None, acc_email=None, acc_can_login=True,
-                         acc_pw_change=True, cls_id=None, tz_id=11, **kwargs):
+                         acc_pw_change=True, cls_id=None, tz_id=11, date_format="ISO", time_format="24",
+                         first_weekday=0, page_length=25, **kwargs):
         """
-        Add a user account on the NETLAB system.
+        Add a user account on the NETLAB system. For accepted values see the properties documentation for
+        :meth:`~netlab.api.UserApiMixin.user_account_get`.
 
         :param int com_id: Community ID.
         :param str acc_user_id: User Account ID.
@@ -207,12 +255,15 @@ class UserApiMixin:
         :param bool acc_can_login: User can login. Defaults to True.
         :param bool acc_pw_change: Upon first login, force user to change password. Defaults to True.
         :param str acc_privs: Supplemental account privileges for instructors in list or tuple format.
-                              **('COMWIDE', 'SYSWIDE', 'POD_DESIGNER', 'LAB_DESIGNER')**
         :param str acc_display_name: Account name, people will see this name in discussions, messages, and comments.
         :param str acc_sort_name: Account name as it appears in sorted lists.
         :param str acc_email: Account email address.
-        :param int tz_id: Timezone identifier. Defaults to 11.
         :param int cls_id: Class ID. (If you want to add user directly to a class during account creation.)
+        :param int tz_id: Timezone identifier. Defaults to 11.
+        :param str date_format: Date format preference.
+        :param str time_format: Time format preference.
+        :param int first_weekday: First day of week preference.
+        :param int page_length: The number of items to display in paginated lists.
 
         :returns: On success, returns acc_id.
         :rtype: int
@@ -228,6 +279,10 @@ class UserApiMixin:
             'acc_can_login': acc_can_login,
             'acc_pw_change': acc_pw_change,
             'tz_id': tz_id,
+            'date_format': date_format,
+            'time_format': time_format,
+            'first_weekday': first_weekday,
+            'page_length': page_length
         }
 
         if acc_privs:
@@ -275,9 +330,11 @@ class UserApiMixin:
     def user_account_update(self, *, acc_id, acc_user_id=None, acc_type=None, acc_can_login=None,
                             acc_pw_change=None, acc_password=None, acc_privs=None, acc_full_name=None,
                             acc_display_name=None, acc_sort_name=None, acc_email=None,
-                            tz_id=None, **kwargs):
+                            tz_id=None, date_format=None, time_format=None, first_weekday=None,
+                            page_length=None, **kwargs):
         """
-        Update the user account.
+        Update the user account. For accepted values see the properties documentation for
+        :meth:`~netlab.api.UserApiMixin.user_account_get`.
 
         :param int acc_id: Account ID
 
@@ -287,12 +344,15 @@ class UserApiMixin:
         :param bool acc_pw_change: Force user to change password.
         :param str acc_password: Account password
         :param list acc_privs: Supplemental account privileges for instructors in list or tuple format.
-                               **('COMWIDE', 'SYSWIDE', 'POD_DESIGNER', 'LAB_DESIGNER')**
         :param str acc_full_name: Account full name.
         :param str acc_display_name: Account name people will see this name in discussions, messages and comments.
         :param str acc_sort_name: Account name as it appears in sorted lists.
         :param str acc_email: Account e-mail address.
         :param int tz_id: Timezone identifier.
+        :param str date_format: Date format preference.
+        :param str time_format: Time format preference.
+        :param int first_weekday: First day of week preference.
+        :param int page_length: The number of items to display in paginated lists.
 
         :returns: On success, returns 'OK'
         """
@@ -323,6 +383,14 @@ class UserApiMixin:
             params['acc_email'] = acc_email
         if tz_id:
             params['tz_id'] = tz_id
+        if date_format:
+            params['date_format'] = date_format
+        if time_format:
+            params['time_format'] = time_format
+        if first_weekday:
+            params['first_weekday'] = first_weekday
+        if page_length:
+            params['page_length'] = page_length
 
         params.update(kwargs)
         return self.call(method, **params)

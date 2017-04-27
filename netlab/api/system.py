@@ -1,3 +1,6 @@
+from ..decorators import minimum_version
+
+
 class SystemApiMixin:
     def system_status_get(self, **kwargs):
         """
@@ -38,6 +41,7 @@ class SystemApiMixin:
         method = "system.status.get"
         return self.call(method, **kwargs)
 
+    @minimum_version('17.1.3')
     def system_usage_cpu(self, **kwargs):
         """
         This method allows you to query NETLAB+ CPU usage.
@@ -74,6 +78,7 @@ class SystemApiMixin:
         method = "system.usage.cpu"
         return self.call(method, **kwargs)
 
+    @minimum_version('17.1.3')
     def system_usage_disk(self, **kwargs):
         """
         This method allows you to query NETLAB+ disk usage.
@@ -94,6 +99,7 @@ class SystemApiMixin:
         method = "system.usage.disk"
         return self.call(method, **kwargs)
 
+    @minimum_version('17.1.3')
     def system_usage_memory(self, **kwargs):
         """
         This method allows you to query NETLAB+ memory usage.

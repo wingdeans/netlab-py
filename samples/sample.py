@@ -1,5 +1,7 @@
-from netlab.client import Client
 import datetime
+
+from netlab.client import Client
+
 """
 The intent of this code is to help you, the NETLAB+ administrator, learn how you can use the
 NETLAB+ API to automate repetitive and tasks associate with administering NETLAB+. This sample
@@ -75,10 +77,8 @@ def pod_clone(src_pid=None, clone_pid_rng=None, clone_pname=None, pc_clone_specs
 
     pc_clone_specs=[{"clone_datastore":"datastore1", "clone_vh_name":"192.168.1.100"}]
 
-    TODO: JJ/TK: need to ensure that we give a best practice of for enumerating pods and pod naming conventions.
-
-
     """
+    # TODO: JJ/TK: need to ensure that we give a best practice of for enumerating pods and pod naming conventions.
     for pid in clone_pid_rng:
         print(datetime.datetime.now())
         output = tapi.pod_clone_task(source_pod_id=src_pid, clone_pod_id=pid, clone_pod_name=clone_pname+str(pid),
@@ -124,7 +124,7 @@ def pod_remove(pidrange, remove_vms="DISK"):
     This is comparable to selecting a pod from the NETLAB+ pod list and clicking "Delete".
 
     As with the web interface, you can what you do with the virtual machines when you
-    execute. The following is the list of valid paramters: 'NONE', 'LOCAL', 'DATACENTER', 'DISK'.
+    execute. The following is the list of valid parameters: 'NONE', 'LOCAL', 'DATACENTER', 'DISK'.
 
     - 'NONE':  Do not delete any VMs (they will remain in the NETLAB+ inventory)
     - 'LOCAL':  Remove VMs from NETLAB+ inventory only (VMs remains in datacenter)
@@ -144,7 +144,7 @@ def pod_remove(pidrange, remove_vms="DISK"):
             # Now we can remove the pod.
             result = tapi.pod_remove_task(pod_id=pid, remove_vms=remove_vms)
             removed_time = datetime.datetime.now()
-            print("Pod Removed: " + str(pid) + '\t' + result + "\t" + str(removed_time))
+            print("Pod Removed: " + str(pid) + '\t' + result['status'] + "\t" + str(removed_time))
     elif isinstance(pidrange, int):
         result = tapi.pod_state_change(pod_id=pidrange, state="OFFLINE")
         offline_time = datetime.datetime.now()
@@ -152,7 +152,7 @@ def pod_remove(pidrange, remove_vms="DISK"):
         # Now we can remove the pod.
         result = tapi.pod_remove_task(pod_id=pidrange, remove_vms=remove_vms)
         removed_time = datetime.datetime.now()
-        print("Pod Removed: " + str(pidrange) + '\t' + result + "\t" + str(removed_time))
+        print("Pod Removed: " + str(pidrange) + '\t' + result['status'] + "\t" + str(removed_time))
 
 
 def pod_online(pidrange):
@@ -255,8 +255,8 @@ def class_add(cls_name, com_id):
     cls_name: The name of the class
     com_id: The community ID that the class belongs to.
 
-    TODO: JJ: What if com_id is not known? - Can go to web gui and obtain?
     """
+    # TODO: JJ: What if com_id is not known? - Can go to web gui and obtain?
     result = tapi.class_add(cls_name=cls_name, com_id=com_id)
     print(result)
     return result

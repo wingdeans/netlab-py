@@ -110,8 +110,6 @@ class ReservationApiMixin:
             Class name.
         ex_id
             Lab exercise identifier.
-        ex_label
-            NOT SURE IF THIS IS USED ANYMORE???
         ex_name
             Lab exercise name.
         pod_desc
@@ -141,7 +139,7 @@ class ReservationApiMixin:
         res_config
             Initial configuration.
         res_done
-            Is the reservation done?
+            Reservation is done.
         res_end
             Timestamp scheduled end of reservation.
         res_ex_id
@@ -153,7 +151,7 @@ class ReservationApiMixin:
         res_init_fail
             Count of failures during initialization.
         res_is_active
-            Is the reservation active?
+            Reservation is active.
         res_minutes
             Count of minutes for reservation.
         res_pod_id
@@ -300,7 +298,7 @@ class ReservationApiMixin:
         res_config
             Initial configuration.
         res_done
-            Is the reservation done?
+            Reservation is done.
         res_end
             Timestamp scheduled end of reservation.
         res_ex_id
@@ -312,7 +310,7 @@ class ReservationApiMixin:
         res_init_fail
             Count of failures during initialization.
         res_is_active
-            Is the reservation active?
+            Reservation is active.
         res_minutes
             Count of minutes for reservation.
         res_pod_id
@@ -394,7 +392,7 @@ class ReservationApiMixin:
         tz_id
             Timezone identifier.
         tz_is_dst
-            Is timezone in Daylight Savings Time?
+            Timezone is in Daylight Savings Time.
         tz_name
             Name of the timezone.
         tz_olson

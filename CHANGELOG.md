@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [17.1.3.1] - 2017-04-27
+### Fixed
+- sample.py script for removing pods. Switched to use HDR result.
+
+### Added
+- User settings for `user_account_add`, `user_account_get`, `user_account_update`
+- Sample code for creating PRTG custom sensors for CPU, Disk and Memory usage
+- Server version checking. The system usage methods require a minimum server version.
+
 ## [17.1.3.0] - 2017-04-13
 ### Added
 - New methods `system.usage.cpu`, `system.usage.disk`, `system.usage.memory`

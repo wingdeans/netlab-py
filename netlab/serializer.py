@@ -48,6 +48,7 @@ BOOLEAN_FIELDS = {
     # User
     'acc_can_login', 'acc_pw_change', 'acc_sys', 'test_taken', 'com_enabled',
     'enabled', 'logout', 'changed',
+    'acc_nlx_terms', 'acc_npd_terms',
 
     # Pod
     'pod_acl_enabled', 'pod_auto_net_enabled', 'pod_auto_net_host_setup', 'pod_auto_net_host_teardown',
@@ -103,7 +104,7 @@ INT_FIELDS = {
     # User
     'acc_id', 'acc_fs_id', 'acc_logins', 'com_id', 'tz_id', 'com_alt_banner_height', 'com_alt_banner_width',
     'com_max_slots_per_res', 'com_min_hours_btw_res', 'active', 'logouts', 'acc_fs_id', 'acc_maint_notify',
-    'acc_session_tx_number', 'acc_sys', 'acc_session_tx_number',
+    'acc_session_tx_number', 'acc_sys', 'acc_session_tx_number', 'accman_list_com_id', 'first_weekday', 'page_length'
 
     # VM
     'progress', 'vdc_id', 'vh_id', 'vh_cpu_cores', 'vh_cpu_count', 'vh_cpu_mhz', 'vh_cpu_threads', 'vh_memory_mb',

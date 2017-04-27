@@ -8,6 +8,7 @@ netlab/auth.py
 netlab/client.py
 netlab/connection.py
 netlab/constants.py
+netlab/decorators.py
 netlab/serializer.py
 netlab/version.py
 netlab.egg-info/PKG-INFO
@@ -38,3 +39,6 @@ netlab/errors/vm.py
 samples/recurring_reservations.py
 samples/sample.py
 samples/user_import_csv.py
+samples/PRTG/netlab_system_usage_cpu.py
+samples/PRTG/netlab_system_usage_disk.py
+samples/PRTG/netlab_system_usage_memory.py

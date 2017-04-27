@@ -5,7 +5,7 @@ import click
 
 from .utils import client, output
 from ..constants import NL_OK
-from ..errors.common import NetlabError
+from ..errors.common import InvalidVersion, NetlabError
 from ..serializer import serialize
 
 
@@ -14,8 +14,7 @@ from ..serializer import serialize
 @click.argument('method', nargs=1)
 @click.argument('arguments', nargs=-1)
 @click.option('--system', default='default', help="NETLAB+ system to communicate with.")
-@click.option('--output', 'output_type', default='table', help="Change the output format. "
-                                                               "[table, csv, tsv, json, var] ")
+@click.option('--output', 'output_type', default='table', type=click.Choice(['table', 'csv', 'tsv', 'json', 'var']))
 def api(ctx, method, arguments, system, output_type):
     """ Communicate with a remote NETLAB+ server API"""
     try:
@@ -40,7 +39,7 @@ def api(ctx, method, arguments, system, output_type):
 
     try:
         results = api_method(**api_arguments)
-    except (TypeError, NetlabError) as err:
+    except (TypeError, NetlabError, InvalidVersion) as err:
         results = None
         click.secho("{}: {}".format(type(err).__name__, err), fg='red')
         click.echo("Please check the documentation for help.")

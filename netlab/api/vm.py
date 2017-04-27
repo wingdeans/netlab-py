@@ -149,7 +149,7 @@ class VmApiMixin:
         vh_name
             Virtual host hostname.
         vh_online
-            Is the virtual host online?
+            Virtual host is online.
         vh_os_build
             Operating system build number.
         vh_os_description
@@ -165,7 +165,7 @@ class VmApiMixin:
         vh_outside_ipv4_addr
             Outside interface ipv4 address.
         vh_pra_enabled
-            Is Proactive resource awareness enabled?
+            Proactive resource awareness is enabled.
         vh_pra_max_cpu
             Max number of CPUs for PRA.
         vh_pra_max_mem_mb
@@ -239,7 +239,7 @@ class VmApiMixin:
         vh_name
             Virtual host hostname.
         vh_online
-            Is the virtual host online?
+            Virtual host is online.
         vh_os_build
             Operating system build number.
         vh_os_description
@@ -255,7 +255,7 @@ class VmApiMixin:
         vh_outside_ipv4_addr
             Outside interface ipv4 address.
         vh_pra_enabled
-            Is Proactive resource awareness enabled?
+            Proactive resource awareness is enabled.
         vh_pra_max_cpu
             Max number of CPUs for PRA.
         vh_pra_max_mem_mb
@@ -361,7 +361,7 @@ class VmApiMixin:
 
         :param int vdc_id: VM Datacenter identifier.
         :param list roles: Filter by specified roles.
-        :param int attached: Is the virtual machine attached to a pod?
+        :param int attached: List virtual machines attached to a pod.
 
 
         :return: Returns an object with the following properties
