@@ -1,5 +1,7 @@
 import re
-from ..constants import HDR_SEVERITY_LEVELS
+
+from ..utils import hdr_result, version_gte
+from .. import enums
 
 
 class PodApiMixin:
@@ -39,10 +41,7 @@ class PodApiMixin:
 
         for pl_index, vms in enumerate(zip(user_pc_clone_specs, remote_pc_list), 1):
             user_vm, existing_vm = vms
-            new_vm = {}
-            new_vm_out.append(new_vm)
-
-            new_vm.update({
+            new_vm_out.append({
                 'pl_index': pl_index,
                 'pc_type': user_vm.get('pc_type', existing_vm['pc_type']),
                 'source_vm_id': existing_vm['vm_id'],
@@ -62,7 +61,7 @@ class PodApiMixin:
 
     def pod_add(self, *, pod_id, pt_id, devices=None, pod_acl_enabled=False, pod_adv_settings=None,
                 pod_auto_net_enabled=True, pod_auto_net_host_setup=True, pod_auto_net_host_teardown=True,
-                pod_cat='PV', pod_desc=None,
+                pod_cat=enums.PodCategory.PERSISTENT_VM, pod_desc=None,
                 pod_name=None, **kwargs):
         """
         This method allows you to add a pod to the NETLAB+ system. Pods created will be OFFLINE after added.
@@ -75,15 +74,12 @@ class PodApiMixin:
         :param bool pod_auto_net_enabled: Auto-networking enabled.
         :param bool pod_auto_net_host_setup: Auto-networking host setup enabled.
         :param bool pod_auto_net_host_teardown: Auto-networking host teardown enabled.
-        :param str pod_cat: Pod category type.
-            Real Equipment Pod (i.e. Cisco Equipment)
-            Persistent VM Pod
-            Ephemeral VM Pod
-            Master VM Pod
+        :param PodCategory pod_cat: Pod category type.
         :param str pod_desc: Pod description.
         :param str pod_name: Pod name.
-        :return: 'OK'
-        :rtype: str
+
+        :return: The addition succeeded.
+        :rtype: 'OK'
         """
 
         method = "pod.add"
@@ -117,9 +113,9 @@ class PodApiMixin:
         :param properties: Properties consist of any combination of properties listed below under Properties.
                            You may also use **"all"** to include all properties, or **"default"** for a smaller subset
                            of properties.
-        :type properties: str or list
+        :type properties: list[str] or 'all' or 'default'
 
-        :return: Returns a dictionary object containing the following properties
+        :return: Returns a dictionary object containing the following properties:
         :rtype: dict
 
         **Properties**
@@ -250,13 +246,9 @@ class PodApiMixin:
         """
         List pods on the system.
 
-        :param pod_cat: Pod category type.
-
-            :RE: Real Equipment Pod
-            :PV: Persistent VM Pod
-            :EV: Ephemeral VM Pod
-            :MV: Master VM Pod
-        :type pod_cat: 'RE'|'PV'|'EV'|'MV'
+        :param PodCategory pod_cat: Pod category type.
+        :return: Pod on system.
+        :rtype: list[dict]
         """
         method = "pod.list"
 
@@ -272,7 +264,7 @@ class PodApiMixin:
         List the used pod_id's on the system.
 
         :return: Returns a list of pod_ids
-        :rtype: list
+        :rtype: list[int]
         """
 
         method = "pod.list.used_ids"
@@ -286,17 +278,13 @@ class PodApiMixin:
         :param int pl_index: PC Pod index
         :param int pc_id: unique pc identifier
 
-        :return: On success, returns the following properties.
+        :return: On success, returns the following properties:
+        :rtype: dict
 
         **Properties**
 
         pc_icon
-            Icon identifier.
-
-            == ===
-            P   PC
-            S   Server
-            == ===
+            Icon identifier. :py:class:`netlab.enums.PCIcon`
         pc_id
             Unique pc identifier.
         pc_label
@@ -316,12 +304,7 @@ class PodApiMixin:
         pc_revert_to_scrub
             Revert pc during scrub.
         pc_type
-            PC type.
-
-            ======= ===
-            ABSENT   PC is absent.
-            AVMI     PC is in virtual machine inventory.
-            ======= ===
+            PC type. :py:class:`netlab.enums.PCType`
         pc_vnc_ip_addr
             IP Address of vnc (ESXi host) server.
         pc_vnc_port
@@ -329,12 +312,7 @@ class PodApiMixin:
         pc_vnc_use_copy_rect
             Always Allow VNC to use copy rect encoding.
         pl_icon
-            Pod design PC icon identifier.
-
-            == ===
-            P   PC
-            S   Server
-            == ===
+            Pod design PC icon identifier. :py:class:`netlab.enums.PLIcon`
         pl_index
             PC pod index.
         pl_label
@@ -350,12 +328,7 @@ class PodApiMixin:
         vh_bios_version
             BIOS version installed.
         vh_com_path
-            Virtual host communication path.
-
-            ======= ===
-            OUTSIDE  Communication will be done on the OUTSIDE network.
-            INSIDE   Communication will be done on the INSIDE (169.254.0.x) network.
-            ======= ===
+            Virtual host communication path. :py:class:`netlab.enums.VirtualHostComPath`
         vh_cpu_cores
             Total count of CPU cores on virtual host.
         vh_cpu_mhz
@@ -447,14 +420,7 @@ class PodApiMixin:
         vm_power_state
             Virtual machine power state.
         vm_role
-            Virtual machine role in NETLAB+ inventory.
-
-            ========== ===
-            NORMAL      (default) Virtual machine will typically revert to snapshot after reservation.
-            MASTER      Virtual machine is often associated with the Master Pod. Additional protections are in place
-                        to prevent accidental removal.
-            PERSISTENT  Virtual machine will not revert to snapshot after reservation.
-            ========== ===
+            Virtual machine role in NETLAB+ inventory. :py:class:`netlab.enums.VirtualMachineRole`
         vm_runtime_vh_id
             Unique identifier of runtime virtual host.
         vm_sanity_checks
@@ -489,10 +455,10 @@ class PodApiMixin:
         Sets pod state to either ONLINE, OFFLINE, MAINT or RESUME.
 
         :param int pod_id: Pod ID
-        :param state: PC Pod State
-        :type state: 'ONLINE'|'OFFLINE'|'MAINT'|'RESUME'
+        :param PodState state: PC Pod State
 
-        :return: OK or Error
+        :return: The change succeeded.
+        :rtype: 'OK'
         """
 
         method = "pod.state.change"
@@ -513,9 +479,10 @@ class PodApiMixin:
         :param properties: Properties consist of any combination of properties listed below under Properties.
                            You may also use **"all"** to include all properties, or **"default"** for a smaller subset
                            of properties.
-        :type properties: str or list
+        :type properties: list[str] or 'default' or 'all'
 
         :return: Returns all or selected properties from the list initially passed for return.
+        :rtype: list
 
         **Properties**
 
@@ -574,17 +541,17 @@ class PodApiMixin:
         pt_removable
             Allows pod type to be uninstalled.
         pt_ae_pod
-            Is pod type for NETLAB+ AE???.
+            Pod type is for NETLAB+ AE.
         pt_adv_settings
             Pod type advanced settings.
         hotspots
-            Returns array of hotspot information for pt_id.
+            Returns array of hotspot information for **pt_id**.
         remote_pc_layout
-            Returns array of remote PC layout information for pt_id.
+            Returns array of remote PC layout information for **pt_id**.
         remote_pc_count
             Get a count of the remote PCs per pod type.
         device_layout
-            Returns array of device layout information for pt_id.
+            Returns array of device layout information for **pt_id**.
         device_count
             Get count of the devices for pod type.
         pod_cat_values
@@ -615,8 +582,9 @@ class PodApiMixin:
         :param properties: Properties consist of any combination of properties listed below under Properties.
                            You may also use **"all"** to include all properties, or **"default"** for a smaller subset
                            of properties.
-        :type properties: str or list
-        :return: On success, returns [rt_id, pt_build, pt_name] by default. or the following properties if requested.
+        :type properties: list[str] or 'default' or 'all'
+        :return: On success, returns [rt_id, pt_build, pt_name] by default, or the following properties if requested.
+        :rtype: list
 
         **Properties**
 
@@ -693,13 +661,13 @@ class PodApiMixin:
 
         return self.call(method, properties=properties, **kwargs)
 
-    def pod_remove_task(self, *, pod_id, remove_vms="NONE", severity_level='WARN', **kwargs):
+    def pod_remove_task(self, *, pod_id, remove_vms=enums.RemoveVMS.NONE, severity_level=enums.HDRSeverity.WARN,
+                        **kwargs):
         """
         :param int pod_id: Pod unique identifier.
-        :param remove_vms: Specifies the method for removing the virtual machines.
-        :type remove_vms: 'NONE'|'LOCAL'|'DATACENTER'|'DISK'
-        :param str severity_level: Display detailed events for the task only at this severity level or higher. Available
-            levels in descending order: FATAL, ERROR, WARN, SUCCESS, INFO, TRACE0, TRACE1, TRACE2
+        :param RemoveVMS remove_vms: Specifies the method for removing the virtual machines.
+        :param HDRSeverity severity_level: Display detailed events for the task only at this severity level or
+            higher.
 
         :return: HDR result
         :rtype: str
@@ -707,26 +675,23 @@ class PodApiMixin:
 
         method = "pod.remove.task"
 
-        res_param = {
+        params = {
             'pod_id': pod_id,
             'remove_vms': remove_vms,
             'notify_progress': False,
             'notify_complete': False,
         }
 
-        res_param.update(kwargs)
-        results = self.call(method, **res_param)
+        params.update(kwargs)
+        results = self.call(method, **params)
 
-        # TODO when card #1109 resolves, include hdr group id in response
-        # TODO abstract this out into an HDR helper once other tasks use HDR
-        response = {'status': results.get('status_t'), 'value': results.get('value'), 'events': []}
-        severity = HDR_SEVERITY_LEVELS[severity_level]
-        for event in results.get('events'):
-            if event['severity'] <= severity:
-                response['events'].append(event)
-        return response
+        if version_gte(self._server_version, '17.1.3'):
+            return hdr_result(results, severity_level)
+        else:
+            return results
 
-    def pod_clone_task(self, *, source_pod_id, clone_pod_id, clone_pod_name, pc_clone_specs=None, **kwargs):
+    def pod_clone_task(self, *, source_pod_id, clone_pod_id, clone_pod_name, pc_clone_specs=None,
+                       severity_level=enums.HDRSeverity.WARN, **kwargs):
         """
         Clone a pod.
 
@@ -736,6 +701,10 @@ class PodApiMixin:
         :param pc_clone_specs: Array of PC clone specifications. Any unpassed params will be taken from the existing
             pods. If a dict is passed, the params will be used on every pod.
         :type pc_clone_specs: list or dict
+        :param HDRSeverity severity_level: Display detailed events for the task only at this severity level or
+            higher.
+        :return: HDR result
+        :rtype: HDRStatus
 
         **pc_clone_specs**
 
@@ -799,7 +768,6 @@ class PodApiMixin:
         """
 
         method = "pod.clone.task"
-
         remote_pc = self.pod_get(pod_id=source_pod_id, properties=['remote_pc'])
 
         # Transferring to internal pc_clone_specs builder.
@@ -807,9 +775,14 @@ class PodApiMixin:
                                                user_pc_clone_specs=pc_clone_specs,
                                                remote_pc_list=remote_pc['remote_pc'])
 
-        return self.call(method, source_pod_id=source_pod_id,
-                         clone_pod_id=clone_pod_id, clone_pod_name=clone_pod_name,
-                         pc_clone_specs=pc_clone_specs, **kwargs)
+        results = self.call(method, source_pod_id=source_pod_id,
+                            clone_pod_id=clone_pod_id, clone_pod_name=clone_pod_name,
+                            pc_clone_specs=pc_clone_specs, **kwargs)
+
+        if version_gte(self._server_version, '17.1.4'):
+            return hdr_result(results, severity_level)
+        else:
+            return results
 
     def pod_acl_add(self, *, com_id, pod_id, acc_id=None, cls_id=None, team=None, **kwargs):
         """
@@ -886,7 +859,7 @@ class PodApiMixin:
         :param int acc_id: Account identifier.
         :param int pod_id: Pod identifier.
         :return: Pod authorization was successfully removed.
-        :rtype: str
+        :rtype: 'OK'
         """
 
         return self.call('pod.acl.admin.remove', acc_id=acc_id, pod_id=pod_id, **kwargs)
@@ -901,6 +874,7 @@ class PodApiMixin:
         :param int cls_id: Class identifier.
         :param str team: Team assignment.
         :return: If matching rule found, pod access control list UUID.
+        :rtype: uuid
         """
 
         return self.call('pod.acl.challenge', com_id=com_id, pod_id=pod_id, acc_id=acc_id, cls_id=cls_id,
@@ -912,6 +886,7 @@ class PodApiMixin:
 
         :param int pacl_uuid: Pod access control list UUID.
         :return: Pod access control list.
+        :rtype: list
         """
 
         return self.call('pod.acl.get', pacl_uuid=pacl_uuid, **kwargs)
@@ -922,6 +897,7 @@ class PodApiMixin:
 
         :param int pod_id: Pod identifier.
         :return: Pod access control list.
+        :rtype: list
         """
 
         return self.call('pod.acl.list', pod_id=pod_id, **kwargs)
@@ -932,7 +908,7 @@ class PodApiMixin:
 
         :param int pacl_uuid: Pod access control list UUID.
         :return: Pod was successfully removed.
-        :rtype: str
+        :rtype: 'OK'
         """
 
         return self.call('pod.acl.remove', pacl_uuid=pacl_uuid, **kwargs)

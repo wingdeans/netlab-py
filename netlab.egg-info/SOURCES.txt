@@ -8,8 +8,8 @@ netlab/auth.py
 netlab/client.py
 netlab/connection.py
 netlab/constants.py
-netlab/decorators.py
 netlab/serializer.py
+netlab/utils.py
 netlab/version.py
 netlab.egg-info/PKG-INFO
 netlab.egg-info/SOURCES.txt

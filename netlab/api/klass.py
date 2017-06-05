@@ -1,3 +1,6 @@
+from .. import enums
+
+
 class ClassApiMixin:
     class_default_props = ['cls_id', 'cls_name', 'com_id']
     class_props = ['cls_change_ex', 'cls_def_pw_account', 'cls_def_pw_console', 'cls_def_pw_enable',
@@ -14,10 +17,10 @@ class ClassApiMixin:
         """
         This method allows you to retrieve a list of classes and their properties.
 
-        :param str com_id: Community ID.
+        :param int com_id: Community ID.
         :param bool member: If true, get list of classes the caller is in.
-        :param properties: List of properties to retrieve. See Returns section for list of available properties.
-        :type properties: str or list
+        :param properties: List of properties to retrieve. See Properties section for list of available properties.
+        :type properties: list[str] or 'all' or 'default'
 
         :return: On success, returns an object with the requested properties:
         :rtype: dict
@@ -33,13 +36,13 @@ class ClassApiMixin:
         cls_def_pw_enable
             Class default enable password.
         cls_email_logs
-            Email reservation logs for real equipment pods. (N=No, P=Email primary instructor)
+            Email reservation logs for real equipment pods. :py:class:`netlab.enums.ClassEmailLogs`
         cls_end_date
             Class end date.
         cls_id
             Unique class identifier.
         cls_lab_limit
-            Lab limit settings. (E=Enforce class lab limit, I=Instructor override)
+            Lab limit settings. :py:class:`netlab.enums.ClassLabLimit`
         cls_max_slots_per_res
             Maximum number of slots per reservation.
         cls_min_hours_btw_res
@@ -77,10 +80,10 @@ class ClassApiMixin:
         return self.call(method, com_id=com_id, member=member, properties=properties, **kwargs)
 
     def class_add(self, *, cls_name, com_id, cls_change_ex=True, cls_def_pw_account=None, cls_def_pw_console=None,
-                  cls_def_pw_enable=None, cls_email_logs="N", cls_end_date=None, cls_lab_limit="E",
-                  cls_max_slots_per_res=None, cls_min_hours_btw_res=None, cls_no_delete=False, cls_retain_ilt=False,
-                  cls_retain_period=None, cls_retain_st=True, cls_self_sched=True, cls_start_date=None,
-                  cls_team_sched=False, **kwargs):
+                  cls_def_pw_enable=None, cls_email_logs=enums.ClassEmailLogs.NO, cls_end_date=None,
+                  cls_lab_limit=enums.ClassLabLimit.ENFORCE, cls_max_slots_per_res=None, cls_min_hours_btw_res=None,
+                  cls_no_delete=False, cls_retain_ilt=False, cls_retain_period=None, cls_retain_st=True,
+                  cls_self_sched=True, cls_start_date=None, cls_team_sched=False, **kwargs):
         """
         This method allows you to add a class to the NETLAB+ system.
 
@@ -91,11 +94,9 @@ class ClassApiMixin:
         :param str cls_def_pw_account: Class default account password.
         :param str cls_def_pw_console: Class default console password.
         :param str cls_def_pw_enable: Class default enable password.
-        :param str cls_email_logs: Email reservation logs for real equipment pods:
-            'N' - Don't email logs 'P' - Email to primary instructor
+        :param ClassEmailLogs cls_email_logs: Email reservation logs for real equipment pods.
         :param datetime.date cls_end_date: Class end date.
-        :param str cls_lab_limit: Class lab time limit:
-            'E' - Enforce time limit or 'I' - Ignore time limit.
+        :param ClassLabLimit cls_lab_limit: Class lab time limit.
         :param int cls_max_slots_per_res: Maximum number of slots per reservation.
         :param int cls_min_hours_btw_res: Minimum hours between reservations.
         :param bool cls_no_delete: Prevent from deletion.
@@ -106,15 +107,15 @@ class ClassApiMixin:
         :param datetime.date cls_start_date: Class start date.
         :param bool cls_team_sched: Allow teams to schedule.
 
-        :return: On success, returns the Class ID of the newly created class.
-        :rtype cls_id: int
+        :return: On success, returns the **cls_id** of the newly created class.
+        :rtype: int
         """
 
         method = "class.add"
         params = {'cls_name': cls_name, 'com_id': com_id, 'cls_change_ex': cls_change_ex,
-                  'cls_email_logs': cls_email_logs.upper(), 'cls_lab_limit': cls_lab_limit.upper(),
-                  'cls_no_delete': cls_no_delete, 'cls_retain_ilt': cls_retain_ilt, 'cls_retain_st': cls_retain_st,
-                  'cls_self_sched': cls_self_sched, 'cls_team_sched': cls_team_sched}
+                  'cls_email_logs': cls_email_logs, 'cls_lab_limit': cls_lab_limit, 'cls_no_delete': cls_no_delete,
+                  'cls_retain_ilt': cls_retain_ilt, 'cls_retain_st': cls_retain_st, 'cls_self_sched': cls_self_sched,
+                  'cls_team_sched': cls_team_sched}
 
         if cls_def_pw_account:
             params['cls_def_pw_account'] = cls_def_pw_account
@@ -143,10 +144,9 @@ class ClassApiMixin:
         """
         This method allows you to retrieve a single class and properties.
 
-        :param str cls_id: Class ID.
-        :type cls_id: str
-        :param properties: List of properties to retrieve. Defaults to "all"
-        :type properties: str or list
+        :param int cls_id: Class ID.
+        :param properties: List of properties to retrieve. Defaults to "all".
+        :type properties: list[str] or 'all'
         :return: On success, returns an object with the requested properties:
         :rtype: dict
 
@@ -161,13 +161,13 @@ class ClassApiMixin:
         cls_def_pw_enable
             Class default enable password.
         cls_email_logs
-            Email reservation logs for real equipment pods. (N=No, P=Email primary instructor)
+            Email reservation logs for real equipment pods. :py:class:`netlab.enums.ClassEmailLogs`
         cls_end_date
             Class end date.
         cls_id
             Unique class identifier.
         cls_lab_limit
-            Lab limit settings. (E=Enforce class lab limit, I=Instructor override)
+            Lab limit settings. :py:class:`netlab.enums.ClassLabLimit`
         cls_max_slots_per_res
             Maximum number of slots per reservation.
         cls_min_hours_btw_res
@@ -213,17 +213,14 @@ class ClassApiMixin:
         """
         This method allows you to update a class and its properties.
 
-        :param str cls_id: Unique class identifier.
-
+        :param int cls_id: Unique class identifier.
         :param bool cls_change_ex: Allow student to change exercise.
         :param str cls_def_pw_account: Class default account password.
         :param str cls_def_pw_console: Class default console password.
         :param str cls_def_pw_enable: Class default enable password.
-        :param str cls_email_logs: Email reservation logs for real equipment pods:
-                               'N' - Don't email logs
-                               'P' - Email to primary instructor
+        :param ClassEmailLogs cls_email_logs: Email reservation logs for real equipment pods.
         :param datetime.date cls_end_date: Class end date.
-        :param str cls_lab_limit: Class lab time limit: 'E' - Enforce time limit or 'I' - Ignore time limit.
+        :param ClassLabLimit cls_lab_limit: Class lab time limit.
         :param int cls_max_slots_per_res: Maximum number of slots per reservation.
         :param int cls_min_hours_btw_res: Minimum hours between reservations.
         :param str cls_name: Class name.
@@ -235,7 +232,8 @@ class ClassApiMixin:
         :param datetime.date cls_start_date: Class start date.
         :param bool cls_team_sched: Allow teams to schedule.
 
-        :return: OK or Error
+        :return: The update has succeeded.
+        :rtype: 'OK'
         """
 
         method = "class.update"
@@ -283,10 +281,11 @@ class ClassApiMixin:
         """
         This method allows you to remove a class from the NETLAB+ system.
 
-        :param str cls_id: Unique class identifier.
+        :param int cls_id: Unique class identifier.
         :param bool delete_students: Delete student accounts as well.
 
-        :return: OK or Error
+        :return: The removal has succeeded.
+        :rtype: 'OK'
         """
 
         method = "class.remove"
@@ -301,7 +300,8 @@ class ClassApiMixin:
         :param bool lead: Add as lead.
         :param str ros_team: Assign user to a team. Single character, A-Z.
 
-        :return: OK or Error
+        :return: The addition has succeeded.
+        :rtype: 'OK'
         """
 
         method = "class.roster.add"
@@ -313,16 +313,15 @@ class ClassApiMixin:
         params.update(kwargs)
         return self.call(method, **params)
 
-    def class_roster_list(self, *, cls_id, leads=False, properties="default", **kwargs):
+    def class_roster_list(self, *, cls_id, leads=False, **kwargs):
         """
         This method lists users in the class roster.
 
-        :param str cls_id: Unique class identifier.
+        :param int cls_id: Unique class identifier.
         :param bool leads: Retrieve **only** leads.
-        :param properties: List of properties to retrieve.
-        :type properties: str, list
 
         :return: On success, returns an object with the requested properties:
+        :rtype: dict
 
         **Properties**
 
@@ -341,26 +340,23 @@ class ClassApiMixin:
         acc_time_last_access
             Timestamp of last access.
         acc_type
-            Account type: 'S': Student, 'I': Instructor
+            Account type. :py:class:`netlab.enums.AccountType`
         acc_user_id
             Account user identifier.
         """
 
         method = "class.roster.list"
-        if properties == 'all':
-            properties = self.roster_props
-        if properties == 'default':
-            properties = self.roster_default_props
-        return self.call(method, cls_id=cls_id, leads=leads, properties=properties, **kwargs)
+        return self.call(method, cls_id=cls_id, leads=leads, **kwargs)
 
     def class_roster_remove(self, *, acc_id, cls_id, **kwargs):
         """
         This method removes a user from the class roster.
 
-        :param str acc_id: Account identifier of user to be removed.
+        :param int acc_id: Account identifier of user to be removed.
         :param str cls_id: Unique class identifier.
 
-        :return: OK or Error
+        :return: The removal has succeeded.
+        :rtype: 'OK'
         """
 
         method = "class.roster.remove"

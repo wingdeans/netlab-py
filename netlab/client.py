@@ -19,7 +19,7 @@ class Client(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, Us
         :param dict config: Configuration options. See below for all possible options for the :attr:`config`.
         :param str config_path: File path location of a JSON config file to be used instead of the default location.
 
-        :returns: A client instance with which you can use to interact with a remote NETLAB+ system.
+        :return: A client instance with which you can use to interact with a remote NETLAB+ system.
         """
         self.id = 0
         self.system = system
@@ -77,7 +77,7 @@ class Client(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, Us
           task result, or task error.
           Call task_wait() at a later time to wait on a task.
 
-        :returns: A value or an object (check the API documentation).
+        :return: A value or an object (check the API documentation).
 
         :raises NetlabError: if the NETLAB+ server returns an error response.
         """

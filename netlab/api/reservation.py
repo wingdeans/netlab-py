@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta
 
+from .. import enums
+
 
 class ReservationApiMixin:
     @staticmethod
@@ -12,7 +14,7 @@ class ReservationApiMixin:
         :param bool round_low: True: rounds time in minutes down to the low timeslot. False: rounds time up to next
             timeslot.
 
-        :returns:
+        :return: Datetime rounded to half hour.
         :rtype: datetime.datetime
         """
 
@@ -27,7 +29,7 @@ class ReservationApiMixin:
                          reserver_id=None, tz_id=None, tz_olson=None, pt_id=None, ex_id=None,
                          init_config=None, **kwargs):
         """
-        :param str type: Type of reservation. 'INDIVIDUAL'|'ILT_CLASS'|'TEAM'|'INSTRUCTOR'
+        :param ReservationType type: Type of reservation.
         :param int pod_id: Pod identifier.
         :param int cls_id: Class identifier. If type is set to anything other than *INSTRUCTOR*, class is required.
         :param datetime.datetime end_time: Local time end of reservation. This must be on a half hour slot boundary.
@@ -43,7 +45,7 @@ class ReservationApiMixin:
         :param str init_config: Initial configuration.
         :param int reserver_id: Reserver Identifier - the acc_id of person making reservation, default('administrator').
 
-        :returns:
+        :return: On success, returns an object with the following properties:
         :rtype: dict
 
         **Properties**
@@ -59,6 +61,17 @@ class ReservationApiMixin:
         """
 
         method = "reservation.make"
+
+        # Because for some reason these are diffrent
+        if type is enums.ReservationType.INDIVIDUAL:
+            type = 'INDIVIDUAL'
+        elif type is enums.ReservationType.ILT_CLASS:
+            type = 'ILT_CLASS'
+        elif type is enums.ReservationType.INSTRUCTOR:
+            type = 'INSTRUCTOR'
+        elif type is enums.ReservationType.TEAM:
+            type = 'TEAM'
+
         res_param = {
             'type': type,
             'pod_id': pod_id,
@@ -92,7 +105,8 @@ class ReservationApiMixin:
         Get parameters of a reservation.
 
         :param int res_id: Reservation identifier.
-        :returns: On success, returns an object with the following properties
+        :return: On success, returns an object with the following properties:
+        :rtype: dict
 
         **Properties**
 
@@ -163,15 +177,15 @@ class ReservationApiMixin:
         res_pt_id
             Reservation pod type identifier.
         res_remaining_dhms
-            Days, hours, min, sec remaining if pod is in ACTIVE_LOAD or ACTIVE_INITstate.
+            Days, hours, min, sec remaining if pod is in ACTIVE_LOAD or ACTIVE_INIT state.
         res_remaining_sec
-            Seconds remaining if pod is inACTIVE_LOAD or ACTIVE_LAB state.
+            Seconds remaining if pod is in ACTIVE_LOAD or ACTIVE_LAB state.
         res_start
             Timestamp to start reservation.
         res_team
             Reservation team setting.
         res_type
-            Reservation type: "S - Individual", "C - ILT class", "T - Team", "I -Instructor"
+            Reservation type. :py:class:`netlab.enums.ReservationType`
         res_uuid
             Reservation unique identifier.
         sched_image
@@ -190,8 +204,8 @@ class ReservationApiMixin:
 
         :param int res_id: Reservation identifier.
 
-        :returns: On success, returns an object with the following properties
-        :rtype: dict
+        :return: The change succeeded.
+        :rtype: 'OK'
         """
 
         method = "reservation.post"
@@ -205,8 +219,8 @@ class ReservationApiMixin:
 
         :param int res_id: Reservation unique identifier.
 
-        :returns: OK or Error
-        :rtype: str
+        :return: The change succeeded.
+        :rtype: 'OK'
         """
 
         method = "reservation.cancel"
@@ -216,7 +230,7 @@ class ReservationApiMixin:
         """
         This method allows you to retrieve a summary of all reservations.
 
-        :returns: On success, returns an object with the following properties
+        :return: On success, returns an object with the following properties:
         :rtype: dict
 
         **Properties**
@@ -237,14 +251,12 @@ class ReservationApiMixin:
         method = "reservation.summary"
         return self.call(method, **kwargs)
 
-    def reservation_query(self, *, scope='ALL', min_time=None, max_time=None, com_id=None, cls_id=None,
-                          pod_id=None, active=None, **kwargs):
+    def reservation_query(self, *, scope=enums.ReservationScope.ALL, min_time=None, max_time=None, com_id=None,
+                          cls_id=None, pod_id=None, active=None, **kwargs):
         """
         Return a list of reservations filtered on criteria.
 
-        :param str scope: Reservation scope. "RELEVANT" - Relevant to caller, i.e. reservations associated with you in
-                          context to user role. "ALL" - All reservations. "COMMUNITY" - Relevant to the community.
-                          "CLASS" - Relevant to your class.
+        :param ReservationScope scope: Reservation scope.
         :param bool active: Filter active reservations.
         :param int cls_id: Class identifier.
         :param int com_id: Community identifier.
@@ -252,8 +264,8 @@ class ReservationApiMixin:
         :param datetime.datetime min_time: Minimum time range.
         :param int pod_id: Pod identifier.
 
-        :returns: returns list of objects wuth the following properties.
-        :rtype: list
+        :return: On success, returns an object with the following properties:
+        :rtype: list[dict]
 
         **Properties**
 
@@ -324,8 +336,7 @@ class ReservationApiMixin:
         res_team
             Reservation team setting.
         res_type
-            Type of reservation. S=Individual reservation. C=ILT class reservation. T=Team reservation.
-            I=Instructor reservation.
+            Type of reservation. :py:class:`netlab.enums.ReservationType`
         res_uuid
             Reservation unique identifier.
         sched_image
@@ -360,7 +371,7 @@ class ReservationApiMixin:
         :param int tz_id: Timezone identifier.
         :param str tz_olson:
 
-        :returns: On success, returns an object with the following properties
+        :return: On success, returns an object with the following properties:
         :rtype: dict
 
         **Properties**
@@ -435,7 +446,7 @@ class ReservationApiMixin:
         :param int minutes: Number of minutes to increase/decrease.
         :param int seconds: Number of seconds to increase/decrease.
 
-        :returns: On success, returns an object with the following properties
+        :return: On success, returns an object with the following properties:
         :rtype: dict
 
         **Properties**
@@ -508,7 +519,7 @@ class ReservationApiMixin:
         :param int tz_id: Timezone identifier.
         :param str tz_olson: Timezone olson.
 
-        :returns: On success, returns an object with the following properties
+        :return: On success, returns an object with the following properties:
         :rtype: dict
 
         **Properties**

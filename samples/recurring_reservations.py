@@ -35,7 +35,7 @@ reservations_created = 0
 reservations_with_errors = 0
 
 # find acc_id by looking up the username
-results = client.user_account_filter(filter_params={'acc_user_id': RESERVATION_USERNAME})
+results = client.user_account_search(properties='acc_id', filter={'acc_user_id': RESERVATION_USERNAME})
 if results:
     acc_id = results[0]['acc_id']
 else:

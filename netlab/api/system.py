@@ -1,4 +1,4 @@
-from ..decorators import minimum_version
+from ..utils import minimum_version
 
 
 class SystemApiMixin:
@@ -6,8 +6,10 @@ class SystemApiMixin:
         """
         This method allows you to query NETLAB+ system information.
 
-        :return: Returns a system status object with the following properties
+        :return: Returns a system status object with the following properties:
         :rtype: dict
+
+        **Properties**
 
         cpu_n
             Number of CPUs detected by the virtual appliance.
@@ -50,6 +52,8 @@ class SystemApiMixin:
                  N-1 and also includes **all** . They each contain an object with the following properties:
         :rtype: dict
 
+        **Properties**
+
         gnice_pct
             The percentage of time spent by the CPU or CPUs to run a niced guest.
         guest_pct
@@ -87,6 +91,8 @@ class SystemApiMixin:
                  following properties:
         :rtype: dict
 
+        **Properties**
+
         avail_b
             Available disk space in bytes.
         total_b
@@ -107,6 +113,8 @@ class SystemApiMixin:
         :return: Returns an object with a single property, **ram**. It contains an object with the following properties:
         :rtype: dict
 
+        **Properties**
+
         free_b
             Free memory in bytes.
         total_b
@@ -115,4 +123,49 @@ class SystemApiMixin:
             Used memory in bytes.
         """
         method = "system.usage.memory"
+        return self.call(method, **kwargs)
+
+    @minimum_version('17.1.4')
+    def system_time_timezone_get(self, *, tz_id, **kwargs):
+        """
+        Match a netlab timezone id to the timezone iana.
+
+        :return: Returns an object that represents a timezone.
+        :rtype: dict
+
+        **Properties**
+
+        tz_id
+            The id of timezone (specific to netlab).
+        tz_iana
+            The iana identifier of the timezone.
+        tz_name
+            The name of the timezone.
+        tz_sort
+            The sort order of the timezone.
+        """
+        method = 'system.time.timezone.get'
+        return self.call(method, tz_id=tz_id, **kwargs)
+
+    @minimum_version('17.1.4')
+    def system_time_timezone_list(self, **kwargs):
+        """
+        Match a netlab timezone id to the timezone iana.
+
+        :return: Returns an object that represents a timezone.
+        :rtype: dict
+
+        **Properties**
+
+        tz_id
+            The id of timezone (specific to netlab).
+        tz_iana
+            The iana identifier of the timezone.
+        tz_name
+            The name of the timezone.
+        tz_sort
+            The sort order of the timezone.
+        """
+
+        method = 'system.time.timezone.list'
         return self.call(method, **kwargs)

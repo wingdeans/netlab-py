@@ -83,7 +83,7 @@ def pod_clone(src_pid=None, clone_pid_rng=None, clone_pname=None, pc_clone_specs
         print(datetime.datetime.now())
         output = tapi.pod_clone_task(source_pod_id=src_pid, clone_pod_id=pid, clone_pod_name=clone_pname+str(pid),
                                      pc_clone_specs=pc_clone_specs)
-        print("Cloned Pod: " + str(pid) + '\t' + str(output))
+        print("Cloned Pod: " + str(pid) + '\t' + str(output['status']))
 
 
 def pod_list():
@@ -311,7 +311,7 @@ def lplus_base():
     pod_prefix = 'LPlus_Base_L_H81_P'
 
     pod_clone(src_pid=pod_master, clone_pid_rng=pod_rng, clone_pname=pod_prefix,
-              pc_clone_specs=[{"clone_datastore": "MCNC_HOST81_LOCAL", "clone_vh_name": "172.30.0.81"}])
+              pc_clone_specs={"clone_datastore": "MCNC_HOST81_LOCAL", "clone_vh_name": "172.30.0.81"})
     # Uncomment the following if you wish to bring pods online. You can change the pod_online()
     # function to pod_offline() to take the pods offline.
     # for i in pod_rng:

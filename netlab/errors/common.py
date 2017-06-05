@@ -81,6 +81,18 @@ class InvalidParamError(NetlabError):
 
 
 @_add
+class InvalidFilterError(NetlabError):
+    """Filter is not a valid filter."""
+    str_error = "E_FILTER_INVALID"
+
+
+@_add
+class InvalidFilterPropertyError(NetlabError):
+    """Filter contains an invalid property or operator."""
+    str_error = "E_FILTER_PROPERTY"
+
+
+@_add
 class AccessDeniedError(NetlabError):
     """Caller did not have required privilege."""
     str_error = "E_ACCESS_DENIED"

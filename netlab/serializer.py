@@ -1,14 +1,35 @@
 import json
 from datetime import date, datetime
 from decimal import Decimal
+from enum import Enum
 
+from . import enums
+
+ENUMS = {
+    'cls_email_logs': enums.ClassEmailLogs,
+    'cls_lab_limit': enums.ClassLabLimit,
+    'acc_type': enums.AccountType,
+    'pod_cat': enums.PodCategory,
+    'pc_icon': enums.PCIcon,
+    'pc_type': enums.PCType,
+    'pl_icon': enums.PLIcon,
+    'vh_com_path': enums.VirtualHostComPath,
+    'vm_role': enums.VirtualMachineRole,
+    'res_type': enums.ReservationType,
+    'date_format': enums.DateFormat,
+    'time_format': enums.TimeFormat,
+}
+
+ENUM_CSV = {
+    'acc_privs': enums.AccountPrivileges,
+}
 
 DATE_FIELDS = {
     # Class
     'cls_end_date', 'cls_start_date',
 
     # System
-    'sys_lic_exp_date', 'sys_sdn_release_date',
+    'sys_lic_exp_date', 'sys_maint_ends', 'sys_sdn_release_date',
 
     # Reservation
     'local_ymd',
@@ -17,9 +38,6 @@ DATE_FIELDS = {
 DATETIME_FIELDS = {
     # HDR
     'time', 'hdr_time',
-
-    # System
-    'sys_maint_ends',
 
     # User
     'acc_last_login', 'acc_session_time_started', 'acc_time_created', 'acc_time_last_access',
@@ -129,6 +147,11 @@ def process(obj):
             obj[field] = to_decimal(value)
         if field in INT_FIELDS:
             obj[field] = to_int(value)
+        if field in ENUMS and value is not None:
+            obj[field] = ENUMS[field](value)
+        if field in ENUM_CSV and value is not None:
+            enum = ENUM_CSV[field]
+            obj[field] = list(map(lambda v: enum[v], value.split(',')))
     return obj
 
 
@@ -179,10 +202,12 @@ def serialize(data, pretty=False):
 
 
 def default(obj):
-    if isinstance(obj, date):
-        return from_datetime(obj)
+    if isinstance(obj, Enum):
+        return obj.value
     if isinstance(obj, datetime):
         return from_datetime(obj)
+    if isinstance(obj, date):
+        return from_date(obj)
     if isinstance(obj, Decimal):
         return from_decimal(obj)
     return obj

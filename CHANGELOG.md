@@ -2,14 +2,35 @@
 
 ## [Unreleased]
 
+## [17.1.4.0] - 2017-06-05
+### Fixed
+- Unit type to 'Percent' in PRTG sample script for CPU so that gauages work properly
+- sys_maint_ends property is now a date instead of datetime
+- Pod clone specs in sample.py uses dictionary syntax now, so the specs apply to all VMs in the pod
+
+### Added
+- Methods for managing timezones NETLAB+ is aware of, `system_time_timezone_get` and `system_time_timezone_list`
+- `user_account_search` method and new exceptions
+
+### Changed
+- HDR Severity and Status are now Enums
+- CSV types and other limted sets of values are now Enums
+- `pod_clone_task` now returns HDR Result for server versions 17.1.4 and later
+- Return results for `pod_remove_task` are now backwards compatible with versions below 17.1.3
+
+### Removed
+- `user_account_filter`, its functionality has been replaced with the server side method `user_account_search`
+
 ## [17.1.3.1] - 2017-04-27
 ### Fixed
-- sample.py script for removing pods. Switched to use HDR result.
+- sample.py script for removing pods. Switched to use HDR result
+- serialization of date types before sending to NETLAB+
+- situations where `user_community_find` can return None
 
 ### Added
 - User settings for `user_account_add`, `user_account_get`, `user_account_update`
 - Sample code for creating PRTG custom sensors for CPU, Disk and Memory usage
-- Server version checking. The system usage methods require a minimum server version.
+- Server version checking. The system usage methods require a minimum server version
 
 ## [17.1.3.0] - 2017-04-13
 ### Added
@@ -23,7 +44,7 @@
 - `pod.remove.task` refactored to use HDR result
 - S3 bucket to 'netlab-py'
 - properties param to use default/all style for the following methods: `class_list`, `class_get`, `class_roster_list`,
-  `pod_get`, `pod_types_get`, `pod_types_list`, `user_community_get`, `user_community_list`,
+  `pod_get`, `pod_types_get`, `pod_types_list`, `user_community_get`, `user_community_list`
 
 ### Fixed
 - Make sure config file path exists before writing to it.

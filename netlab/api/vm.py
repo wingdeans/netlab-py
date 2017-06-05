@@ -5,7 +5,7 @@ class VmApiMixin:
 
         :param int vdc_id: VM Datacenter identifier.
 
-        :return: On success, returns an object with the following properties
+        :return: On success, returns an object with the following properties:
         :rtype: dict
 
         **Properties**
@@ -37,11 +37,11 @@ class VmApiMixin:
 
     def vm_datacenter_find(self, *, vdc_name, **kwargs):
         """
-        This method allows you to find a datacenter's vdc_id by the datacenter name.
+        This method allows you to find a datacenter's **vdc_id** by the datacenter name.
 
         :param str vdc_name: VM Datacenter name.
 
-        :return: On success, returns vdc_id
+        :return: On success, returns vdc_id.
         :rtype: int
         """
 
@@ -53,7 +53,7 @@ class VmApiMixin:
         """
         This method allows you to retrieve all datacenters' information.
 
-        :return: A list of objects with the following properties
+        :return: A list of objects with the following properties:
         :rtype: list
 
         **Properties**
@@ -90,6 +90,7 @@ class VmApiMixin:
         :param int vdc_id: VM Datacenter identifier.
 
         :return: On success returns 'PASSED'
+        :rtype: 'PASSED'
         """
 
         method = "vm.datacenter.test.task"
@@ -191,7 +192,7 @@ class VmApiMixin:
 
         :param str vdc_id: VM Datacenter identifier. If not specified, will return from all datacenters.
 
-        :return: Returns a list of objects with the following properties
+        :return: Returns a list of objects with the following properties:
         :rtype: dict
 
         **Properties**
@@ -281,7 +282,7 @@ class VmApiMixin:
 
         :param int vm_id: Virtual machine identifier.
 
-        :return: Returns an object with the following properties
+        :return: Returns an object with the following properties:
         :rtype: dict
 
         **Properties**
@@ -364,7 +365,7 @@ class VmApiMixin:
         :param int attached: List virtual machines attached to a pod.
 
 
-        :return: Returns an object with the following properties
+        :return: Returns an object with the following properties:
         :rtype: dict
 
         **Properties**

@@ -26,13 +26,13 @@ if __name__ == "__main__":
     # add primary channel for "all" CPU
     total = response.pop('all')
     total_load = 100 - total['idle_pct']
-    result.add_channel(channel_name="Total", primary_channel=True, unit='CPU',
+    result.add_channel(channel_name="Total", primary_channel=True, unit='Percent',
                        value=float(total_load), is_float=True)
 
     # additional channel for each individual CPU
     for cpu, values in response.items():
         cpu_load = 100 - values['idle_pct']
-        result.add_channel(channel_name="Processor {}".format(cpu), unit="CPU",
+        result.add_channel(channel_name="Processor {}".format(cpu), unit="Percent",
                            value=float(cpu_load), is_float=True)
 
     # print sensor result to stdout
