@@ -10,6 +10,8 @@ ENUMS = {
     'cls_lab_limit': enums.ClassLabLimit,
     'acc_type': enums.AccountType,
     'pod_cat': enums.PodCategory,
+    'pod_admin_state': enums.PodAdminState,
+    'pod_current_state': enums.PodCurrentState,
     'pc_icon': enums.PCIcon,
     'pc_type': enums.PCType,
     'pl_icon': enums.PLIcon,

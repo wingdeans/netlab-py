@@ -43,7 +43,7 @@ setup(
 
     # You can just specify the packages manually here if your project is
     # simple. Or you can use find_packages().
-    packages=['netlab', 'netlab.api', 'netlab.cli', 'netlab.errors'],
+    packages=['netlab', 'netlab.api', 'netlab.cli', 'netlab.enums', 'netlab.errors'],
 
     install_requires=[
         'click >= 6.6',

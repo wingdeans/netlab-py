@@ -147,7 +147,7 @@ class PodApiMixin:
         pod_auto_net_host_teardown
             Automatic Host networking teardown enabled.
         pod_cat
-            Pod category type.
+            Pod category type. :py:class:`netlab.enums.PodCategory`
         pod_csw_base_port
             Pod control switch base port.
         pod_csw_base_vlan
@@ -247,8 +247,47 @@ class PodApiMixin:
         List pods on the system.
 
         :param PodCategory pod_cat: Pod category type.
-        :return: Pod on system.
+        :return: Returns a list of dictionary objects containing the following properties:
         :rtype: list[dict]
+
+        **Properties**
+
+        def_topology_image
+            Default topology image URL.
+        pod_acl_enabled
+            Pod access control lists enabled for this pod.
+        pod_admin_state
+            Pod administrative state. :py:class:`netlab.enums.PodAdminState`
+        pod_cat
+            Pod category. :py:class:`netlab.enums.PodCategory`
+        pod_current_state
+            Pod current state. :py:class:`netlab.enums.PodCurrentState`
+        pod_desc
+            Pod description.
+        pod_dyn_vlan
+            Pod is using dynamic vlans.
+        pod_id
+            Unique pod identifier.
+        pod_managed
+            Pod is managed (currently always True).
+        pod_name
+            Pod name.
+        pod_uuid
+            Pod name.
+        pod_res_id
+            Current pod reservation identifier.
+        pt_apdid
+            Author identifier for pod design.
+        pt_desc
+            Pod type description.
+        pt_gpdid
+            Global unique identifier.
+        pt_id
+            Pod type identifier.
+        pt_name
+            Pod type name.
+        sched_image
+            Scheduler image URL.
         """
         method = "pod.list"
 

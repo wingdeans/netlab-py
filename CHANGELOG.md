@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [17.1.4.1] - 2017-06-07
+### Fixed
+- setup.py wasn't packaging netlab.enums module
+
 ## [17.1.4.0] - 2017-06-05
 ### Fixed
 - Unit type to 'Percent' in PRTG sample script for CPU so that gauages work properly

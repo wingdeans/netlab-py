@@ -282,7 +282,8 @@ class ClassApiMixin:
         This method allows you to remove a class from the NETLAB+ system.
 
         :param int cls_id: Unique class identifier.
-        :param bool delete_students: Delete student accounts as well.
+        :param bool delete_students: Delete student accounts that are exclusively in this class.
+            Student accounts that are members of multiple classes are not deleted.
 
         :return: The removal has succeeded.
         :rtype: 'OK'
@@ -329,6 +330,8 @@ class ClassApiMixin:
             Account name people will see this name in discussions, messages and comments.
         acc_email
             Account email.
+        acc_id
+            Local system account identifier.
         acc_full_name
             Account full name.
         acc_last_login
@@ -343,6 +346,12 @@ class ClassApiMixin:
             Account type. :py:class:`netlab.enums.AccountType`
         acc_user_id
             Account user identifier.
+        cls_id
+            Unique class identifier.
+        lead
+            Lead instructor flag.
+        ros_team
+            Assignment of user to a team (designated by team letter).
         """
 
         method = "class.roster.list"

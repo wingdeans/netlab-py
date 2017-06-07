@@ -28,6 +28,14 @@ netlab/cli/__init__.py
 netlab/cli/api.py
 netlab/cli/config.py
 netlab/cli/utils.py
+netlab/enums/__init__.py
+netlab/enums/common.py
+netlab/enums/klass.py
+netlab/enums/pod.py
+netlab/enums/reservation.py
+netlab/enums/system.py
+netlab/enums/user.py
+netlab/enums/vm.py
 netlab/errors/__init__.py
 netlab/errors/common.py
 netlab/errors/klass.py
