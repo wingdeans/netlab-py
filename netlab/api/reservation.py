@@ -27,13 +27,12 @@ class ReservationApiMixin:
 
     def reservation_make(self, *, type, pod_id, cls_id=None, end_time, start_time=None, acc_id=None,
                          reserver_id=None, tz_id=None, tz_olson=None, pt_id=None, ex_id=None,
-                         init_config=None, **kwargs):
+                         init_config=enums.InitConfig.NONE, **kwargs):
         """
         :param ReservationType type: Type of reservation.
         :param int pod_id: Pod identifier.
-        :param int cls_id: Class identifier. If type is set to anything other than *INSTRUCTOR*, class is required.
+        :param int cls_id: Class identifier. Not required where **type** is 'INSTRUCTOR'.
         :param datetime.datetime end_time: Local time end of reservation. This must be on a half hour slot boundary.
-
         :param datetime.datetime start_time: Local time start of reservation. If not specified it will use the current
             datetime.
         :param int tz_id: Timezone identifier.
@@ -41,9 +40,10 @@ class ReservationApiMixin:
             used.
         :param int pt_id: Pod type identifier.
         :param int ex_id: Exercise identifier.
-        :param int acc_id: Account identifier of the user the reservation is for.
-        :param str init_config: Initial configuration.
-        :param int reserver_id: Reserver Identifier - the acc_id of person making reservation, default('administrator').
+        :param int acc_id: Account identifier for the reservation. Defaults to **reserver_id**.
+        :param InitConfig init_config: Initial configuration.
+        :param int reserver_id: Reserver identifier. Defaults to the request user. An admin can use a **reserver_id** to
+            make reservations for others.
 
         :return: On success, returns an object with the following properties:
         :rtype: dict

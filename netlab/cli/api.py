@@ -3,10 +3,10 @@ import io
 
 import click
 
-from .utils import client, output
+from .utils import client, output, resolve_enum
 from ..constants import NL_OK
 from ..errors.common import InvalidVersion, NetlabError
-from ..serializer import serialize
+from ..serializer import serialize, ENUMS
 
 
 @click.command()
@@ -29,6 +29,10 @@ def api(ctx, method, arguments, system, output_type):
     try:
         for arg in arguments:
             key, value = arg.split('=')
+            key = key.lower()
+            if key in ENUMS:
+                enum = ENUMS[key]
+                value = resolve_enum(enum, value, param=key)
             api_arguments[key.lower()] = value
     except ValueError:
         # user probably didn't pass arguments in the key=value format

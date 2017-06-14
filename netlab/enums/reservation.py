@@ -23,3 +23,13 @@ class ReservationScope(Enum):
     "Relevant to the community."
     CLASS = 'CLASS'
     "Relevant to your class."
+
+
+class InitConfig(Enum):
+    "Initial configuration."
+    NONE = 'N'
+    "No configs loaded."
+    LAST = 'L'
+    "Load last saved config (if any)."
+    EXERCISE = 'E'
+    "Load default for exercise (if any)."

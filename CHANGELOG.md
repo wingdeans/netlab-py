@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [17.1.6.0] - 2017-07-14
+### Added
+- Methods for vm snapshots
+    - `PowerState` enum
+    - `vm_inventory_add` method
+    - `vm_snapshot_add` method
+    - `vm_snapshot_edit` method
+    - `vm_snapshot_get_list` method
+    - `vm_snapshot_get_tree` method
+    - `vm_snapshot_remove` method
+    - `vm_snapshot_revert` method
+
+### Changed
+- `user_account_list` to make many small requests using user.account.search
+- `user_account_list` now returns a generator
+
 ## [17.1.4.1] - 2017-06-07
 ### Fixed
 - setup.py wasn't packaging netlab.enums module

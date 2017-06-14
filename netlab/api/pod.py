@@ -491,7 +491,7 @@ class PodApiMixin:
 
     def pod_state_change(self, *, pod_id, state, **kwargs):
         """
-        Sets pod state to either ONLINE, OFFLINE, MAINT or RESUME.
+        Sets pod state to either ONLINE, OFFLINE or RESUME.
 
         :param int pod_id: Pod ID
         :param PodState state: PC Pod State
@@ -709,7 +709,7 @@ class PodApiMixin:
             higher.
 
         :return: HDR result
-        :rtype: str
+        :rtype: HDRStatus
         """
 
         method = "pod.remove.task"
@@ -860,10 +860,12 @@ class PodApiMixin:
 
     def pod_acl_admin_auth(self, *, acc_id, pod_id, **kwargs):
         """
-        This method allows you authenticate pod access control administrators.
+        This method returns true if a specified instructor account is authorized to manage POD
+        ACLs on a specified pod.
 
         :param int acc_id: Account identifier.
         :param int pod_id: Pod identifier.
+
         :return: acc_id is authorized for pod_id.
         :rtype: bool
         """

@@ -4,8 +4,8 @@ from ..utils import minimum_version
 
 class UserApiMixin:
     user_account_default_props = ['acc_id', 'acc_user_id', 'acc_email', 'acc_type']
-    user_account_list_props = ['acc_can_login', 'acc_display_name', 'acc_email', 'acc_fs_id', 'acc_full_name', 'acc_id',
-                               'acc_last_ip', 'acc_last_login', 'acc_last_ua', 'acc_login_queue',
+    user_account_list_props = ['acc_can_login', 'acc_display_name', 'acc_email', 'acc_full_name', 'acc_id',
+                               'acc_last_ip', 'acc_last_login', 'acc_last_ua',
                                'acc_logins', 'acc_privs', 'acc_pw_change', 'acc_session_time_started', 'acc_sort_name',
                                'acc_sys', 'acc_time_created', 'acc_time_last_access', 'acc_type', 'acc_user_id',
                                'acc_uuid', 'com_id', 'tz_id']
@@ -86,13 +86,31 @@ class UserApiMixin:
             Time zone identifier.
         """
 
-        method = 'user.account.list'
-
         if properties == 'all':
             properties = self.user_account_list_props
         if properties == 'default':
             properties = self.user_account_default_props
-        return self.call(method, com_id=com_id, acc_type=acc_type, properties=properties, **kwargs)
+
+        filters = {}
+        if com_id is not None:
+            filters['com_id'] = com_id
+        if acc_type is not None:
+            filters['acc_type'] = acc_type
+
+        acc_ids = set()
+        total_pages = 1
+        current_page = 1
+
+        while current_page <= total_pages:
+            data = self.user_account_search(properties=properties, page=current_page, filter=filters)
+            current_page += 1
+            total_pages = data['total_pages']
+
+            for record in data['data']:
+                acc_id = record['acc_id']
+                if acc_id not in acc_ids:
+                    acc_ids.add(acc_id)
+                    yield record
 
     @minimum_version('17.1.4')
     def user_account_search(self, *, properties, order=None, filter=None, limit=100, page=None, offset=None, **kwargs):
@@ -527,6 +545,28 @@ class UserApiMixin:
 
         return self.call('user.community.add', **params)
 
+    def user_community_update(self, *, com_id, com_full_name=None, com_enabled=None, com_mynetlab_welcome=None,
+                              com_mynetlab_news=None, com_min_hours_btw_res=None, com_max_slots_per_res=None, **kwargs):
+        """
+        Update a community.
+
+        :param int com_id: Community ID.
+        :param str com_full_name: Community full name.
+        :param bool com_enabled: Is community enabled.
+        :param str com_mynetlab_welcome: Community MyNETLAB+ welcome message.
+        :param str com_mynetlab_news: Community MyNETLAB+ news entry.
+        :param int com_min_hours_btw_res: Minimum hours between reservations.
+        :param int com_max_slots_per_res: Max amount of slots per reservation.
+
+        :return: The update completed successfully.
+        :rtype: 'OK'
+        """
+
+        return self.call('user.community.update', com_id=com_id, com_full_name=com_full_name, com_enabled=com_enabled,
+                         com_mynetlab_welcome=com_mynetlab_welcome, com_mynetlab_news=com_mynetlab_news,
+                         com_min_hours_btw_res=com_min_hours_btw_res, com_max_slots_per_res=com_max_slots_per_res,
+                         **kwargs)
+
     def user_community_remove(self, *, com_id):
         """
         This method allows you to remove a community.
@@ -545,7 +585,7 @@ class UserApiMixin:
 
         :param str com_full_name: Community full name.
 
-        :returns: The Community ID on success.
+        :return: The Community ID on success.
         :rtype: int or None
         """
 
@@ -607,8 +647,8 @@ class UserApiMixin:
         :param str sort_property: Property to sort list by. Only **com_id** (default) and **com_full_name** are
                    valid options.
 
-        :return: An object with the properties requested
-        :rtype: dict
+        :return: A list of objects with the properties requested:
+        :rtype: list[dict]
 
         **Properties**
 

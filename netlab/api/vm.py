@@ -1,3 +1,6 @@
+from .. import enums
+
+
 class VmApiMixin:
     def vm_datacenter_get(self, *, vdc_id, **kwargs):
         """
@@ -89,8 +92,8 @@ class VmApiMixin:
 
         :param int vdc_id: VM Datacenter identifier.
 
-        :return: On success returns 'PASSED'
-        :rtype: 'PASSED'
+        :return: On success returns 'PASSED', otherwise returns 'FAILED'.
+        :rtype: 'PASSED' or 'FAILED'
         """
 
         method = "vm.datacenter.test.task"
@@ -276,6 +279,41 @@ class VmApiMixin:
         method = "vm.host.list"
         return self.call(method, vdc_id=vdc_id, **kwargs)
 
+    def vm_inventory_add(self, *, vdc_id, vm_uuid, vm_name, vm_alloc_mem_mb, vm_alloc_cpu_n, vhg_id=None, vh_id=None,
+                         vm_role=enums.VirtualMachineRole.NORMAL, vm_comments=None, vm_vendor_os_id=None, **kwargs):
+        """
+        Add virtual machines to NETLAB+ inventory.
+
+        :param int vdc_id: VM Datacenter identifier.
+        :param int vhg_id: Virtual host group identifier.
+        :param int vh_id: Virtual host identifier.
+        :param str vm_uuid: Virtual machine unique identifier.
+        :param str vm_name: Virtual machine name.
+        :param str vm_path: Virtual machine path on datastore.
+        :param netlab.enums.VirtualMachineRole vm_role Virtual machine role in NETLAB+ inventory.
+        :param int vm_alloc_mem_mb: Total amount of allocated RAM.
+        :param int vm_alloc_cpu_n: Total amount of allocated CPUs.
+        :param str vm_comments: Virtual machine comments from VMX.
+        :param str vm_vendor_os_id: Vendor operating system identifier.
+        :param str vm_vendor_os_name: Vendor operating system name.
+        :param str vm_netlab_os_id: NETLAB+ match to vm_vendor_os_id.
+        :param int vm_parent_id: Virtual machine parent identifier, if VM is a link clone.
+        :param str vm_parent_snapname: Virtual machine parent snapname, if VM is a link clone.
+
+        :return: Returns a list of object with the following properties:
+        :rtype: list[dict]
+
+        **properties**
+
+        vm_id
+            Virtual machine identifier.
+        """
+
+        method = 'vm.inventory.add'
+        return self.call(method, vdc_id=vdc_id, vm_uuid=vm_uuid, vm_name=vm_name, vm_alloc_mem_mb=vm_alloc_mem_mb,
+                         vm_alloc_cpu_n=vm_alloc_cpu_n, vhg_id=vhg_id, vh_id=vh_id, vm_role=vm_role,
+                         vm_comments=vm_comments, vm_vendor_os_id=vm_vendor_os_id, **kwargs)
+
     def vm_inventory_get(self, *, vm_id, **kwargs):
         """
         This method allows you to retrieve one or more virtual machines from NETLAB+ inventory.
@@ -447,3 +485,142 @@ class VmApiMixin:
 
         params.update(kwargs)
         return self.call(method, **params)
+
+    def vm_snapshot_add(self, *, vm_id=None, pc_id=None, snapshot_name, dump_memory=False, sync=False,
+                        description=None, **kwargs):
+        """
+        Method to call a task to add snapshot to virtual machine.
+
+        :param int vm_id: Virtual datacenter identifier.
+        :param int pc_id: Remote pc identifier.
+        :param str snapshot_name: Name of snapshot to take.
+        :param bool dump_memory: Dump memory files.
+        :param bool sync: Sync files.
+        :param str description: Snapshot description.
+
+        :return: The snapshot completed successfully.
+        :rtype: 'OK'
+        """
+
+        method = "vm.snapshot.add.task"
+        return self.call(method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, dump_memory=dump_memory,
+                         sync=sync, description=description, **kwargs)
+
+    def vm_snapshot_edit(self, *, vm_id=None, pc_id=None, snapshot_id=None, new_snapshot_name=None,
+                         new_snapshot_description=None, **kwargs):
+        """
+        Method to call a task to edit a snapshot.
+
+        :param int vm_id: Virtual datacenter identifier.
+        :param int pc_id: Remote pc identifier.
+        :param int snapshot_id: Snapshot identifier.
+        :param int new_snapshot_name: New name of snapshot to take.
+        :param str new_snapshot_description: New description of snapshot.
+
+        :return: The edit completed successfully.
+        :rtype: 'OK'
+        """
+        method = "vm.snapshot.edit.task"
+        return self.call(method, vm_id=vm_id, pc_id=pc_id, snapshot_id=snapshot_id,
+                         new_snapshot_name=new_snapshot_name, new_snapshot_description=new_snapshot_description,
+                         **kwargs)
+
+    def vm_snapshot_get_list(self, *, vm_id=None, pc_id=None, **kwargs):
+        """
+        Method to call a task to retrieve a list of snapshots.
+
+        :param int vm_id: Virtual datacenter identifier.
+        :param int pc_id: Remote pc identifier.
+
+        :return: Returns a dict with the following properties:
+        :rtype: dict
+
+        **Properties**
+        current_snapshot
+            The current snapshot. See *Snapshot properties* for more info.
+        snapshot_list
+            A list of all snapshots. See *Snapshot properties* for more info.
+
+        **Snapshot properties**
+        power_state
+            The state of the snapshot. :py:class:`PowerState`
+        name
+            The snapshot name.
+        description
+            The snapshot description.
+        parent_id
+            The id of the snapshot parent.
+        id
+            The snapshot id.
+        mo_ref
+            The unique identifier of the managed object in vSphere.
+        """
+        method = "vm.snapshot.get.list.task"
+        return self.call(method, vm_id=vm_id, pc_id=pc_id, **kwargs)
+
+    def vm_snapshot_get_tree(self, *, vm_id=None, pc_id=None, **kwargs):
+        """
+        Method to call a task to retrieve snapshot tree.
+
+        :param int vm_id: Virtual datacenter identifier.
+        :param int pc_id: Remote pc identifier.
+
+        :return: Returns a dict with the following properties:
+        :rtype: dict
+
+        **Properties**
+        current_snapshot
+            The current snapshot. See *Snapshot properties* for more info.
+        snapshot_list
+            A list of all snapshots. See *Snapshot properties* for more info.
+
+        **Snapshot properties**
+        power_state
+            The state of the snapshot. :py:class:`PowerState`
+        name
+            The snapshot name.
+        description
+            The snapshot description.
+        id
+            The snapshot id.
+        mo_ref
+            The unique identifier of the managed object in vSphere.
+        """
+        method = "vm.snapshot.get.tree.task"
+        return self.call(method, vm_id=vm_id, pc_id=pc_id, **kwargs)
+
+    def vm_snapshot_remove(self, *, vm_id=None, pc_id=None, snapshot_name=None, snapshot_id=None, remove_children=None,
+                           remove_all_snapshots=None, **kwargs):
+        """
+        Method to call a task to remove snapshot from virtual machine.
+
+        :param int vm_id: Virtual datacenter identifier.
+        :param int pc_id: Remote pc identifier.
+        :param str snapshot_name: Name of snapshot to take.
+        :param int snapshot_id: Snapshot identifier.
+        :param bool remove_children: Remove children snapshots.
+        :param bool remove_all_snapshots: Remove all snapshots of virtual machine.
+
+        :return: The removal completed successfully.
+        :rtype: 'OK'
+        """
+        method = "vm.snapshot.remove.task"
+        return self.call(
+            method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, snapshot_id=snapshot_id,
+            remove_children=remove_children, remove_all_snapshots=remove_all_snapshots, **kwargs)
+
+    def vm_snapshot_revert(self, *, vm_id=None, pc_id=None, snapshot_name=None, snapshot_id=None, **kwargs):
+        """
+        Method to call a task to revert to snapshot from virtual machine.
+
+        :param int vm_id: Virtual datacenter identifier.
+        :param int pc_id: Remote pc identifier.
+        :param str snapshot_name: Name of snapshot to take.
+        :param int snapshot_id: Snapshot identifier.
+
+        :return: The revert completed successfully.
+        :rtype: 'OK'
+        """
+        method = "vm.snapshot.revert.task"
+        return self.call(
+            method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, snapshot_id=snapshot_id, **kwargs)

@@ -19,9 +19,8 @@ class PodCategory(Enum):
 
 class PCIcon(Enum):
     """
-    IconIdentifier
+    Icon Identifier
     """
-
     PC = "P"
     "PC"
     SERVER = "S"
@@ -32,7 +31,6 @@ class PCType(Enum):
     """
     PC Type.
     """
-
     ABSENT = "ABSENT"
     "PC is absent."
     AVMI = "AVMI"
@@ -84,8 +82,6 @@ class PodState(Enum):
     "Online."
     OFFLINE = 'OFFLINE'
     "Offline"
-    MAINT = 'MAINT'
-    "Maintenance"
     RESUME = 'RESUME'
     "Resume"
 
@@ -129,14 +125,10 @@ class PodAdminState(Enum):
     "Pod is active and cleaning up."
     CLONING = "CLONING"
     "Pod is in the process of being cloned."
-    TESTING = "TESTING"
-    "Pod test is in progress (not currently implemented)."
     SUSPENDED = "SUSPENDED"
     "Pod is suspended due to errors."
     RESUME = "RESUME"
     "Pod is resuming from a suspended state."
-    MAINT = "MAINT"
-    "Pod is in maintenance mode (not currently implemented)."
 
 
 class PodCurrentState(Enum):
@@ -161,11 +153,7 @@ class PodCurrentState(Enum):
     "Pod is active and cleaning up."
     CLONING = "CLONING"
     "Pod is in the process of being cloned."
-    TESTING = "TESTING"
-    "Pod test is in progress (not currently implemented)."
     SUSPENDED = "SUSPENDED"
     "Pod is suspended due to errors."
     RESUME = "RESUME"
     "Pod is resuming from a suspended state."
-    MAINT = "MAINT"
-    "Pod is in maintenance mode (not currently implemented)."

@@ -42,3 +42,33 @@ def output(data, tablefmt='pipe', headers=(), **kwargs):
         click.secho(tabulate(data.items(), tablefmt=tablefmt, headers=headers), **kwargs)
     except AttributeError:
         click.secho(tabulate(data, tablefmt=tablefmt, headers=headers), **kwargs)
+
+
+def resolve_enum(enum, value, param):
+    error = False
+    if '.' in value:
+        # User used full name.  (ex `AccountType.INSTRUCTOR`)
+        try:
+            name, value = value.split('.')
+        except ValueError:
+            click.secho("Enum, {}, in improper format.".format(enum.__name__), fg='red')
+            error = True
+        if name != enum.__name__:
+            click.secho("Enum, {}, does not match the expected enum, {}.".format(name, enum.__name__), fg='red')
+            error = True
+    try:
+        return enum[value]
+    except KeyError:
+        # Not a key
+        pass
+    try:
+        return enum(value)
+    except ValueError:
+        # also not a value
+        click.secho("Enum, {}, does not have a key or value {}.".format(enum.__name__, value), fg='red')
+        error = True
+    if error:
+        click.secho("Parameter, {}, takes a {} and has the following possible values.".format(param, enum.__name__))
+        for member in enum.__members__:
+            print('  - ', member)
+        sys.exit(1)
