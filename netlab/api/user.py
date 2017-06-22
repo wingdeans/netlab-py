@@ -97,12 +97,157 @@ class UserApiMixin:
         if acc_type is not None:
             filters['acc_type'] = acc_type
 
+        data = self.user_account_search_iter(properties=properties, filter=filters, limit=500)
+        return list(data)
+
+    @minimum_version('17.1.4')
+    def user_account_search_iter(self, *, properties, order=None, filter=None, limit=100, **kwargs):
+        """
+        This method queries and/or retrieves user accounts.
+
+        Gets all users from server and then performs filtering locally. Any property from
+        :meth:`~netlab.api.UserApiMixin.user_account_list` can be filtered upon. Multiple
+        **filter_params** will be combined using AND. Returns zero or more user accounts that match filter query.
+
+        :param properties: Properties consist of any combination of properties listed below under Properties.
+                           You may also use **"all"** to include all properties, or **"default"** for a smaller subset
+                           of properties.
+        :type properties: list[str] or 'all' or 'default'
+        :param order: Sort order.
+        :type order: str or list
+        :param dict filter: Search criteria. See below for how to use filters.
+        :param int limit: Page size collected in a single request from the server. This can be used to tune performace
+            over large record sets. Maximum 500.
+
+        :return: A series of user accounts that match **filter_params**. This method returns an iterator, which can be
+            used in for loops like a list. See
+            [the offical Python documenation](https://docs.python.org/3.6/library/stdtypes.html#iterator-types) for more
+            infomation.
+        :rtype: iter[dict]
+
+
+        **Properties**
+
+        The following properties may be used in this method. The text in bold indicates the contexts in which the
+        property may be used (see contexts below). The text following the | character describes the property.
+
+        Properties in **communities** and **timezones** must be fully qualified (i.e. `timezones.tz_name`). Properties
+        starting with **accounts** my be specified without namespace (i.e. `acc_full_name` or `accounts.acc_full_name`
+        may be used).
+
+        accounts.acc_can_login
+            **SELECT, FILTER, ORDER** | Logins enabled flag.
+
+        accounts.acc_display_name
+            **SELECT, FILTER, ORDER** | User display name.
+
+        accounts.acc_email
+            **SELECT, FILTER, ORDER** | Email address (RFC 2822).
+
+        accounts.acc_full_name
+            **SELECT, FILTER, ORDER** | User full name.
+
+        accounts.acc_id
+            **SELECT, FILTER, ORDER** | Local account identifier on system.
+
+        accounts.acc_last_ip
+            **SELECT, FILTER, ORDER** | Last IP address of user.
+
+        accounts.acc_last_login
+            **SELECT, FILTER, ORDER** | Timestamp of last account login.
+
+        accounts.acc_last_ua
+            **SELECT, FILTER, ORDER** | Last user agent string.
+
+        accounts.acc_logins
+            **SELECT, FILTER**        | Number of times user has logged in.
+
+        accounts.acc_privs
+            **SELECT, FILTER**        | Account privileges.
+
+        accounts.acc_pw_change
+            **SELECT, FILTER**        | Password change pending on next login.
+
+        accounts.acc_session_time_started
+            **SELECT, FILTER, ORDER** | Timestamp of session start time.
+
+        accounts.acc_sort_name
+            **SELECT, FILTER, ORDER** | User's sortable display name.
+
+        accounts.acc_sys
+            **SELECT, FILTER, ORDER** | System account flag.
+
+        accounts.acc_time_created
+            **SELECT, FILTER, ORDER** | Time account was created.
+
+        accounts.acc_time_last_access
+            **SELECT, FILTER, ORDER** | Time acocunts was last accessed.
+
+        accounts.acc_type
+            **SELECT, FILTER, ORDER** | Account type.
+
+        accounts.acc_user_id
+            **SELECT, FILTER, ORDER** | Local user ID on system.
+
+        accounts.acc_uuid
+            **SELECT, FILTER**        | Globally unique account identifier.
+
+        accounts.com_id
+            **SELECT, FILTER, ORDER** | Local community identifier on system.
+
+        accounts.tz_id
+            **SELECT, FILTER, ORDER** | Timezone identifier.
+
+        communities.com_enabled
+            **SELECT, FILTER, ORDER** | Community enabled flag.
+
+        communities.com_full_name
+            **SELECT, FILTER, ORDER** | Community name.
+
+        communities.com_id
+            **SELECT, FILTER, ORDER** | Local community identifier on system.
+
+        communities.com_max_slots_per_res
+            **SELECT, FILTER, ORDER** | Community maximum slots per reservation.
+
+        communities.com_min_hours_btw_res
+            **SELECT, FILTER, ORDER** | Community minimum hours between reservations.
+
+        communities.com_mynetlab_news
+            **SELECT, FILTER**        | Community MyNetlab page news markdown.
+
+        communities.com_mynetlab_welcome
+            **SELECT, FILTER**        | Community MyNetlab page welcome markdown.
+
+        communities.com_tz_id
+            **SELECT, FILTER, ORDER** | Timezone identifier.
+
+        communities.com_uuid
+            **SELECT, FILTER**        | Globally unique community identifier.
+
+        timezones.tz_iana
+            **SELECT, FILTER, ORDER** | Timezone IANA identifier.
+
+        timezones.tz_id
+            **SELECT, FILTER, ORDER** | Timezone identifier.
+
+        timezones.tz_name
+            **SELECT, FILTER, ORDER** | Timezone name.
+
+        timezones.tz_sort
+            **SELECT, FILTER, ORDER** | Timezone sort order.
+        """
+        if 'page' in kwargs or 'offset' in kwargs:
+            raise ValueError("Paging is managed in this method, use `user_account_search` for more control.")
+
         acc_ids = set()
         total_pages = 1
         current_page = 1
 
         while current_page <= total_pages:
-            data = self.user_account_search(properties=properties, page=current_page, filter=filters)
+            data = self.user_account_search(
+                properties=properties, order=order, filter=filter, limit=limit,
+                page=current_page, **kwargs)
             current_page += 1
             total_pages = data['total_pages']
 
@@ -115,7 +260,8 @@ class UserApiMixin:
     @minimum_version('17.1.4')
     def user_account_search(self, *, properties, order=None, filter=None, limit=100, page=None, offset=None, **kwargs):
         """
-        This method queries and/or retrieves user accounts.
+        This method queries and/or retrieves user accounts. Also see
+        :meth:`~netlab.api.UserApiMixin.user_account_search_iter`.
 
         Gets all users from server and then performs filtering locally. Any property from
         :meth:`~netlab.api.UserApiMixin.user_account_list` can be filtered upon. Multiple

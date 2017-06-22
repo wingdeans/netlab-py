@@ -2,7 +2,15 @@
 
 ## [Unreleased]
 
-## [17.1.6.0] - 2017-07-14
+## [17.1.8.0] - 2017-06-22
+### Added
+- `user_account_search_iter` which combines the power of `user_account_search` with the familiarity of
+  `user_account_list` but uses a generator to efficiently handle paging
+
+### Changed
+- `user_account_list` now returns a list, undoing the proceeding release change
+
+## [17.1.6.0] - 2017-06-14
 ### Added
 - Methods for vm snapshots
     - `PowerState` enum
