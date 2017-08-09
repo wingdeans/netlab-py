@@ -29,7 +29,7 @@ class NetlabError(Exception):
 
 class AuthenticationError(NetlabError):
     """Connection to the NETLAB+ system could not be authenticated."""
-    str_error = "E_AUTHENTICAION_FAILED"
+    str_error = "E_AUTHENTICATION_FAILED"
 
 
 class UnmappedError(NetlabError):

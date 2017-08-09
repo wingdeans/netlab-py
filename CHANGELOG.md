@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [17.2.3.0] - 2017-08-09
+### Fixed
+- Typo in `AuthenticationError` exception message
+
 ## [17.1.8.0] - 2017-06-22
 ### Added
 - `user_account_search_iter` which combines the power of `user_account_search` with the familiarity of
