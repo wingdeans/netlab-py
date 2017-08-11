@@ -3,6 +3,18 @@ import re
 from ..utils import hdr_result, version_gte
 from .. import enums
 
+CLONE_SPEC_ATTRS = {
+    'pc_type',
+    'source_snapshot',
+    'clone_snapshot',
+    'clone_type',
+    'clone_role',
+    'clone_name',
+    'clone_storage_alloc',
+    'clone_datastore',
+    'clone_vh_id',
+}
+
 
 class PodApiMixin:
     pod_default_props = ['pod_id', 'pod_name', 'pt_id', 'pod_current_state']
@@ -41,6 +53,9 @@ class PodApiMixin:
 
         for pl_index, vms in enumerate(zip(user_pc_clone_specs, remote_pc_list), 1):
             user_vm, existing_vm = vms
+            bad_clone_specs = set(user_vm.keys()) - CLONE_SPEC_ATTRS
+            if bad_clone_specs:
+                raise ValueError("These keys are not allowed: {}".format(bad_clone_specs))
             new_vm_out.append({
                 'pl_index': pl_index,
                 'pc_type': user_vm.get('pc_type', existing_vm['pc_type']),
@@ -54,7 +69,7 @@ class PodApiMixin:
                 'clone_datastore': user_vm.get(
                     'clone_datastore',
                     re.match('^\[(.*)\].*', existing_vm['vm_path']).group(1)),
-                'clone_vh_id': user_vm.get('vh_id', existing_vm['vh_id']),
+                'clone_vh_id': user_vm.get('clone_vh_id', existing_vm['vh_id']),
             })
 
         return new_vm_out
@@ -751,58 +766,43 @@ class PodApiMixin:
         One dictionary per each PC in the pod, e.g. `[{pc.clone.spec.1}, {pc.clone.spec.2}]`.
         The following is a list of the keys, the expected value type and a key description.
 
-        **User adjustable input**
+        **PC Specs: (Obtained via remote_pc lookup - no need to adjust)**
 
-        :source_pod_id: int : INPUT: pc_pod_id - ID of the source pod
-        :clone_pod_id: int : INPUT: clone_pod_id - ID of the cloned pod
-        :clone_name: str : INPUT: clone_pod_name - Name of the VM clone
+        :pc_type: str : [AVMI, ABSENT]
+        :source_snapshot: str : default(vm_snapshot)
+        :clone_snapshot: str : default(vm_snapshot)
         :clone_type: str : default(LINKED) [LINKED, FULL]
         :clone_role: str : default(NORMAL) [MASTER, NORMAL, PERSISTENT]
+        :clone_name: str : default({clone_pod_name}_{pc_label})
         :clone_storage_alloc: str : default(ONDEMAND) [ONDEMAND, PREALLOCATED]
-        :clone_snapname: str : default(vm_parent_snapshot)
-
-        **Source PC Specs: (Obtained via remote_pc lookup - no need to adjust)**
-
-        :source_vm_id: str : vm_id of the source VM
-        :source_vm_uuid: str : vm_uuid of the source VM
-        :source_vm_name: str : vm_name of the source VM
-        :source_snapshot: str : vm_snapshot
-        :pl_index: int : Pod Design Index
-        :pc_type: str : [AVMI, ABSENT]
-        :vdc_id: int: VMware DataCenter ID
-        :vm_netlab_os_id: str : [WIN10, WIN8, WIN7...] OS of VM for NETLAB+
+        :clone_datastore: Datastore in which to clone.
         :clone_vh_id: int : RemotePC vh_id
-        :vm_vendor_os_id: str : RemotePC vm_vendor_os_id
-        :vm_vendor_os_name: str : RemotePC vm_vendor_os_name
 
         **Example:**
 
         ::
 
-            pc_clone_specs = [{"clone_role":"NORMAL",
-                   "clone_type":"LINKED",
-                   "clone_hostname":"172.16.0.5",
-                   "source_vm_id":"113",
-                   "pl_index":1,
-                   "source_snapshot":"GOLDEN_MASTER",
-                   "pc_type":"AVMI",
-                   "clone_vh_id":1,
-                   "clone_name":"Test_Linux_Install_pod04_CentOS Server",
-                   "clone_storage_alloc":"ONDEMAND",
-                   "clone_datastore":"local",
-                   "clone_snapshot":"GOLDEN_MASTER"},
-                   {"clone_role":"NORMAL",
-                   "clone_type":"LINKED",
-                   "clone_hostname":"172.16.0.5",
-                   "source_vm_id":"114",
-                   "pl_index":2,
-                   "source_snapshot":"GOLDEN_MASTER",
-                   "pc_type":"AVMI",
-                   "clone_vh_id":1,
-                   "clone_name":"Test_Linux_Install_pod04_Ubuntu Workstation",
-                   "clone_storage_alloc":"ONDEMAND",
-                   "clone_datastore":"local",
-                   "clone_snapshot":"GOLDEN_MASTER"}]
+            pc_clone_specs = [{
+                    "clone_role":"NORMAL",
+                    "clone_type":"LINKED",
+                    "source_snapshot":"GOLDEN_MASTER",
+                    "pc_type":"AVMI",
+                    "clone_vh_id":1,
+                    "clone_name":"Test_Linux_Install_pod04_CentOS Server",
+                    "clone_storage_alloc":"ONDEMAND",
+                    "clone_datastore":"local",
+                    "clone_snapshot":"GOLDEN_MASTER"
+                }, {
+                    "clone_role":"NORMAL",
+                    "clone_type":"LINKED",
+                    "source_snapshot":"GOLDEN_MASTER",
+                    "pc_type":"AVMI",
+                    "clone_vh_id":1,
+                    "clone_name":"Test_Linux_Install_pod04_Ubuntu Workstation",
+                    "clone_storage_alloc":"ONDEMAND",
+                    "clone_datastore":"local",
+                    "clone_snapshot":"GOLDEN_MASTER"
+                }]
 
         """
 

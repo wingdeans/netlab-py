@@ -1,6 +1,9 @@
 # CHANGELOG
 
-## [Unreleased]
+## [17.2.3.1] - 2017-08-11
+### Fixed
+- Updated docs and example in `pod_clone_task`
+- Add validation to `pod_clone_task`
 
 ## [17.2.3.0] - 2017-08-09
 ### Fixed
