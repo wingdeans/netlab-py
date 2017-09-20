@@ -1,13 +1,13 @@
 import functools
-from distutils.version import StrictVersion
+from distutils.version import LooseVersion
 
 from .errors.common import InvalidVersion
 from .enums import HDRSeverity
 
 
 def compare_version(v1, v2):
-    s1 = StrictVersion(v1)
-    s2 = StrictVersion(v2)
+    s1 = LooseVersion(v1)
+    s2 = LooseVersion(v2)
     if s1 == s2:
         return 0
     elif s1 > s2:

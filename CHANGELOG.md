@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [Unreleased]
+
+## [17.2.3.2] - 2017-09-20
+### Fixed
+- Change `VirtualMachineDatacenterNotFoundUnique` to `VirtualMachineDatacenterNotUniqueError` in `netlab.errors.vm`
+- Version comparison when talking to a server in the 17.3.*.RG releases
+- `vm_datacenter_find` did not work as expected. Rewritten to mimic `vm_host_find` in behavior
+
+### Updated
+- The sample.py to use `clone_vh_id` in the PC clone specs examples
+
+### Added
+- New method `vm_host_find` to retrieve the vh_id when you only have the vh_name
+
 ## [17.2.3.1] - 2017-08-11
 ### Fixed
 - Updated docs and example in `pod_clone_task`

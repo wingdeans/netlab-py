@@ -1,4 +1,5 @@
 from .. import enums
+from ..errors.vm import VirtualMachineDatacenterNotFoundError
 
 
 class VmApiMixin:
@@ -44,13 +45,15 @@ class VmApiMixin:
 
         :param str vdc_name: VM Datacenter name.
 
-        :return: On success, returns vdc_id.
+        :return: On success, returns vdc_id. If there is no VDC matching, returns None.
         :rtype: int
         """
 
         method = "vm.datacenter.get"
-        datacenter = self.call(method, vdc_name=vdc_name, **kwargs)
-        return datacenter['vdc_id']
+        try:
+            return self.call(method, vdc_name=vdc_name, **kwargs)['vdc_id']
+        except VirtualMachineDatacenterNotFoundError:
+            return None
 
     def vm_datacenter_list(self, **kwargs):
         """
@@ -188,6 +191,24 @@ class VmApiMixin:
 
         method = "vm.host.get"
         return self.call(method, vh_id=vh_id, **kwargs)
+
+    def vm_host_find(self, *, vh_name, **kwargs):
+        """
+        This method allows you to find a virtual host's **vh_id** by the virtual host name.
+
+        :param str vh_name: Virtual Host name.
+
+        :return: On success, returns vh_id. If there is no matching Virtual Host, returns None.
+        :rtype: int
+        """
+
+        method = "vm.host.list"
+        hosts = self.call(method, **kwargs)
+        for host in hosts:
+            if host.get('vh_name') == vh_name:
+                return host['vh_id']
+        else:
+            return None
 
     def vm_host_list(self, *, vdc_id=0, **kwargs):
         """

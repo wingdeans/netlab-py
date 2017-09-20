@@ -105,9 +105,13 @@ class VirtualMachineDatacenterNotFoundError(NetlabError):
 
 
 @_add
-class VirtualMachineDatacenterNotFoundUnique(NetlabError):
+class VirtualMachineDatacenterNotUniqueError(NetlabError):
     """vdc_id not unique."""
     str_error = "E_VM_DATACENTER_NOT_UNIQUE"
+
+
+VirtualMachineDatacenterNotFoundUnique = VirtualMachineDatacenterNotUniqueError
+# Backwards compatiblity TODO Remove on major version.
 
 
 @_add

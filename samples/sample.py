@@ -73,9 +73,9 @@ def pod_clone(src_pid=None, clone_pid_rng=None, clone_pname=None, pc_clone_specs
     virtual machine will reside.
 
     The following shows how to specify the pc_clone_specs which sets the datastore "datastore1" on ESXi
-    host "192.168.1.100"
+    host id 1. To find the vh_id of a host, see the docs for the API method `vm_host_find`.
 
-    pc_clone_specs=[{"clone_datastore":"datastore1", "clone_vh_name":"192.168.1.100"}]
+    pc_clone_specs=[{"clone_datastore": "datastore1", "clone_vh_id": 1}]
 
     """
     # TODO: JJ/TK: need to ensure that we give a best practice of for enumerating pods and pod naming conventions.
@@ -311,7 +311,7 @@ def lplus_base():
     pod_prefix = 'LPlus_Base_L_H81_P'
 
     pod_clone(src_pid=pod_master, clone_pid_rng=pod_rng, clone_pname=pod_prefix,
-              pc_clone_specs={"clone_datastore": "MCNC_HOST81_LOCAL", "clone_vh_name": "172.30.0.81"})
+              pc_clone_specs={"clone_datastore": "MCNC_HOST81_LOCAL", "clone_vh_id": 1})
     # Uncomment the following if you wish to bring pods online. You can change the pod_online()
     # function to pod_offline() to take the pods offline.
     # for i in pod_rng:
