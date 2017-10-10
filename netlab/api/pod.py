@@ -482,7 +482,9 @@ class PodApiMixin:
         vm_shutdown_pref
             Shutdown preference.
         vm_snapshot
-            Virtual machine snapshot name.
+            This is what the VM reverts to when the pod is reset. You can take multiple snapshots with the same name,
+            without having to update this field. Update this field with a call to
+            :meth:`~netlab.api.PodApiMixin.pod_pc_update`
         vm_uuid
             Virtual machine unique identifier.
         vm_vendor_os_id
@@ -503,6 +505,58 @@ class PodApiMixin:
 
         res_param.update(kwargs)
         return self.call(method, **res_param)
+
+    def pod_pc_update(self, *, pc_id, pc_type=None, pc_os_id=None, pc_online=None, vm_shutdown_pref=None, vm_id=None,
+                      vm_snapshot=None, vm_auto_display=None, vm_auto_network=None, vm_auto_settings=None,
+                      vm_sanity_checks=None, **kwargs):
+        """
+        Update information regarding a pod pc.
+
+        :param int pc_id: unique pc identifier
+        :param str pc_type: PC type (ABSENT, AVMI)
+        :param str pc_os_id: PC operating system identifier
+        :param bool pc_online: PC online
+        :param str vm_shutdown_pref: Shutdown preference
+        :param int vm_id: Virtual machine identifier
+        :param str vm_snapshot: This is what the VM reverts to when the pod is reset. You can take multiple snapshots
+                                with the same name, without having to update this field.
+        :param bool vm_auto_display: Virtual machine auto display port configuration
+        :param bool vm_auto_network: Virtual machine auto networking
+        :param bool vm_auto_settings: Virtual machine auto settings
+        :param bool vm_sanity_checks: Virtual machine sanity checks
+
+        :return: On success, returns 'OK'
+        :rtype: str
+        """
+
+        method = "pod.pc.update"
+        params = {
+            'pc_id': pc_id,
+        }
+
+        if pc_type:
+            params['pc_type'] = pc_type
+        if pc_os_id:
+            params['pc_os_id'] = pc_os_id
+        if pc_online:
+            params['pc_online'] = pc_online
+        if vm_shutdown_pref:
+            params['vm_shutdown_pref'] = vm_shutdown_pref
+        if vm_id:
+            params['vm_id'] = vm_id
+        if vm_snapshot:
+            params['vm_snapshot'] = vm_snapshot
+        if vm_auto_display:
+            params['vm_auto_display'] = vm_auto_display
+        if vm_auto_network:
+            params['vm_auto_network'] = vm_auto_network
+        if vm_auto_settings:
+            params['vm_auto_settings'] = vm_auto_settings
+        if vm_sanity_checks:
+            params['vm_sanity_checks'] = vm_sanity_checks
+
+        params.update(kwargs)
+        return self.call(method, **params)
 
     def pod_state_change(self, *, pod_id, state, **kwargs):
         """

@@ -300,8 +300,10 @@ class VmApiMixin:
         method = "vm.host.list"
         return self.call(method, vdc_id=vdc_id, **kwargs)
 
-    def vm_inventory_add(self, *, vdc_id, vm_uuid, vm_name, vm_alloc_mem_mb, vm_alloc_cpu_n, vhg_id=None, vh_id=None,
-                         vm_role=enums.VirtualMachineRole.NORMAL, vm_comments=None, vm_vendor_os_id=None, **kwargs):
+    def vm_inventory_add(self, *, vdc_id, vm_uuid, vm_name, vm_path=None, vm_alloc_mem_mb, vm_alloc_cpu_n, vhg_id=None,
+                         vh_id=None, vm_role=enums.VirtualMachineRole.NORMAL, vm_comments=None, vm_vendor_os_id=None,
+                         vm_vendor_os_name=None, vm_netlab_os_id=None, vm_parent_id=None, vm_parent_snapname=None,
+                         **kwargs):
         """
         Add virtual machines to NETLAB+ inventory.
 
@@ -311,7 +313,7 @@ class VmApiMixin:
         :param str vm_uuid: Virtual machine unique identifier.
         :param str vm_name: Virtual machine name.
         :param str vm_path: Virtual machine path on datastore.
-        :param netlab.enums.VirtualMachineRole vm_role Virtual machine role in NETLAB+ inventory.
+        :param netlab.enums.VirtualMachineRole vm_role: Virtual machine role in NETLAB+ inventory.
         :param int vm_alloc_mem_mb: Total amount of allocated RAM.
         :param int vm_alloc_cpu_n: Total amount of allocated CPUs.
         :param str vm_comments: Virtual machine comments from VMX.
@@ -331,9 +333,11 @@ class VmApiMixin:
         """
 
         method = 'vm.inventory.add'
-        return self.call(method, vdc_id=vdc_id, vm_uuid=vm_uuid, vm_name=vm_name, vm_alloc_mem_mb=vm_alloc_mem_mb,
-                         vm_alloc_cpu_n=vm_alloc_cpu_n, vhg_id=vhg_id, vh_id=vh_id, vm_role=vm_role,
-                         vm_comments=vm_comments, vm_vendor_os_id=vm_vendor_os_id, **kwargs)
+        return self.call(method, vdc_id=vdc_id, vm_uuid=vm_uuid, vm_name=vm_name, vm_path=vm_path,
+                         vm_alloc_mem_mb=vm_alloc_mem_mb, vm_alloc_cpu_n=vm_alloc_cpu_n, vhg_id=vhg_id, vh_id=vh_id,
+                         vm_role=vm_role, vm_comments=vm_comments, vm_vendor_os_id=vm_vendor_os_id,
+                         vm_vendor_os_name=vm_vendor_os_name, vm_netlab_os_id=vm_netlab_os_id,
+                         vm_parent_id=vm_parent_id, vm_parent_snapname=vm_parent_snapname, **kwargs)
 
     def vm_inventory_get(self, *, vm_id, **kwargs):
         """
@@ -403,7 +407,9 @@ class VmApiMixin:
         vm_role
             Virtual machine role in NETLAB+ inventory.
         vm_snapshot
-            Virtual machine snapshot name.
+            This is what the VM reverts to when the pod is reset. You can take multiple snapshots with the same name,
+            without having to update this field. Update this field with a call to
+            :meth:`~netlab.api.PodApiMixin.pod_pc_update`
         vm_uuid
             Virtual machine unique identifier.
         vm_vendor_os_id
@@ -486,7 +492,9 @@ class VmApiMixin:
         vm_role
             Virtual machine role in NETLAB+ inventory.
         vm_snapshot
-            Virtual machine snapshot name.
+            This is what the VM reverts to when the pod is reset. You can take multiple snapshots with the same name,
+            without having to update this field. Update this field with a call to
+            :meth:`~netlab.api.PodApiMixin.pod_pc_update`
         vm_uuid
             Virtual machine unique identifier.
         vm_vendor_os_id
@@ -557,12 +565,14 @@ class VmApiMixin:
         :rtype: dict
 
         **Properties**
+
         current_snapshot
             The current snapshot. See *Snapshot properties* for more info.
         snapshot_list
             A list of all snapshots. See *Snapshot properties* for more info.
 
         **Snapshot properties**
+
         power_state
             The state of the snapshot. :py:class:`PowerState`
         name
@@ -590,12 +600,14 @@ class VmApiMixin:
         :rtype: dict
 
         **Properties**
+
         current_snapshot
             The current snapshot. See *Snapshot properties* for more info.
         snapshot_list
             A list of all snapshots. See *Snapshot properties* for more info.
 
         **Snapshot properties**
+
         power_state
             The state of the snapshot. :py:class:`PowerState`
         name
