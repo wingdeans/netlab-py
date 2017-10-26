@@ -51,7 +51,7 @@ DATETIME_FIELDS = {
     # Reservation
     'res_active_time', 'res_attend_time', 'res_end', 'res_post_time', 'res_preload_time',
     'res_start', 'utc', 'local', 'time_in_local', 'time_in_utc', 'time_out_local', 'time_out_utc',
-    'res_end_utc', 'res_start_utc', 'start_time', 'end_time', 'end', 'start',
+    'res_end_utc', 'res_start_utc', 'start_time', 'end_time',
 
     # VM
     'vdc_date_added', 'vdc_date_tested', 'vh_bios_date', 'vh_date_added', 'vh_date_modified', 'vh_date_tested',

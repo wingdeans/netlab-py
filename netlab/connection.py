@@ -103,7 +103,7 @@ class Connection(object):
                 errmsg = e.args[1]
             raise ConnectionError("Error %s while writing to socket. %s." %
                                   (errno, errmsg))
-        except:
+        except:  # noqa: E722
             self.disconnect()
             raise
 
@@ -112,7 +112,7 @@ class Connection(object):
             response = self._file.readline()
             if response == "":
                 raise ConnectionError('The remote server closed the connection')
-        except:
+        except:  # noqa: E722
             self.disconnect()
             raise
         return response
