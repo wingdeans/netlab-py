@@ -74,6 +74,46 @@ class PodApiMixin:
 
         return new_vm_out
 
+    def pod_update(self, *, pod_id, pod_name=None, pod_desc=None, pod_auto_net_enabled=None,
+                   pod_auto_net_host_setup=None, pod_auto_net_host_teardown=None, pod_adv_settings=None,
+                   pod_acl_enabled=None, **kwargs):
+        """
+        This method allows you to update a pod on the NETLAB+ system.
+
+        :param int pod_id: Unique pod identifier.
+        :param str pod_name: Pod name.
+        :param str pod_desc: Pod description.
+        :param bool pod_auto_net_enabled: Auto-networking enabled.
+        :param bool pod_auto_net_host_setup: Auto-networking host setup enabled.
+        :param bool pod_auto_net_host_teardown: Auto-networking host teardown enabled.
+        :param str pod_adv_settings: Advanced settings for pod configuration.
+        :param bool pod_acl_enabled: Pod access control list enabled.
+
+        :return: The update succeeded.
+        :rtype: 'OK'
+        """
+
+        method = "pod.update"
+        param = {
+            'pod_id': pod_id,
+        }
+        if pod_name is not None:
+            param['pod_name'] = pod_name
+        if pod_desc is not None:
+            param['pod_desc'] = pod_desc
+        if pod_auto_net_enabled is not None:
+            param['pod_auto_net_enabled'] = pod_auto_net_enabled
+        if pod_auto_net_host_setup is not None:
+            param['pod_auto_net_host_setup'] = pod_auto_net_host_setup
+        if pod_auto_net_host_teardown is not None:
+            param['pod_auto_net_host_teardown'] = pod_auto_net_host_teardown
+        if pod_adv_settings is not None:
+            param['pod_adv_settings'] = pod_adv_settings
+        if pod_acl_enabled is not None:
+            param['pod_acl_enabled'] = pod_acl_enabled
+
+        return self.call(method, **param)
+
     def pod_add(self, *, pod_id, pt_id, devices=None, pod_acl_enabled=False, pod_adv_settings=None,
                 pod_auto_net_enabled=True, pod_auto_net_host_setup=True, pod_auto_net_host_teardown=True,
                 pod_cat=enums.PodCategory.PERSISTENT_VM, pod_desc=None,
