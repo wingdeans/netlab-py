@@ -23,3 +23,19 @@ class PowerState(Enum):
     "Guest O/S has crashed"
     UNKNOWN = "UNKNOWN"
     "PC state can not be determined"
+
+
+class CloneStorageAllocation(Enum):
+    "How to allocate VM image."
+    ONDEMAND = 'ONDEMAND'
+    "Allocate on demand."
+    PREALLOCATED = 'PREALLOCATED'
+    "Preallocate."
+
+
+class CloneType(Enum):
+    "How to clone."
+    LINKED = 'LINKED'
+    "Delta of a full virtual machine."
+    FULL = 'FULL'
+    "Complete copy of the virtual machine."

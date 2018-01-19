@@ -657,3 +657,43 @@ class VmApiMixin:
         method = "vm.snapshot.revert.task"
         return self.call(
             method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, snapshot_id=snapshot_id, **kwargs)
+
+    def vm_clone_task(self, *, parent_vm_id, parent_snapname, clone_role, clone_type, clone_name,
+                      clone_datastore=None, clone_storage_alloc=enums.CloneStorageAllocation.ONDEMAND, clone_vh_id=None,
+                      clone_vhg_id=None, clone_comments=None, copy_bios_uuid=False, **kwargs):
+        # TODO UNDOC Backed only
+        method = "vm.clone.task"
+        args = {
+            'clone_name': clone_name,
+            'clone_type': clone_type,
+            'clone_role': clone_role,
+            'parent_vm_id': parent_vm_id,
+            'copy_bios_uuid': copy_bios_uuid,
+            'parent_snapname': parent_snapname,
+        }
+        args.update(kwargs)
+
+        # if parent_snapname is not None:
+        #     args['parent_snapname'] = parent_snapname
+        if clone_datastore is not None:
+            args['clone_datastore'] = clone_datastore
+        if clone_vh_id is not None:
+            args['clone_vh_id'] = clone_vh_id
+        if clone_vhg_id is not None:
+            args['clone_vhg_id'] = clone_vhg_id
+        if clone_comments is not None:
+            args['clone_comments'] = clone_comments
+
+        return self.call(method, **args)
+
+    def vm_inventory_remove_disk_task(self, *, vm_id, **kwargs):
+        # TODO UNDOC Backed only
+        method = 'vm.inventory.remove.disk.task'
+
+        args = {
+            'vm_id': vm_id,
+        }
+
+        args.update(kwargs)
+
+        return self.call(method, **args)

@@ -46,6 +46,7 @@ netlab/errors/vm.py
 samples/recurring_reservations.py
 samples/sample.py
 samples/user_import_csv.py
+samples/PRTG/netlab_pod_usage.py
 samples/PRTG/netlab_system_usage_cpu.py
 samples/PRTG/netlab_system_usage_disk.py
 samples/PRTG/netlab_system_usage_memory.py

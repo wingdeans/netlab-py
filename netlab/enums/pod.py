@@ -72,6 +72,11 @@ class VirtualMachineRole(Enum):
     """
     Virtual machine will not revert to snapshot after reservation.
     """
+    TEMPLATE = 'TEMPLATE'
+    """
+    Pristine virtual machine image used as the basis for cloning many virtual machines.
+    Template VMs cannot be powered on, modified, or assigned to pods.
+    """
 
 
 class PodState(Enum):
