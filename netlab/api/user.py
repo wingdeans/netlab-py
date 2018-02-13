@@ -107,7 +107,7 @@ class UserApiMixin:
 
         Gets all users from server and then performs filtering locally. Any property from
         :meth:`~netlab.api.UserApiMixin.user_account_list` can be filtered upon. Multiple
-        **filter_params** will be combined using AND. Returns zero or more user accounts that match filter query.
+        **filter** will be combined using AND. Returns zero or more user accounts that match filter query.
 
         :param properties: Properties consist of any combination of properties listed below under Properties.
                            You may also use **"all"** to include all properties, or **"default"** for a smaller subset
@@ -119,11 +119,27 @@ class UserApiMixin:
         :param int limit: Page size collected in a single request from the server. This can be used to tune performace
             over large record sets. Maximum 500.
 
-        :return: A series of user accounts that match **filter_params**. This method returns an iterator, which can be
+        :return: A series of user accounts that match **filter**. This method returns an iterator, which can be
             used in for loops like a list. See
             [the offical Python documenation](https://docs.python.org/3.6/library/stdtypes.html#iterator-types) for more
             infomation.
         :rtype: iter[dict]
+
+
+        **Examples**
+
+        Collect the account id and account user id with **acc_id** that is 100031.
+
+            Client().user_account_search_iter(properties=['acc_id', 'acc_user_id'], filter={'acc_id': 100031})
+
+        Collect first page of accounts, ordered by **acc_id**.
+
+            Client().user_account_search_iter(properties=['acc_id', 'acc_user_id'], order='acc_id')
+
+        Return how many users can login.
+
+            Client().user_account_search_iter(properties=['acc_id'], filter={'acc_can_login': True,
+                                              'communities.com_id': 1})
 
 
         **Properties**
@@ -258,31 +274,46 @@ class UserApiMixin:
                     yield record
 
     @minimum_version('17.1.4')
-    def user_account_search(self, *, properties, order=None, filter=None, limit=100, page=None, offset=None, **kwargs):
+    def user_account_search(self, *, properties=('acc_id',), order=None, filter=None, limit=100, page=None, offset=None,
+                            **kwargs):
         """
         This method queries and/or retrieves user accounts. Also see
         :meth:`~netlab.api.UserApiMixin.user_account_search_iter`.
 
-        Gets all users from server and then performs filtering locally. Any property from
+        Filters and returns paged results of user accounts. Any property from
         :meth:`~netlab.api.UserApiMixin.user_account_list` can be filtered upon. Multiple
-        **filter_params** will be combined using AND. Returns zero or more user accounts that match filter query.
+        **filter** will be combined using AND. Returns zero or more user accounts that match filter query.
 
         :param properties: Properties consist of any combination of properties listed below under Properties.
                            You may also use **"all"** to include all properties, or **"default"** for a smaller subset
                            of properties.
         :type properties: list[str] or 'all' or 'default'
-        :param order: Sort order.
+        :param order: List of properties to sort by in order of preference.
         :type order: str or list
         :param dict filter: Search criteria. See below for how to use filters.
         :param int limit: Page size or maximum number of records returned. This method can return a maximum of 500 use
             account records. Call the method multiple times with successive page numbers to return all data.
-        :param int page: Starting page number.
-        :param int offset: Starting record number. If page and offset are both NULL, no records are returned; only meta
+        :param int page: Starting page number (pages start at one). When page is `None`, returns only info like
+            'total_records' with no accounts. A page that goes pass all records will return no accounts.
+        :param int offset: Starting record number. If page and offset are both None, no records are returned; only meta
             data about total users and pages are returned.
 
-        :return: A list of user accounts that match **filter_params**.
+        :return: A list of user accounts that match **filter**.
         :rtype: dict
 
+        **Examples**
+
+        Collect the account id and account user id with **acc_id** that is 100031.
+
+            Client().user_account_search(properties=['acc_id', 'acc_user_id'], page=1, filter={'acc_id': 100031})
+
+        Collect first page of accounts, ordered by **acc_id**.
+
+            Client().user_account_search(properties=['acc_id', 'acc_user_id'], page=1, order='acc_id')
+
+        Return how many users can login.
+
+            Client().user_account_search(filter={'acc_can_login': True})['total_records']
 
         **Properties**
 
@@ -395,8 +426,19 @@ class UserApiMixin:
         timezones.tz_sort
             **SELECT, FILTER, ORDER** | Timezone sort order.
         """
+        # Netlab does not understand bool; json.dumps(default) is not called for bools, only on
+        # non-json-native objects.
+        new_filter = {}
+        if filter is None:
+            new_filter = None
+        else:
+            for k, v in filter.items():
+                if isinstance(v, bool):
+                    new_filter[k] = int(v)
+                else:
+                    new_filter[k] = v
 
-        return self.call('user.account.search.task', properties=properties, order=order, filter=filter, limit=limit,
+        return self.call('user.account.search.task', properties=properties, order=order, filter=new_filter, limit=limit,
                          page=page, offset=offset, **kwargs)
 
     def user_account_get(self, *, acc_id, properties="default", **kwargs):
@@ -692,7 +734,8 @@ class UserApiMixin:
         return self.call('user.community.add', **params)
 
     def user_community_update(self, *, com_id, com_full_name=None, com_enabled=None, com_mynetlab_welcome=None,
-                              com_mynetlab_news=None, com_min_hours_btw_res=None, com_max_slots_per_res=None, **kwargs):
+                              com_mynetlab_news=None, com_min_hours_btw_res=None, com_max_slots_per_res=None,
+                              com_ext_slots_per_res=None, **kwargs):
         """
         Update a community.
 
@@ -703,15 +746,23 @@ class UserApiMixin:
         :param str com_mynetlab_news: Community MyNETLAB+ news entry.
         :param int com_min_hours_btw_res: Minimum hours between reservations.
         :param int com_max_slots_per_res: Max amount of slots per reservation.
+        :param com_ext_slots_per_res: Allow extensions to reservations for students and teams.
+            Instructors are not restricted to this limit.
+        :type com_ext_slots_per_res: int or enums.CommunityExtensionSlots
 
         :return: The update completed successfully.
         :rtype: 'OK'
         """
 
+        args = {}
+        args.update(**kwargs)
+        if com_ext_slots_per_res is not None:
+            args['com_ext_slots_per_res'] = com_ext_slots_per_res
+
         return self.call('user.community.update', com_id=com_id, com_full_name=com_full_name, com_enabled=com_enabled,
                          com_mynetlab_welcome=com_mynetlab_welcome, com_mynetlab_news=com_mynetlab_news,
                          com_min_hours_btw_res=com_min_hours_btw_res, com_max_slots_per_res=com_max_slots_per_res,
-                         **kwargs)
+                         **args)
 
     def user_community_remove(self, *, com_id):
         """

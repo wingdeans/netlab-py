@@ -209,7 +209,7 @@ class ClassApiMixin:
                      cls_def_pw_enable=None, cls_email_logs=None, cls_end_date=None, cls_lab_limit=None,
                      cls_max_slots_per_res=None, cls_min_hours_btw_res=None, cls_name=None, cls_no_delete=None,
                      cls_retain_ilt=None, cls_retain_period=None, cls_retain_st=None, cls_self_sched=None,
-                     cls_start_date=None, cls_team_sched=None, **kwargs):
+                     cls_start_date=None, cls_team_sched=None, cls_ext_slots_per_res=None, **kwargs):
         """
         This method allows you to update a class and its properties.
 
@@ -231,6 +231,9 @@ class ClassApiMixin:
         :param bool cls_self_sched: Allow students to self schedule.
         :param datetime.date cls_start_date: Class start date.
         :param bool cls_team_sched: Allow teams to schedule.
+        :param cls_ext_slots_per_res: Allow extensions to reservations for students and teams.
+            Instructors are not restricted to this limit.
+        :type cls_ext_slots_per_res: int or enums.ClassExtensionSlots
 
         :return: The update has succeeded.
         :rtype: 'OK'
@@ -273,17 +276,19 @@ class ClassApiMixin:
             params['cls_min_hours_btw_res'] = cls_min_hours_btw_res
         if cls_max_slots_per_res:
             params['cls_max_slots_per_res'] = cls_max_slots_per_res
+        if cls_ext_slots_per_res is not None:
+            params['cls_ext_slots_per_res'] = cls_ext_slots_per_res
 
         params.update(kwargs)
         return self.call(method, **params)
 
     def class_remove(self, *, cls_id, delete_students=False, **kwargs):
         """
-        This method allows you to remove a class from the NETLAB+ system.
+        This method removes a class from the NETLAB+ system.
 
-        :param int cls_id: Unique class identifier.
-        :param bool delete_students: Delete student accounts that are exclusively in this class.
-            Student accounts that are members of multiple classes are not deleted.
+        :param int cls_id: Local system class.
+        :param bool delete_students: `False` Do not delete student accounts. `True` Delete student accounts
+            that are exclusively in this class. Student accounts that are members of multiple classes are not deleted.
 
         :return: The removal has succeeded.
         :rtype: 'OK'
@@ -318,8 +323,9 @@ class ClassApiMixin:
         """
         This method lists users in the class roster.
 
-        :param int cls_id: Unique class identifier.
-        :param bool leads: Retrieve **only** leads.
+        :param int cls_id: Local system class.
+        :param bool leads: `None` Return all users in the roster (leads and learners).
+            `True` Return lead instructors only. `False` Return learners only.
 
         :return: On success, returns an object with the requested properties:
         :rtype: dict
@@ -335,13 +341,13 @@ class ClassApiMixin:
         acc_full_name
             Account full name.
         acc_last_login
-            Timestamp of last account login.
+            Timestamp of last account login. Possibly `None`.
         acc_logins
             Number of times a user has logged in.
         acc_sort_name
             Account name as it appears in sorted lists.
         acc_time_last_access
-            Timestamp of last access.
+            Timestamp of last access. Possibly `None`.
         acc_type
             Account type. :py:class:`netlab.enums.AccountType`
         acc_user_id
@@ -349,9 +355,9 @@ class ClassApiMixin:
         cls_id
             Unique class identifier.
         lead
-            Lead instructor flag.
+            If user is a lead instructor.
         ros_team
-            Assignment of user to a team (designated by team letter).
+            Assignment of user to a team (designated by team letter). `None` if user is not assigned to a team.
         """
 
         method = "class.roster.list"

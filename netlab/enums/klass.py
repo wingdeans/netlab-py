@@ -19,3 +19,11 @@ class ClassEmailLogs(Enum):
     "Don't email logs."
     INSTRUCTOR = 'P'
     "Email to primary instructor."
+
+
+class ClassExtensionSlots(Enum):
+    """
+    The number of times a reservation can be extended.
+    """
+    COMMUNITY = -1
+    "Use the community setting."

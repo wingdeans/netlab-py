@@ -687,13 +687,61 @@ class VmApiMixin:
         return self.call(method, **args)
 
     def vm_inventory_remove_disk_task(self, *, vm_id, **kwargs):
-        # TODO UNDOC Backed only
+        """
+        Remove virtual machine from NETLAB+ inventory, datacenter, and disk.
+
+        **WARNING: this method permanantly deletes the virtual machine files
+        from disk.  This operation cannot be undone.**
+
+        :param int vm_id: Virtual machine identifier.
+
+        :return: The removal completed successfully.
+        :rtype: 'OK'
+        """
         method = 'vm.inventory.remove.disk.task'
 
         args = {
             'vm_id': vm_id,
         }
 
+        args.update(kwargs)
+
+        return self.call(method, **args)
+
+    def vm_inventory_remove_datacenter_task(self, * vm_id, **kwargs):
+        """
+        Remove virtual machine from NETLAB+ inventory and datacenter.
+        Does NOT remove VM from disk.
+
+        :param int vm_id: Virtual machine identifier.
+
+        :return: The removal completed successfully.
+        :rtype: 'OK'
+        """
+        method = "vm.inventory.remove.datacenter.task"
+
+        args = {
+            'vm_id': vm_id,
+        }
+        args.update(kwargs)
+
+        return self.call(method, **args)
+
+    def vm_inventory_remove_local(self, *, vm_id, **kwargs):
+        """
+        Remove virtual machine from NETLAB+ inventory only.
+        Does NOT remove VM from datacenter or disk.
+
+        :param int vm_id: Virtual machine identifier.
+
+        :return: The removal completed successfully.
+        :rtype: 'OK'
+        """
+        method = "vm.inventory.remove.local"
+
+        args = {
+            'vm_id': vm_id,
+        }
         args.update(kwargs)
 
         return self.call(method, **args)

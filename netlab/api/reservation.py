@@ -547,3 +547,64 @@ class ReservationApiMixin:
 
         res_param.update(kwargs)
         return self.call(method, **res_param)
+
+    def reservation_extend(self, *, res_id):
+        """
+        Request a 30 minute lab reservation extension.
+
+        :param int res_id: Reservation identifier.
+
+        :return: Returns an object with the following properties:
+        :rtype: dict
+
+        **Properties**
+
+        status
+            Status code.
+        reason
+            Textual message that is suitable for display (English).
+
+        **Status Codes**
+
+        OK
+            The reservation was extended.
+        CLASS_LIMIT_EXCEEDED
+            Reservation cannot be extended because of **cls_ext_slots_per_res** setting limit.
+        COMMUNITY_LIMIT_EXCEEDED
+            Reservation cannot be extended because of **com_ext_slots_per_res** setting limit.
+        TIME_SLOT_UNAVAILABLE
+            The next time slot is occupied by another reservation.
+        POD_ACTIVE_MAX
+            Maximum number of pods in use.
+        RESERVATION_ALREADY_COMPLETED
+            The reservation has already completed and cannot be extended.
+        E_ACCESS_DENIED
+            Student/learner cannot extend ILT reservation.
+        STATE_NOT_ACTIVE_LAB
+            Reservation is not in the active lab state.
+        TOO_EARLY
+            Cannot extend before T-00:15:59 minutes/seconds.
+        TOO_LATE
+            Cannot extend after T-00:00:10 seconds.
+
+        **Restrictions For All Users**
+
+        + An extension cannot be made before T-00:15:59 from the reservation post time.  This is about 26 minutes from
+          the blocked end time and 16 minutes of the usable time remaining.
+        + The next 30 minute time slot must not be already scheduled by another reservation.
+        + The extension cannot exceed maximum pods in use limit and/or proactive resource awareness settings.
+
+        **Restrictions for Students and Teams**
+
+        + The number of extensions that a student or team can request are limited by community and class settings.
+        + For backward setting compatibility, communities and classes do not allow extensions to be made by students or
+          teams by default.
+
+            - The administrator must specifically allow extensions for students and teams per community via the
+              **com_ext_slots_per_res** setting.
+            - The instructor must specifically allow extensions for students and teams per class via the
+              **cls_ext_slots_per_res** setting.
+            - The number of extensions that a student or team can request in a single reservation will be the more
+              restrictive of the two settings.
+        + A student (or instructor learner) may not extend an ILT reservation.  Only a lead instructor can do that.
+        """

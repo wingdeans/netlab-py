@@ -4,6 +4,7 @@ from decimal import Decimal
 from enum import Enum
 
 from . import enums
+from .errors import ResponseFormatError
 
 ENUMS = {
     'cls_email_logs': enums.ClassEmailLogs,
@@ -20,6 +21,8 @@ ENUMS = {
     'res_type': enums.ReservationType,
     'date_format': enums.DateFormat,
     'time_format': enums.TimeFormat,
+    'cls_ext_slots_per_res': (enums.ClassExtensionSlots, int),
+    'com_ext_slots_per_res': (enums.CommunityExtensionSlots, int),
 }
 
 ENUM_CSV = {
@@ -82,6 +85,9 @@ BOOLEAN_FIELDS = {
 
     # VM
     'notify_progress', 'notify_complete', 'vh_online', 'vh_pra_enabled',
+
+    # Paging
+    'out_of_bounds',
 }
 
 DECIMAL_FIELDS = {
@@ -124,17 +130,32 @@ INT_FIELDS = {
     # User
     'acc_id', 'acc_fs_id', 'acc_logins', 'com_id', 'tz_id', 'com_alt_banner_height', 'com_alt_banner_width',
     'com_max_slots_per_res', 'com_min_hours_btw_res', 'active', 'logouts', 'acc_fs_id', 'acc_maint_notify',
-    'acc_session_tx_number', 'acc_sys', 'acc_session_tx_number', 'accman_list_com_id', 'first_weekday', 'page_length'
+    'acc_session_tx_number', 'acc_sys', 'acc_session_tx_number', 'accman_list_com_id', 'first_weekday',
 
     # VM
     'progress', 'vdc_id', 'vh_id', 'vh_cpu_cores', 'vh_cpu_count', 'vh_cpu_mhz', 'vh_cpu_threads', 'vh_memory_mb',
     'vh_pra_max_cpu', 'vh_pra_max_mem_mb', 'vh_pra_max_vm', 'vm_id', 'pc_id', 'pc_pod_id', 'pc_vm_id', 'vdc_id',
     'vh_id', 'vhg_id', 'vm_alloc_cpu_n', 'vm_alloc_mem_mb', 'vm_child_count', 'vm_parent_id',
+
+    # Paging
+    'page_length', 'total_records', 'total_pages', 'page_limit', 'current_page', 'page_offset', 'page_total',
 }
 
 
 def deserialize(data):
     return json.loads(data, object_hook=process)
+
+
+def resolve_enum(enum, value):
+    if not isinstance(enum, tuple):
+        enum = (enum,)
+    for e in enum:
+        try:
+            return e(value)
+        except:  # noqa
+            pass
+    raise ResponseFormatError("The value {} could not resolve to one of '{}'.".format(
+        value, enum))
 
 
 def process(obj):
@@ -150,7 +171,7 @@ def process(obj):
         if field in INT_FIELDS:
             obj[field] = to_int(value)
         if field in ENUMS and value is not None:
-            obj[field] = ENUMS[field](value)
+            obj[field] = resolve_enum(ENUMS[field], value)
         if field in ENUM_CSV and value is not None:
             enum = ENUM_CSV[field]
             obj[field] = list(map(lambda v: enum[v], value.split(',')))

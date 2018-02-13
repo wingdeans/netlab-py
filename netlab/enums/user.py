@@ -23,3 +23,9 @@ class AccountType(Enum):
     "Instructor"
     ADMIN = 'Z'
     "Admin"
+
+
+class CommunityExtensionSlots(Enum):
+    "The number of times a reservation can be extended."
+    UNLIMITED = -1
+    "Allow unlimited extensions."
