@@ -49,7 +49,7 @@ DATETIME_FIELDS = {
 
     # Pod
     'time', 'vh_bios_date', 'vh_date_modified', 'vh_date_tested', 'vm_date_added', 'vh_date_added',
-    'pod_dyn_vlan', 'vm_date_added',
+    'vm_date_added',
 
     # Reservation
     'res_active_time', 'res_attend_time', 'res_end', 'res_post_time', 'res_preload_time',
@@ -78,7 +78,7 @@ BOOLEAN_FIELDS = {
     'pod_managed', 'pt_removable', 'pc_online', 'pc_revert_to_scrub', 'pc_vnc_use_copy_rect',
     'vh_online', 'vh_pra_enabled', 'vm_auto_display', 'vm_auto_network', 'vm_auto_settings', 'vm_sanity_checks',
     'pc_revert_to_scrub', 'pc_vnc_use_copy_rect', 'vh_pra_enabled', 'vm_auto_display', 'vm_auto_network',
-    'vm_auto_settings', 'vm_sanity_checks', 'pt_removable', 'pod_managed',
+    'vm_auto_settings', 'vm_sanity_checks', 'pt_removable', 'pod_managed', 'pod_dyn_vlan'
 
     # Reservation
     'res_done', 'res_is_active', 'tz_is_dst',
