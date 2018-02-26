@@ -2,6 +2,7 @@ import json
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
+from uuid import UUID
 
 from . import enums
 from .errors import ResponseFormatError
@@ -38,6 +39,9 @@ DATE_FIELDS = {
 
     # Reservation
     'local_ymd',
+
+    # History
+    'crs_release_date',
 }
 
 DATETIME_FIELDS = {
@@ -55,6 +59,11 @@ DATETIME_FIELDS = {
     'res_active_time', 'res_attend_time', 'res_end', 'res_post_time', 'res_preload_time',
     'res_start', 'utc', 'local', 'time_in_local', 'time_in_utc', 'time_out_local', 'time_out_utc',
     'res_end_utc', 'res_start_utc', 'start_time', 'end_time',
+
+    # History
+    'lh_active_time', 'lh_attend_time', 'lh_end_time', 'lh_start_time', 'res_active_time', 'res_attend_time',
+    'res_end_actual', 'res_end_sched',
+    'res_load_time', 'res_post_time', 'res_save_time', 'res_start', 'res_term_time', 'rh_report_time'
 
     # VM
     'vdc_date_added', 'vdc_date_tested', 'vh_bios_date', 'vh_date_added', 'vh_date_modified', 'vh_date_tested',
@@ -82,6 +91,9 @@ BOOLEAN_FIELDS = {
 
     # Reservation
     'res_done', 'res_is_active', 'tz_is_dst',
+
+    # History
+    'res_done', 'rh_reported'
 
     # VM
     'notify_progress', 'notify_complete', 'vh_online', 'vh_pra_enabled',
@@ -124,6 +136,12 @@ INT_FIELDS = {
     'local_day_of_week', 'local_hour_12', 'local_hour_24', 'local_minute', 'local_second', 'local_year', 'tz_id',
     'tz_id_in', 'tz_id_out',
 
+    # History
+    'acc_id', 'cli_bytes_in', 'cli_bytes_out', 'cli_connects', 'cli_seconds', 'cls_id', 'com_id', 'lh_attend_min',
+    'lh_n_users', 'vnc_bytes_in', 'vnc_bytes_out', 'vnc_connects', 'vnc_seconds', 'pod_id', 'res_extensions', 'res_id',
+    'rh_attend_min', 'rh_init_fail_total', 'rh_n_lab_devices', 'rh_n_users', 'rh_n_vcpu', 'rh_n_vm', 'rh_n_vm_hosts',
+    'rh_resume_total', 'rh_suspend_total'
+
     # System
     'cpu_n', 'free_b', 'avail_b', 'total_b', 'used_b',
 
@@ -139,6 +157,12 @@ INT_FIELDS = {
 
     # Paging
     'page_length', 'total_records', 'total_pages', 'page_limit', 'current_page', 'page_offset', 'page_total',
+}
+
+UUID_FIELDS = {
+    # History
+    'acc_uuid', 'cls_uuid', 'com_uuid', 'crs_uuid', 'lh_uuid', 'rh_uuid', 'lh_uuid_current', 'pod_uuid', 'res_uuid',
+    'rh_uuid'
 }
 
 
@@ -170,6 +194,8 @@ def process(obj):
             obj[field] = to_decimal(value)
         if field in INT_FIELDS:
             obj[field] = to_int(value)
+        if field in UUID_FIELDS:
+            obj[field] = to_uuid(value)
         if field in ENUMS and value is not None:
             obj[field] = resolve_enum(ENUMS[field], value)
         if field in ENUM_CSV and value is not None:
@@ -213,6 +239,13 @@ def to_int(value):
     if value:
         return int(value)
     else:
+        return 0
+
+
+def to_uuid(value):
+    if value:
+        return UUID(value)
+    else:
         return None
 
 
@@ -231,6 +264,8 @@ def default(obj):
         return from_datetime(obj)
     if isinstance(obj, date):
         return from_date(obj)
+    if isinstance(obj, UUID):
+        return from_uuid(obj)
     if isinstance(obj, Decimal):
         return from_decimal(obj)
     return obj
@@ -242,6 +277,10 @@ def from_date(value):
 
 def from_datetime(value):
     return value.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def from_uuid(value):
+    return str(value)
 
 
 def from_decimal(value):

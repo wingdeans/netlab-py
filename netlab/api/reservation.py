@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from .. import enums
+from ..utils import minimum_version
 
 
 class ReservationApiMixin:
@@ -548,7 +549,7 @@ class ReservationApiMixin:
         res_param.update(kwargs)
         return self.call(method, **res_param)
 
-    def reservation_extend(self, *, res_id):
+    def reservation_extend(self, *, res_id, **kwargs):
         """
         Request a 30 minute lab reservation extension.
 
@@ -608,3 +609,11 @@ class ReservationApiMixin:
               restrictive of the two settings.
         + A student (or instructor learner) may not extend an ILT reservation.  Only a lead instructor can do that.
         """
+
+        method = 'reservation.extend'
+        return self.call(method, res_id=res_id, **kwargs)
+
+    @minimum_version('18.1.0')
+    def history_reservation_get(self, *, res_id, **kwargs):
+        method = "history.reservation.get"
+        return self.call(method, res_id=res_id, **kwargs)

@@ -5,4 +5,4 @@ from .klass import ClassEmailLogs, ClassLabLimit, ClassExtensionSlots
 from .pod import PCIcon, PCType, PLIcon, PodCategory, PodState, RemoveVMS, VirtualHostComPath, VirtualMachineRole, PodAdminState, PodCurrentState
 from .reservation import ReservationType, ReservationScope, InitConfig
 from .user import AccountPrivileges, AccountType, CommunityExtensionSlots
-from .vm import PowerState, CloneStorageAllocation, CloneType
+from .vm import PowerState, CloneStorageAllocation, CloneType, VirtualMachineLicenseType

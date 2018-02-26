@@ -1,5 +1,6 @@
 from .. import enums
 from ..errors.vm import VirtualMachineDatacenterNotFoundError
+from ..utils import minimum_version
 
 
 class VmApiMixin:
@@ -745,3 +746,130 @@ class VmApiMixin:
         args.update(kwargs)
 
         return self.call(method, **args)
+
+    @minimum_version('18.2.0')
+    def vm_license_list(self, *, vdc_id=None, vh_id=None, vl_server=None, vl_key=None, vl_type=None,
+                        **kwargs):
+        """
+        This method returns a list of cached VMware vCenter and server licenses.
+
+        This license cache is populated by any of the following events:
+        - every 12 hours per scheduled task
+        - when datacenters are added or removed
+        - when virtual machine host servers are added or removed
+        - by calling API method :py:meth:`VmApiMixin.vm_license_update_task`
+
+        The cache updates each time licenses are scanned.  If a vCenter server for a datacenter is
+        unreachable during the scan, the licenses managed by that vCenter will be missing from the
+        cache until the vCenter can be reached on a subsequent scan.
+
+        :param int vdc_id: return licenses for datacenter identified by **vdc_id** in NETLAB+
+        :param int vh_id: return license for vm host identified by **vh_id** in NETLAB+
+        :param int vl_server: return license with hostname or IP address matching **vl_server** in vCenter
+        :param int vl_key: return license with key matching **vl_key** in vCenter
+        :param int vl_type: License type. :py:class:`netlab.enums.VirtualMachineLicenseType`
+
+        :returns: A list of dictionaries with the following properties.
+        :rtype: list[dict]
+
+        **Properties**
+
+        vdc_id
+            NETLAB+ datacenter identifier associated with license.
+        vh_id
+            If not `None`, the NETLAB+ vm host identifier associated with license.
+        vl_type
+            License type. :py:class:`netlab.enums.VirtualMachineLicenseType`
+        vl_server
+            Hostname or IP address of the server as registered in vCenter.
+        vl_product
+            Licensed product name.
+        vl_key
+            Licnese key.
+        vl_units
+            Number of units licensed (i.e. processors) depending on server type.
+        vl_expiration
+            The expiration date and time of the license (UTC) or `None` if no expiration.
+        vl_last_udpate
+            The date and time this license was last queried and cached.
+        """
+
+        method = "vm.license.list"
+
+        params = {}
+        params.update(**kwargs)
+
+        if vdc_id is not None:
+            params['vdc_id'] = vdc_id
+        if vh_id is not None:
+            params['vh_id'] = vh_id
+        if vl_server is not None:
+            params['vl_server'] = vl_server
+        if vl_key is not None:
+            params['vl_key'] = vl_key
+        if vl_type is not None:
+            params['vl_type'] = vl_type
+
+        self.call(method, **params)
+
+    @minimum_version('18.2.0')
+    def vm_license_update_task(self, **kwargs):
+        """
+        This method scans each vCenter server in all NETLAB+ datacenters and returns the VMware
+        license status of VMware vCenter and VMware host servers.
+
+        * The license information is cached for quick retreival using subsequent calls to
+          :py:meth:`VmApiMixin.vm_license_list`.
+
+        * It is usually not necessary to call vm.liense.update.task directly.  It is automatically run:
+            - every 12 hours per scheduled task
+            - when datacenters are added or removed
+            - when virtual machine host servers are added or removed
+
+        * The license cache is cleared updated each time vm.license.udpate.task is run.
+            - If a vCenter server for a datacenter is unreachable during the scan, the licenses
+              managed by that vCenter will be missing from the cache until the vCenter can be
+              reached on a subsequent scan.
+
+        * This task ignores licenses that are not associated with NETLAB+ servers.
+
+        :returns: A dictionary with the following properties.
+        :rtype: dict
+
+        **Properties**
+
+        servers_tried
+            The number of vCenter servers that contact was attempted.
+        servers_reporting
+            The number of vCenter servers that responded with license information.
+        license_count
+            The number of licenses that were found and cached.
+        licenses
+            Information about each licence (see below).
+        earliest_expiration
+            The earliest license expiration at time of call. Can be `None`.
+
+        **License Properties**
+
+        vdc_id
+            NETLAB+ datacenter identifier associated with license.
+        vh_id
+            If not `None`, the NETLAB+ vm host identifier associated with license.
+        vl_type
+            License type. :py:class:`netlab.enums.VirtualMachineLicenseType`
+        vl_server
+            Hostname or IP address of the server as registered in vCenter.
+        vl_product
+            Licensed product name.
+        vl_key
+            Licnese key.
+        vl_units
+            Number of units licensed (i.e. processors) depending on server type.
+        vl_expiration
+            The expiration date and time of the license (UTC) or `None` if no expiration.
+        vl_last_udpate
+            The date and time this license was last queried and cached.
+        """
+
+        method = "vm.license.update.task"
+        self.call(method, **kwargs)

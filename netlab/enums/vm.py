@@ -39,3 +39,11 @@ class CloneType(Enum):
     "Delta of a full virtual machine."
     FULL = 'FULL'
     "Complete copy of the virtual machine."
+
+
+class VirtualMachineLicenseType(Enum):
+    "Virtual machine type."
+    VHOST = "vhost"
+    "License is for a vCenter server."
+    VCENTER = "vcenter"
+    "License is for a vm host server."
