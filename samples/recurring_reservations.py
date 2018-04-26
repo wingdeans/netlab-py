@@ -35,9 +35,9 @@ reservations_created = 0
 reservations_with_errors = 0
 
 # find acc_id by looking up the username
-results = client.user_account_search(properties='acc_id', filter={'acc_user_id': RESERVATION_USERNAME})
-if results:
-    acc_id = results[0]['acc_id']
+results = client.user_account_search(properties='acc_id', filter={'acc_user_id': RESERVATION_USERNAME}, page=1)
+if results['data']:
+    acc_id = results['data'][0]['acc_id']
 else:
     raise AccountNotFoundError(RESERVATION_USERNAME)
 

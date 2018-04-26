@@ -1,8 +1,8 @@
 from .. import enums
-from ..utils import minimum_version
+from ..utils import minimum_version, ParamsMixin
 
 
-class UserApiMixin:
+class UserApiMixin(ParamsMixin):
     user_account_default_props = ['acc_id', 'acc_user_id', 'acc_email', 'acc_type']
     user_account_list_props = ['acc_can_login', 'acc_display_name', 'acc_email', 'acc_full_name', 'acc_id',
                                'acc_last_ip', 'acc_last_login', 'acc_last_ua',
@@ -699,7 +699,7 @@ class UserApiMixin:
 
     def user_community_add(self, *, com_full_name, com_id, com_enabled=True,
                            com_max_slots_per_res=None, com_min_hours_btw_res=None,
-                           com_mynetlab_news=None, com_mynetlab_welcome=None):
+                           com_mynetlab_news=None, com_mynetlab_welcome=None, **kwargs):
         """
         This method allows you to add a community to the NETLAB+ system.
 
@@ -716,21 +716,7 @@ class UserApiMixin:
         """
 
         assert com_id < 100, "Community id out of range"  # TODO document and confirm
-        params = {
-            'com_full_name': com_full_name,
-            'com_id': com_id,
-            'com_enabled': com_enabled,
-        }
-
-        if com_max_slots_per_res is not None:
-            params['com_max_slots_per_res'] = com_max_slots_per_res
-        if com_min_hours_btw_res is not None:
-            params['com_min_hours_btw_res'] = com_min_hours_btw_res
-        if com_mynetlab_news is not None:
-            params['com_mynetlab_news'] = com_mynetlab_news
-        if com_mynetlab_welcome is not None:
-            params['com_mynetlab_welcome'] = com_mynetlab_welcome
-
+        params = self.get_params()
         return self.call('user.community.add', **params)
 
     def user_community_update(self, *, com_id, com_full_name=None, com_enabled=None, com_mynetlab_welcome=None,
@@ -753,18 +739,10 @@ class UserApiMixin:
         :return: The update completed successfully.
         :rtype: 'OK'
         """
+        params = self.get_params()
+        return self.call('user.community.update', **params)
 
-        args = {}
-        args.update(**kwargs)
-        if com_ext_slots_per_res is not None:
-            args['com_ext_slots_per_res'] = com_ext_slots_per_res
-
-        return self.call('user.community.update', com_id=com_id, com_full_name=com_full_name, com_enabled=com_enabled,
-                         com_mynetlab_welcome=com_mynetlab_welcome, com_mynetlab_news=com_mynetlab_news,
-                         com_min_hours_btw_res=com_min_hours_btw_res, com_max_slots_per_res=com_max_slots_per_res,
-                         **args)
-
-    def user_community_remove(self, *, com_id):
+    def user_community_remove(self, *, com_id, **kwargs):
         """
         This method allows you to remove a community.
 

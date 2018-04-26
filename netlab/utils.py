@@ -1,8 +1,9 @@
 import functools
+import inspect
 from distutils.version import LooseVersion
 
-from .errors.common import InvalidVersion
 from .enums import HDRSeverity
+from .errors.common import InvalidVersion
 
 
 def compare_version(v1, v2):
@@ -46,3 +47,24 @@ def hdr_result(results, severity_level=HDRSeverity.WARN):
         if event['severity'] <= severity_level.value:
             response['events'].append(event)
     return response
+
+
+class ParamsMixin:
+    def get_params(self):
+        frame = inspect.currentframe()
+        outer_frames = inspect.getouterframes(frame)
+        caller_frame = outer_frames[1][0]
+
+        argvalues = inspect.getargvalues(caller_frame)
+        args = argvalues.args
+        args.remove('self')
+        values = argvalues.locals
+        kwargs = argvalues.locals.get('kwargs', dict())
+
+        params = {}
+        for arg in args:
+            value = values[arg]
+            if value is not None:
+                params[arg] = value
+        params.update(kwargs)
+        return params

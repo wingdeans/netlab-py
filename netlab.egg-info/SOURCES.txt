@@ -43,6 +43,7 @@ netlab/errors/pod.py
 netlab/errors/reservation.py
 netlab/errors/user.py
 netlab/errors/vm.py
+samples/pod_acl.py
 samples/recurring_reservations.py
 samples/sample.py
 samples/user_import_csv.py
