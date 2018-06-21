@@ -133,3 +133,9 @@ class ReservationPRAMaxCPUError(NetlabError):
 class ReservationPRAMaxMemoryError(NetlabError):
     """This reservation exceeds the max amount of RAM for this host set by PRA."""
     str_error = "E_RESERVATION_PRA_MAX_MEM"
+
+
+@_add
+class ReservationTimeInsufficientError(NetlabError):
+    """Not enough time remaining to complete operation."""
+    str_error = "E_RESERVATION_TIME_INSUFFICIENT"

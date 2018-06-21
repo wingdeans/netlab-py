@@ -1,5 +1,5 @@
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from enum import Enum
 from uuid import UUID
@@ -68,6 +68,11 @@ DATETIME_FIELDS = {
     # VM
     'vdc_date_added', 'vdc_date_tested', 'vh_bios_date', 'vh_date_added', 'vh_date_modified', 'vh_date_tested',
     'vm_date_added',
+}
+
+TIMEDELTA_FIELDS = {
+    # Reservation
+    'res_remaining_dhms',
 }
 
 BOOLEAN_FIELDS = {
@@ -188,6 +193,8 @@ def process(obj):
             obj[field] = to_date(value)
         if field in DATETIME_FIELDS:
             obj[field] = to_datetime(value)
+        if field in TIMEDELTA_FIELDS:
+            obj[field] = to_timedelta(value)
         if field in BOOLEAN_FIELDS:
             obj[field] = to_bool(value)
         if field in DECIMAL_FIELDS:
@@ -218,6 +225,14 @@ def to_datetime(value):
         except ValueError:
             # rarely timestamps include microseconds. catch and process those
             return datetime.strptime(value, '%Y-%m-%d %H:%M:%S.%f')
+    else:
+        return None
+
+
+def to_timedelta(value):
+    if value:
+        days, hours, minutes, seconds = [int(i) for i in value.split(',')]
+        return timedelta(days=days, hours=hours, minutes=minutes, seconds=seconds)
     else:
         return None
 
@@ -264,6 +279,8 @@ def default(obj):
         return from_datetime(obj)
     if isinstance(obj, date):
         return from_date(obj)
+    if isinstance(obj, timedelta):
+        return from_timedelta(obj)
     if isinstance(obj, UUID):
         return from_uuid(obj)
     if isinstance(obj, Decimal):
@@ -277,6 +294,14 @@ def from_date(value):
 
 def from_datetime(value):
     return value.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def from_timedelta(value):
+    days, secs = value.days, value.seconds
+    hours = secs // 3600
+    minutes = (secs % 3600) // 60
+    seconds = secs % 60
+    return ','.join([days, hours, minutes, seconds])
 
 
 def from_uuid(value):

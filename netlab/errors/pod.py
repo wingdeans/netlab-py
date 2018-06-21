@@ -271,3 +271,15 @@ class PodBusyError(NetlabError):
 class PodEmptyError(NetlabError):
     """Pod has no devices or PCs."""
     str_error = "E_POD_EMPTY"
+
+
+@_add
+class PodNotActiveError(NetlabError):
+    """Pod/reservation is not in active lab state."""
+    str_error = "E_POD_NOT_ACTIVE"
+
+
+@_add
+class PodTypeIncompatibleError(NetlabError):
+    """The pod type for the requested lab exercise is not the same as the reserved pod type."""
+    str_error = "E_POD_TYPE_INCOMPATIBLE"
