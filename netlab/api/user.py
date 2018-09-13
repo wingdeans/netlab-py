@@ -889,3 +889,25 @@ class UserApiMixin(ParamsMixin):
         """
         method = "user.logins.system.set"
         return self.call(method, enabled=enabled, logout=logout, **kwargs)
+
+    @minimum_version('18.2.0')
+    def user_session_keepalive(self, *, acc_id, **kwargs):
+        """
+        This method performs a keepalive on a logged in user's session and
+        restarts their session timeout. The last access for the session is set
+        to the current time.
+
+        :param int acc_id: Local account identifier.
+
+        :return: A dictionary with the following properties:
+        :rtype: dict
+
+        acc_session_time_started
+            Session start time, or None if the administrator specifies an
+            acc_id that is not logged in.
+        acc_time_last_access
+            Updated last access time, or None if the administrator specifies an
+            acc_id that is not logged in.
+        """
+        method = "user.session.keepalive"
+        return self.call(method, acc_id=acc_id, **kwargs)

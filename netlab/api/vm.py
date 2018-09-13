@@ -1,3 +1,5 @@
+import warnings
+
 from .. import enums
 from ..errors.vm import VirtualMachineDatacenterNotFoundError
 from ..utils import minimum_version
@@ -306,6 +308,8 @@ class VmApiMixin:
                          vm_vendor_os_name=None, vm_netlab_os_id=None, vm_parent_id=None, vm_parent_snapname=None,
                          **kwargs):
         """
+        *``vm_inventory_add`` is deprecated, please use ``vm_inventory_import_task`` instead*
+
         Add virtual machines to NETLAB+ inventory.
 
         :param int vdc_id: VM Datacenter identifier.
@@ -332,6 +336,8 @@ class VmApiMixin:
         vm_id
             Virtual machine identifier.
         """
+        warnings.warn("'vm_inventory_add' is deprecated, please use 'vm_inventory_import_task' instead",
+                      DeprecationWarning)
 
         method = 'vm.inventory.add'
         return self.call(method, vdc_id=vdc_id, vm_uuid=vm_uuid, vm_name=vm_name, vm_path=vm_path,
@@ -339,6 +345,51 @@ class VmApiMixin:
                          vm_role=vm_role, vm_comments=vm_comments, vm_vendor_os_id=vm_vendor_os_id,
                          vm_vendor_os_name=vm_vendor_os_name, vm_netlab_os_id=vm_netlab_os_id,
                          vm_parent_id=vm_parent_id, vm_parent_snapname=vm_parent_snapname, **kwargs)
+
+    def vm_inventory_import_task(self, *, vdc_id, vm_property_list, **kwargs):
+        """
+        Method to call a task to import virtual machine into NETLAB+ inventory.
+
+        :param int vdc_id: Virtual datacenter identifier.
+        :param list vm_property_list: Virtual machine property list of the following properties:
+
+        **properties**
+
+        vm_uuid
+            Virtual machine unique identifier.
+        vhg_id
+            Virtual host group identifier.
+        vh_id
+            Virtual host identifier.
+        vm_name
+            Virtual machine name.
+        vm_role
+            Virtual machine role in NETLAB+ inventory. :py:class:`netlab.enums.VirtualMachineRole`
+        vm_alloc_mem_mb
+            Total amount of allocated RAM.
+        vm_alloc_cpu_n
+            Total amount of allocated CPUs.
+        vm_comments
+            Virtual machine comments from VMX.
+        vm_vendor_os_id
+            Vendor operating system identifier.
+        vm_vendor_os_name
+            Vendor operating system name.
+        vm_netlab_os_id
+            NETLAB+ match to `vm_vendor_os_id`.
+
+        :return: List of results
+        :rtype: list[dict]
+
+        **return properties**
+
+        status
+            'OK' or error.
+        vm_id
+            Virtual machine identifier.
+        """
+        method = 'vm.inventory.import.task'
+        return self.call(method, vdc_id=vdc_id, vm_property_list=vm_property_list, **kwargs)
 
     def vm_inventory_get(self, *, vm_id, **kwargs):
         """
@@ -662,7 +713,20 @@ class VmApiMixin:
     def vm_clone_task(self, *, parent_vm_id, parent_snapname, clone_role, clone_type, clone_name,
                       clone_datastore=None, clone_storage_alloc=enums.CloneStorageAllocation.ONDEMAND, clone_vh_id=None,
                       clone_vhg_id=None, clone_comments=None, copy_bios_uuid=False, **kwargs):
-        # TODO UNDOC Backed only
+        """
+        Method to call a task to clone a virtual machine.
+
+        :param int parent_vm_id: Parent virtual machine identifier.
+        :param str parent_snapname: Parent snapshot name.
+        :param netlab.enums.CloneRole clone_role: Cloned virtual machine role.
+        :param netlab.enums.CloneType clone_type: Cloned virtual machine type.
+        :param str clone_name: Cloned virtual machine name.
+        :param str clone_datastore: Datastore cloned virtual machine will reside on.
+        :param netlab.enums.CloneStorageAllocation clone_storage_alloc: Cloned virtual machine storage allocation.
+        :param int clone_vh_id: The virtual host the cloned virtual machine will reside on.
+        :param int clone_vhg_id: The virtual host group identifier. NOT SUPPORTED!
+        :param str clone_comments: Comments for the cloned virtual machine.
+        """
         method = "vm.clone.task"
         args = {
             'clone_name': clone_name,

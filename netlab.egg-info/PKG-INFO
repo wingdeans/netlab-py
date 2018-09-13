@@ -1,6 +1,6 @@
 Metadata-Version: 2.1
 Name: netlab
-Version: 18.2.0.2
+Version: 18.7.1.0
 Summary: NETLAB+ VE SDK for Python
 Home-page: https://www.netdevgroup.com/products/
 Author: Network Development Group
@@ -20,6 +20,7 @@ Classifier: Programming Language :: Python :: 3 :: Only
 Classifier: Programming Language :: Python :: 3.4
 Classifier: Programming Language :: Python :: 3.5
 Classifier: Programming Language :: Python :: 3.6
+Classifier: Programming Language :: Python :: 3.7
 Classifier: Natural Language :: English
 Classifier: Operating System :: MacOS :: MacOS X
 Classifier: Operating System :: Microsoft :: Windows
