@@ -362,7 +362,10 @@ class PodApiMixin:
         """
 
         method = "pod.list.used_ids"
-        return list(map(int, self.call(method, **kwargs)))
+
+        def transform(value):
+            return list(map(int, value))
+        return self._chain(self.call(method, **kwargs), transform)
 
     def pod_pc_get(self, *, pod_id=None, pl_index=None, pc_id=None, **kwargs):
         """
@@ -833,10 +836,12 @@ class PodApiMixin:
         params.update(kwargs)
         results = self.call(method, **params)
 
-        if version_gte(self._server_version, '17.1.3'):
-            return hdr_result(results, severity_level)
-        else:
-            return results
+        def transform(result):
+            if version_gte(self._server_version, '17.1.4'):
+                return hdr_result(results, severity_level)
+            else:
+                return results
+        return self._chain(results, transform)
 
     def pod_clone_task(self, *, source_pod_id, clone_pod_id, clone_pod_name, pc_clone_specs=None,
                        severity_level=enums.HDRSeverity.WARN, **kwargs):
@@ -912,10 +917,12 @@ class PodApiMixin:
                             clone_pod_id=clone_pod_id, clone_pod_name=clone_pod_name,
                             pc_clone_specs=pc_clone_specs, **kwargs)
 
-        if version_gte(self._server_version, '17.1.4'):
-            return hdr_result(results, severity_level)
-        else:
-            return results
+        def transform(result):
+            if version_gte(self._server_version, '17.1.4'):
+                return hdr_result(results, severity_level)
+            else:
+                return results
+        return self._chain(results, transform)
 
     def pod_acl_add(self, *, com_id, pod_id, acc_id=None, cls_id=None, team=None, **kwargs):
         """
@@ -964,7 +971,7 @@ class PodApiMixin:
         :rtype: bool
         """
 
-        return bool(int(self.call('pod.acl.admin.auth', acc_id=acc_id, pod_id=pod_id, **kwargs)))
+        return self._chain(self.call('pod.acl.admin.auth', acc_id=acc_id, pod_id=pod_id, **kwargs), int, bool)
 
     def pod_acl_admin_list(self, *, pod_id, **kwargs):
         """

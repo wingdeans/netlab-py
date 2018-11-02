@@ -138,7 +138,7 @@ class ClassApiMixin:
             params['cls_retain_period'] = cls_retain_period
 
         params.update(kwargs)
-        return int(self.call(method, **params))
+        return self._chain(self.call(method, **params), int)
 
     def class_get(self, *, cls_id, properties="default", **kwargs):
         """

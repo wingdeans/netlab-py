@@ -3,6 +3,7 @@ MANIFEST.in
 README.md
 setup.py
 netlab/__init__.py
+netlab/async_client.py
 netlab/auth.py
 netlab/client.py
 netlab/connection.py
@@ -17,6 +18,7 @@ netlab.egg-info/entry_points.txt
 netlab.egg-info/requires.txt
 netlab.egg-info/top_level.txt
 netlab/api/__init__.py
+netlab/api/async_shims.py
 netlab/api/klass.py
 netlab/api/pod.py
 netlab/api/reservation.py
@@ -43,6 +45,7 @@ netlab/errors/pod.py
 netlab/errors/reservation.py
 netlab/errors/user.py
 netlab/errors/vm.py
+samples/async_client.py
 samples/pod_acl.py
 samples/recurring_reservations.py
 samples/sample.py

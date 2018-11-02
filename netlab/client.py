@@ -138,3 +138,8 @@ class Client(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, Us
 
     def _get_server_version(self):
         self._server_version = self.call('system.status.get')['sys_sdn_version']
+
+    def _chain(self, value, *funcs):
+        for func in funcs:
+            value = func(value)
+        return value

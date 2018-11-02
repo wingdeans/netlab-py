@@ -98,7 +98,7 @@ class UserApiMixin(ParamsMixin):
             filters['acc_type'] = acc_type
 
         data = self.user_account_search_iter(properties=properties, filter=filters, limit=500)
-        return list(data)
+        return self._chain(data, list)
 
     @minimum_version('17.1.4')
     def user_account_search_iter(self, *, properties, order=None, filter=None, limit=100, **kwargs):
@@ -255,7 +255,9 @@ class UserApiMixin(ParamsMixin):
         """
         if 'page' in kwargs or 'offset' in kwargs:
             raise ValueError("Paging is managed in this method, use `user_account_search` for more control.")
+        return self._user_account_search_iter(properties=properties, order=order, filter=filter, limit=limit, **kwargs)
 
+    def _user_account_search_iter(self, *, properties, order=None, filter=None, limit=100, **kwargs):
         acc_ids = set()
         total_pages = 1
         current_page = 1
@@ -598,6 +600,7 @@ class UserApiMixin(ParamsMixin):
 
         params.update(kwargs)
         return int(self.call(method, **params))
+        return self._chain(self.call(method, **params), int)
 
     def user_account_password_set(self, *, acc_id, new_password, force_reset=False, **kwargs):
         """
@@ -766,7 +769,11 @@ class UserApiMixin(ParamsMixin):
 
         method = "user.community.find"
         result = self.call(method, com_full_name=com_full_name, **kwargs)
-        return None if result is None else int(result)
+
+        def transform(value):
+            return None if value is None else int(value)
+
+        return self._chain(result, transform)
 
     def user_community_get(self, *, com_id, properties="default", **kwargs):
         """

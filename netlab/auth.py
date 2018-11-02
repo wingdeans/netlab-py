@@ -11,7 +11,7 @@ CONFIG_FILENAME = os.path.join('.netlab', 'config.json')
 DEFAULT_CONFIG_PATH = os.path.join(os.path.expanduser('~'), CONFIG_FILENAME)
 log = logging.getLogger(__name__)
 
-SystemConfig = namedtuple("SystemConfig", ['user', 'token', 'host', 'port', 'timeout', 'ssl'])
+SystemConfig = namedtuple("SystemConfig", ['user', 'token', 'host', 'port', 'timeout', 'ssl', 'server_hostname'])
 
 
 def get_system_config(system, config=None, config_path=None):
@@ -19,7 +19,8 @@ def get_system_config(system, config=None, config_path=None):
         'host': 'localhost',
         'port': 9000,
         'timeout': 10,
-        'ssl': True
+        'ssl': True,
+        'server_hostname': None,
     }
 
     if config:

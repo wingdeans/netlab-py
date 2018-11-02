@@ -206,12 +206,14 @@ class VmApiMixin:
         """
 
         method = "vm.host.list"
-        hosts = self.call(method, **kwargs)
-        for host in hosts:
-            if host.get('vh_name') == vh_name:
-                return host['vh_id']
-        else:
-            return None
+
+        def transform(hosts):
+            for host in hosts:
+                if host.get('vh_name') == vh_name:
+                    return host['vh_id']
+            else:
+                return None
+        return self._chain(self.call(method, **kwargs), transform)
 
     def vm_host_list(self, *, vdc_id=0, **kwargs):
         """
