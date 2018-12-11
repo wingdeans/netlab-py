@@ -143,3 +143,6 @@ class Client(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, Us
         for func in funcs:
             value = func(value)
         return value
+
+    def _list(self, data):
+        return list(data)

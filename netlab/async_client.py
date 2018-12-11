@@ -67,7 +67,8 @@ class NetlabProtocol(asyncio.Protocol):
             exc = NetlabConnectionClosedError()
 
         for response in list(self._response_mapping.values()):
-            response.set_exception(exc)
+            if not response.done():
+                response.set_exception(exc)
         for response in list(self._event_mapping.values()):
             response._set_exception(exc)
 
@@ -258,6 +259,8 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
             result = yield from self.call('task.check', task_id=task_id)
             yield from self.unsubscribe(queue)
             assert result['is_complete']
+            if result['error'] is not None:
+                raise error_decode(result['error'])
             return result['result']
 
     @asyncio.coroutine
@@ -271,3 +274,13 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
         for func in funcs:
             value = func(value)
         return value
+
+    @asyncio.coroutine
+    def _list(self, data):
+        result = []
+        try:
+            while True:
+                value = yield from data.__anext__()
+                result.append(value)
+        except StopAsyncIteration:
+            return result

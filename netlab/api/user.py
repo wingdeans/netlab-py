@@ -98,7 +98,7 @@ class UserApiMixin(ParamsMixin):
             filters['acc_type'] = acc_type
 
         data = self.user_account_search_iter(properties=properties, filter=filters, limit=500)
-        return self._chain(data, list)
+        return self._list(data)
 
     @minimum_version('17.1.4')
     def user_account_search_iter(self, *, properties, order=None, filter=None, limit=100, **kwargs):
@@ -599,7 +599,6 @@ class UserApiMixin(ParamsMixin):
             params['cls_id'] = cls_id
 
         params.update(kwargs)
-        return int(self.call(method, **params))
         return self._chain(self.call(method, **params), int)
 
     def user_account_password_set(self, *, acc_id, new_password, force_reset=False, **kwargs):

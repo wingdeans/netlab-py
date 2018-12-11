@@ -22,14 +22,17 @@ NAME_CODE_MAPPING = _construct_mapping()
 
 
 def error_decode(e):
-    if not isinstance(e, dict):
-        return ResponseFormatError()
-
-    error_code = e['message']
-    try:
-        error_data = e['data']['message']
-    except KeyError:
+    if isinstance(e, str):
+        error_code = e
         error_data = None
+    elif not isinstance(e, dict):
+        return ResponseFormatError()
+    else:
+        error_code = e['message']
+        try:
+            error_data = e['data']['message']
+        except KeyError:
+            error_data = None
 
     if error_code in NAME_CODE_MAPPING:
         return NAME_CODE_MAPPING[error_code](error_data)
