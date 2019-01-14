@@ -27,6 +27,7 @@ class _SubscriptionQueue(asyncio.Queue):
 
     def _set_exception(self, exception):
         self._exception = exception
+        self.put_nowait(None)
 
     def get_nowait(self):
         if self._exception:
