@@ -43,7 +43,8 @@ class NetlabProtocol(asyncio.Protocol):
         self._line_buffer = []
         self._transport = None
         self._keep_alive_task = None
-        self._keep_alive_spacing = 60
+        self._keep_alive_spacing = 15
+        self._conn_lost = False
 
     def _check_collected_correctly(self, event, handle):
         logger.warn("subscription to %s not unsubscribed correctly", event)
@@ -52,7 +53,12 @@ class NetlabProtocol(asyncio.Protocol):
     def _keep_alive(self):
         while True:
             yield from asyncio.sleep(self._keep_alive_spacing)
-            yield from self.call('internal.mbusd.ping', {})
+            try:
+                yield from asyncio.wait_for(self.call('internal.mbusd.ping', {}), 2.0)
+            except asyncio.TimeoutError:
+                logger.debug('keep alive packet lost')
+                self._transport.abort()
+            logger.debug('keep alive packet sent')
 
     def connection_made(self, transport):
         logger.debug('connection made')
@@ -60,6 +66,8 @@ class NetlabProtocol(asyncio.Protocol):
         self._keep_alive_task = asyncio.ensure_future(self._keep_alive())
 
     def connection_lost(self, exc):
+        logger.debug('connection lost')
+        self._conn_lost = True
         if self._keep_alive_task:
             self._keep_alive_task.cancel()
             # self._keep_alive_task = None
@@ -139,6 +147,9 @@ class NetlabProtocol(asyncio.Protocol):
             'params': kwargs
         }
 
+        if self._conn_lost:
+            raise NetlabConnectionClosedError()
+
         future = asyncio.Future()
         self._response_mapping[handle] = future
         msg = serialize(data)
@@ -155,6 +166,9 @@ class NetlabProtocol(asyncio.Protocol):
         except asyncio.CancelledError:
             pass
         self._transport = None
+
+    def alive(self):
+        return not self._conn_lost
 
 
 class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin,
@@ -263,6 +277,9 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
             if result['error'] is not None:
                 raise error_decode(result['error'])
             return result['result']
+
+    def alive(self):
+        return self._protocol.alive()
 
     @asyncio.coroutine
     def _get_server_version(self):
