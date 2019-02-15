@@ -159,6 +159,20 @@ class NetlabProtocol(asyncio.Protocol):
         return future
 
     @asyncio.coroutine
+    def call_task(self, method: str, kwargs: dict):
+        handle = uuid.uuid4()
+        queue = _SubscriptionQueue('TASK.COMPLETED', handle)
+        self._event_mapping[handle] = queue
+
+        kwargs['notify_complete'] = True
+        kwargs['notify_handle'] = handle
+
+        yield from self.call(method, kwargs)
+
+        result = yield from queue.get()
+        return result['params']
+
+    @asyncio.coroutine
     def disconnect(self):
         self._transport.close()
         try:
@@ -263,19 +277,13 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
         API backend and are specific to the method type.  See the API
         documentation for method parameters.
         """
-        result = yield from self._protocol.call(method, kwargs)
+
 
         if not method.endswith('.task'):
+            result = yield from self._protocol.call(method, kwargs)
             return result['result']
         else:
-            task_id = result['result']
-            queue = yield from self.subscribe('TASK.COMPLETE', task_id=task_id)
-            yield from queue.get()
-            result = yield from self.call('task.check', task_id=task_id)
-            yield from self.unsubscribe(queue)
-            assert result['is_complete']
-            if result['error'] is not None:
-                raise error_decode(result['error'])
+            result = yield from self._protocol.call_task(method, kwargs)
             return result['result']
 
     def alive(self):
