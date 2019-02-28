@@ -9,12 +9,9 @@ from .auth import get_system_config
 from .api import ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, UserApiMixin, VmApiMixin
 from .api.async_shims import AsyncShims
 from .errors import error_decode, ResponseFormatError
+from .errors.common import NetlabConnectionClosedError
 
 logger = logging.getLogger(__name__)
-
-
-class NetlabConnectionClosedError(Exception):
-    pass
 
 
 class _SubscriptionQueue(asyncio.Queue):
@@ -57,6 +54,7 @@ class NetlabProtocol(asyncio.Protocol):
                 yield from asyncio.wait_for(self.call('internal.mbusd.ping', {}), 2.0)
             except asyncio.TimeoutError:
                 logger.debug('keep alive packet lost')
+                self._conn_lost = True
                 self._transport.abort()
             logger.debug('keep alive packet sent')
 
@@ -72,14 +70,14 @@ class NetlabProtocol(asyncio.Protocol):
             self._keep_alive_task.cancel()
             # self._keep_alive_task = None
 
-        if not exc:
-            exc = NetlabConnectionClosedError()
+        exception = NetlabConnectionClosedError()
+        exception.__cause__ = exc
 
         for response in list(self._response_mapping.values()):
             if not response.done():
-                response.set_exception(exc)
+                response.set_exception(exception)
         for response in list(self._event_mapping.values()):
-            response._set_exception(exc)
+            response._set_exception(exception)
 
     def data_received(self, data):
         logger.debug('data <--- %s', data)
@@ -131,6 +129,9 @@ class NetlabProtocol(asyncio.Protocol):
     @asyncio.coroutine
     def unsubscribe(self, queue: _SubscriptionQueue):
         logger.debug('subscription deleted %s %s', queue._handle, queue._event)
+        if not self.alive():
+            queue._not_collected_correctly.detach()
+            return
         yield from self.call(
             'event.unsubscribe',
             {'handle': queue._handle, 'event': queue._event}
@@ -161,7 +162,7 @@ class NetlabProtocol(asyncio.Protocol):
     @asyncio.coroutine
     def call_task(self, method: str, kwargs: dict):
         handle = uuid.uuid4()
-        queue = _SubscriptionQueue('TASK.COMPLETED', handle)
+        queue = _SubscriptionQueue('TASK.COMPLETE', handle)
         self._event_mapping[handle] = queue
 
         kwargs['notify_complete'] = True
@@ -170,7 +171,17 @@ class NetlabProtocol(asyncio.Protocol):
         yield from self.call(method, kwargs)
 
         result = yield from queue.get()
-        return result['params']
+
+        if 'params' not in result:
+            raise ResponseFormatError('message did not contain "params"')
+        msg = result['params']
+
+        if 'result' in msg:
+            return msg['result']
+        elif msg.get('error') is not None:
+            raise error_decode(msg['error'])
+        else:
+            raise ResponseFormatError('message did not contain "result" or "error"')
 
     @asyncio.coroutine
     def disconnect(self):
@@ -212,9 +223,12 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
         config = get_system_config(self.system, self.config, self.config_path)
 
         loop = asyncio.get_event_loop()
-        transport, protocol = yield from loop.create_connection(
-            NetlabProtocol, config.host, config.port, ssl=config.ssl,
-            server_hostname=config.server_hostname)
+        try:
+            transport, protocol = yield from asyncio.wait_for(loop.create_connection(
+                NetlabProtocol, config.host, config.port, ssl=config.ssl,
+                server_hostname=config.server_hostname), 4.0)
+        except asyncio.TimeoutError as e:
+            raise NetlabConnectionClosedError from e
 
         self._protocol = protocol
 
@@ -278,7 +292,6 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
         documentation for method parameters.
         """
 
-
         if not method.endswith('.task'):
             result = yield from self._protocol.call(method, kwargs)
             return result['result']
@@ -287,7 +300,7 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
             return result['result']
 
     def alive(self):
-        return self._protocol.alive()
+        return self._protocol and self._protocol.alive()
 
     @asyncio.coroutine
     def _get_server_version(self):

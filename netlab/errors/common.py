@@ -1,6 +1,10 @@
 CODES = []
 
 
+class NetlabConnectionClosedError(Exception):
+    pass
+
+
 class ResponseFormatError(Exception):
     """The server's response was impossible to decode."""
 

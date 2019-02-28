@@ -1,11 +1,12 @@
-Metadata-Version: 2.1
+Metadata-Version: 1.1
 Name: netlab
-Version: 19.1.15.0b5
+Version: 19.1.15.0b6
 Summary: NETLAB+ VE SDK for Python
 Home-page: https://www.netdevgroup.com/products/
 Author: Network Development Group
 Author-email: support@netdevgroup.com
 License: MIT
+Description-Content-Type: UNKNOWN
 Description: UNKNOWN
 Keywords: netlab development netlab ndg
 Platform: UNKNOWN
@@ -25,4 +26,3 @@ Classifier: Natural Language :: English
 Classifier: Operating System :: MacOS :: MacOS X
 Classifier: Operating System :: Microsoft :: Windows
 Classifier: Operating System :: POSIX :: Linux
-Provides-Extra: dev
