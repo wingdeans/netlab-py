@@ -177,7 +177,7 @@ class NetlabProtocol(asyncio.Protocol):
         msg = result['params']
 
         if 'result' in msg:
-            return msg['result']
+            return msg
         elif msg.get('error') is not None:
             raise error_decode(msg['error'])
         else:
