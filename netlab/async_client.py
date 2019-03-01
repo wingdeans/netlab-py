@@ -129,13 +129,13 @@ class NetlabProtocol(asyncio.Protocol):
     @asyncio.coroutine
     def unsubscribe(self, queue: _SubscriptionQueue):
         logger.debug('subscription deleted %s %s', queue._handle, queue._event)
-        if not self.alive():
-            queue._not_collected_correctly.detach()
-            return
-        yield from self.call(
-            'event.unsubscribe',
-            {'handle': queue._handle, 'event': queue._event}
-        )
+        try:
+            yield from self.call(
+                'event.unsubscribe',
+                {'handle': queue._handle, 'event': queue._event}
+            )
+        except NetlabConnectionClosedError:
+            pass
         queue._not_collected_correctly.detach()
 
     @asyncio.coroutine
