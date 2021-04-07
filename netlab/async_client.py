@@ -153,7 +153,7 @@ class NetlabProtocol(asyncio.Protocol):
         bmsg = msg.encode('utf-8') + b'\n'
         logger.debug('data ---> %s', bmsg)
         self._transport.write(bmsg)
-        return future
+        return await future
 
     async def call_task(self, method: str, kwargs: dict):
         handle = uuid.uuid4()
