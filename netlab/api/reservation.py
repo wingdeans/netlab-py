@@ -416,7 +416,7 @@ class ReservationApiMixin:
         method = "reservation.time.now"
         res_param = {}
 
-        if not (tz_id is None or tz_id is 0):  # tz_id==0 is utc, but this fails if passed to api
+        if not (tz_id is None or tz_id == 0):  # tz_id==0 is utc, but this fails if passed to api
             res_param['tz_id'] = tz_id
         if tz_olson is not None:
             res_param['tz_olson'] = tz_olson
@@ -485,11 +485,11 @@ class ReservationApiMixin:
             res_param['time'] = time
         if op:
             res_param['op'] = op
-        if not (tz_id_in is None or tz_id_in is 0):  # tz_id==0 is utc, but this fails if passed to api
+        if not (tz_id_in is None or tz_id_in == 0):  # tz_id==0 is utc, but this fails if passed to api
             res_param['tz_id_in'] = tz_id_in
         if tz_olson_in:
             res_param['tz_olson_in'] = tz_olson_in
-        if not (tz_id_out is None or tz_id_out is 0):  # tz_id==0 is utc, but this fails if passed to api
+        if not (tz_id_out is None or tz_id_out == 0):  # tz_id==0 is utc, but this fails if passed to api
             res_param['tz_id_out'] = tz_id_out
         if tz_olson_out:
             res_param['tz_olson_out'] = tz_olson_out
@@ -541,7 +541,7 @@ class ReservationApiMixin:
         }
         if start:
             res_param['start'] = start
-        if not (tz_id is None or tz_id is 0):  # tz_id==0 is utc, but this fails if passed to api
+        if not (tz_id is None or tz_id == 0):  # tz_id==0 is utc, but this fails if passed to api
             res_param['tz_id'] = tz_id
         if tz_olson:
             res_param['tz_olson'] = tz_olson

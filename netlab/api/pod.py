@@ -18,15 +18,59 @@ CLONE_SPEC_ATTRS = {
 
 class PodApiMixin:
     pod_default_props = ['pod_id', 'pod_name', 'pt_id', 'pod_current_state']
-    pod_props = ['pod_id', 'pt_id', 'def_im_name', 'def_topology_image', 'def_vlan_map', 'devices', 'device_count',
-                 'pod_acl_enabled', 'pod_admin_state', 'pod_adv_settings', 'pod_auto_net_enabled',
-                 'pod_auto_net_host_setup', 'pod_auto_net_host_teardown', 'pod_cat', 'pod_csw_base_port',
-                 'pod_csw_base_vlan', 'pod_csw_id', 'pod_current_state', 'pod_desc', 'pod_id', 'pod_managed',
-                 'pod_name', 'pod_origin', 'pod_res_id', 'pod_task_type', 'pod_task_id', 'pod_task_info', 'pod_uuid',
-                 'pt_actions', 'pt_adv_settings', 'pt_apc_port_count', 'pt_apdid', 'pt_as_port_count', 'pt_author',
-                 'pt_build', 'pt_copyright', 'pt_csw_port_count', 'pt_desc', 'pt_gpdid', 'pt_id', 'pt_name', 'pt_notes',
-                 'pt_org', 'pt_origin', 'pt_pod_max', 'pt_removable', 'pt_tabs', 'pt_url', 'pt_vlan_pool', 'remote_pc',
-                 'remote_pc_count', 'sched_image']
+    pod_props = [
+        'def_im_name',
+        'def_topology_image',
+        'def_vlan_map',
+        'device_count',
+        'devices',
+        'pod_acl_enabled',
+        'pod_admin_state',
+        'pod_adv_settings',
+        'pod_auto_net_enabled',
+        'pod_auto_net_host_setup',
+        'pod_auto_net_host_teardown',
+        'pod_cat',
+        'pod_csw_base_vlan',
+        'pod_csw_id',
+        'pod_current_state',
+        'pod_desc',
+        'pod_id',
+        'pod_id',
+        'pod_managed',
+        'pod_name',
+        'pod_origin',
+        'pod_res_id',
+        'pod_task_id',
+        'pod_task_info',
+        'pod_task_type',
+        'pod_uuid',
+        'pt_actions',
+        'pt_adv_settings',
+        'pt_apc_port_count',
+        'pt_apdid',
+        'pt_as_port_count',
+        'pt_author',
+        'pt_build',
+        'pt_copyright',
+        'pt_csw_port_count',
+        'pt_desc',
+        'pt_gpdid',
+        'pt_id',
+        'pt_name',
+        'pt_notes',
+        'pt_org',
+        'pt_origin',
+        'pt_pod_max',
+        'pt_removable',
+        'pt_tabs',
+        'pt_url',
+        'pt_vlan_pool',
+        'remote_pc',
+        'remote_pc_count',
+        'reservations',
+        'sched_image',
+        'vm_alloc']
 
     pod_types_default_props = ['pt_id', 'pt_name', 'pt_build']
     pod_types_props = ['pt_id', 'pt_name', 'pt_build', 'pt_gpdid', 'pt_apdid', 'pt_desc', 'pt_index', 'pt_type',
@@ -68,7 +112,7 @@ class PodApiMixin:
                 'clone_storage_alloc': user_vm.get('clone_storage_alloc', 'ONDEMAND'),
                 'clone_datastore': user_vm.get(
                     'clone_datastore',
-                    re.match('^\[(.*)\].*', existing_vm['vm_path']).group(1)),
+                    re.match(r'^\[(.*)\].*', existing_vm['vm_path']).group(1)),
                 'clone_vh_id': user_vm.get('clone_vh_id', existing_vm['vh_id']),
             })
 
@@ -175,20 +219,16 @@ class PodApiMixin:
 
         **Properties**
 
-        pod_id
-            Unique pod identifier.
-        pt_id
-            Pod typed identifier.
         def_im_name
             Default image name.
         def_topology_image
             Default topology image URL.
         def_vlan_map
             Default VLAN mapping.
-        devices
-            List of devices in pod type.
         device_count
             Count of devices in pod type.
+        devices
+            List of devices in pod type.
         pod_acl_enabled
             Pod access control list enabled.
         pod_admin_state
@@ -203,8 +243,6 @@ class PodApiMixin:
             Automatic Host networking teardown enabled.
         pod_cat
             Pod category type. :py:class:`netlab.enums.PodCategory`
-        pod_csw_base_port
-            Pod control switch base port.
         pod_csw_base_vlan
             Pod control switch base VLAN.
         pod_csw_id
@@ -223,12 +261,12 @@ class PodApiMixin:
             Pod origin.
         pod_res_id
             Current pod reservation identifier.
-        pod_task_type
-            Current pod task type.
         pod_task_id
             Current pod task identifier.
         pod_task_info
             Current pod task information.
+        pod_task_type
+            Current pod task type.
         pod_uuid
             Globally unique pod identifier.
         pt_actions
@@ -281,6 +319,8 @@ class PodApiMixin:
             The number of reservations scheduled or in progress for this pod.
         sched_image
             Scheduler image URL.
+        vm_alloc
+            VM resource allocation properties. Added in 18.5.0.
         """
 
         method = "pod.get"

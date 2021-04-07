@@ -1,11 +1,16 @@
+import sys
 from codecs import open
 from os import path
 
-from setuptools import setup
+from setuptools import setup, __version__ as setuptools_version
 
 here = path.abspath(path.dirname(__file__))
 version = None
 exec(open('netlab/version.py').read())
+
+if setuptools_version.split('.') < ['3', '5'] and sys.version_info < (3, 4):
+    # TODO setup(python_requires) is the official way, this is legacy.
+    sys.exit('Sorry, Python < 3.5 is not supported')
 
 setup(
     name='netlab',
@@ -19,6 +24,8 @@ setup(
 
     license='MIT',
 
+    python_requires='>=3.5,<4',
+
     # https://pypi.python.org/pypi?%3Aaction=list_classifiers
     classifiers=[
         'Development Status :: 4 - Beta',
@@ -29,10 +36,11 @@ setup(
         'License :: OSI Approved :: MIT License',
         'Programming Language :: Python :: 3',
         'Programming Language :: Python :: 3 :: Only',
-        'Programming Language :: Python :: 3.4',
         'Programming Language :: Python :: 3.5',
         'Programming Language :: Python :: 3.6',
         'Programming Language :: Python :: 3.7',
+        'Programming Language :: Python :: 3.8',
+        'Programming Language :: Python :: 3.9',
         'Natural Language :: English',
         'Operating System :: MacOS :: MacOS X',
         'Operating System :: Microsoft :: Windows',

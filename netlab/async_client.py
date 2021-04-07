@@ -46,12 +46,11 @@ class NetlabProtocol(asyncio.Protocol):
     def _check_collected_correctly(self, event, handle):
         logger.warn("subscription to %s not unsubscribed correctly", event)
 
-    @asyncio.coroutine
-    def _keep_alive(self):
+    async def _keep_alive(self):
         while True:
-            yield from asyncio.sleep(self._keep_alive_spacing)
+            await asyncio.sleep(self._keep_alive_spacing)
             try:
-                yield from asyncio.wait_for(self.call('internal.mbusd.ping', {}), 2.0)
+                await asyncio.wait_for(self.call('internal.mbusd.ping', {}), 2.0)
             except asyncio.TimeoutError:
                 logger.debug('keep alive packet lost')
                 self._conn_lost = True
@@ -110,14 +109,13 @@ class NetlabProtocol(asyncio.Protocol):
         else:
             raise ResponseFormatError('message did not contain "handle" or "id"')
 
-    @asyncio.coroutine
-    def subscribe(self, event, criteria):
+    async def subscribe(self, event, criteria):
         handle = uuid.uuid4()
         logger.debug('subscription created %s %s', handle, event)
 
         queue = _SubscriptionQueue(event, handle)
         self._event_mapping[handle] = queue
-        yield from self.call(
+        await self.call(
             'event.subscribe',
             {'event': event, 'criteria': criteria, 'handle': handle}
         )
@@ -126,11 +124,10 @@ class NetlabProtocol(asyncio.Protocol):
 
         return queue
 
-    @asyncio.coroutine
-    def unsubscribe(self, queue: _SubscriptionQueue):
+    async def unsubscribe(self, queue: _SubscriptionQueue):
         logger.debug('subscription deleted %s %s', queue._handle, queue._event)
         try:
-            yield from self.call(
+            await self.call(
                 'event.unsubscribe',
                 {'handle': queue._handle, 'event': queue._event}
             )
@@ -138,8 +135,7 @@ class NetlabProtocol(asyncio.Protocol):
             pass
         queue._not_collected_correctly.detach()
 
-    @asyncio.coroutine
-    def call(self, method: str, kwargs: dict):
+    async def call(self, method: str, kwargs: dict):
         handle = uuid.uuid4()
         data = {
             'id': handle,
@@ -159,8 +155,7 @@ class NetlabProtocol(asyncio.Protocol):
         self._transport.write(bmsg)
         return future
 
-    @asyncio.coroutine
-    def call_task(self, method: str, kwargs: dict):
+    async def call_task(self, method: str, kwargs: dict):
         handle = uuid.uuid4()
         queue = _SubscriptionQueue('TASK.COMPLETE', handle)
         self._event_mapping[handle] = queue
@@ -168,9 +163,9 @@ class NetlabProtocol(asyncio.Protocol):
         kwargs['notify_complete'] = True
         kwargs['notify_handle'] = handle
 
-        yield from self.call(method, kwargs)
+        await self.call(method, kwargs)
 
-        result = yield from queue.get()
+        result = await queue.get()
 
         if 'params' not in result:
             raise ResponseFormatError('message did not contain "params"')
@@ -183,11 +178,10 @@ class NetlabProtocol(asyncio.Protocol):
         else:
             raise ResponseFormatError('message did not contain "result" or "error"')
 
-    @asyncio.coroutine
-    def disconnect(self):
+    async def disconnect(self):
         self._transport.close()
         try:
-            yield from self._keep_alive_task
+            await self._keep_alive_task
         except asyncio.CancelledError:
             pass
         self._transport = None
@@ -215,8 +209,7 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
         self.system = "default"
         self._protocol = None
 
-    @asyncio.coroutine
-    def connect(self):
+    async def connect(self):
         """
         Authenticate with netlab. Should be called before other client calls.
         """
@@ -224,7 +217,7 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
 
         loop = asyncio.get_event_loop()
         try:
-            transport, protocol = yield from asyncio.wait_for(loop.create_connection(
+            transport, protocol = await asyncio.wait_for(loop.create_connection(
                 NetlabProtocol, config.host, config.port, ssl=config.ssl,
                 server_hostname=config.server_hostname), 4.0)
         except asyncio.TimeoutError as e:
@@ -232,19 +225,17 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
 
         self._protocol = protocol
 
-        yield from self.call(
+        await self.call(
             'user.authenticate',
             user=config.user,
             token=config.token)
-        yield from self._get_server_version()
+        await self._get_server_version()
 
-    @asyncio.coroutine
-    def disconnect(self):
-        yield from self._protocol.disconnect()
+    async def disconnect(self):
+        await self._protocol.disconnect()
         self._protocol = None
 
-    @asyncio.coroutine
-    def subscribe(self, event, **kwargs):
+    async def subscribe(self, event, **kwargs):
         """
         Subscribe to netlab events.
 
@@ -259,11 +250,10 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
         :return: A queue object that will be populated with events.
         :rtype: asyncio.Queue
         """
-        result = yield from self._protocol.subscribe(event, kwargs)
+        result = await self._protocol.subscribe(event, kwargs)
         return result
 
-    @asyncio.coroutine
-    def unsubscribe(self, queue):
+    async def unsubscribe(self, queue):
         """
         Unsubscribe to events
 
@@ -271,10 +261,9 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
 
         :param asyncio.Queue queue: The result of the subscribe call to unsubscribe to.
         """
-        yield from self._protocol.unsubscribe(queue)
+        await self._protocol.unsubscribe(queue)
 
-    @asyncio.coroutine
-    def call(self, method, **kwargs):
+    async def call(self, method, **kwargs):
         """
         Calls an API method.
 
@@ -293,33 +282,30 @@ class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, S
         """
 
         if not method.endswith('.task'):
-            result = yield from self._protocol.call(method, kwargs)
+            result = await self._protocol.call(method, kwargs)
             return result['result']
         else:
-            result = yield from self._protocol.call_task(method, kwargs)
+            result = await self._protocol.call_task(method, kwargs)
             return result['result']
 
     def alive(self):
         return self._protocol and self._protocol.alive()
 
-    @asyncio.coroutine
-    def _get_server_version(self):
-        result = yield from self.call('system.status.get')
+    async def _get_server_version(self):
+        result = await self.call('system.status.get')
         self._server_version = result['sys_sdn_version']
 
-    @asyncio.coroutine
-    def _chain(self, value, *funcs):
-        value = yield from value
+    async def _chain(self, value, *funcs):
+        value = await value
         for func in funcs:
             value = func(value)
         return value
 
-    @asyncio.coroutine
-    def _list(self, data):
+    async def _list(self, data):
         result = []
         try:
             while True:
-                value = yield from data.__anext__()
+                value = await data.__anext__()
                 result.append(value)
         except StopAsyncIteration:
             return result

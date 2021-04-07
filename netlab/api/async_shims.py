@@ -10,19 +10,16 @@ class _UserAccountSearchGenerator(object):
         self.acc_ids = set()
         self.acc_ids_buffer = asyncio.Queue()
 
-    @asyncio.coroutine
-    def __aiter__(self):
+    async def __aiter__(self):
         return self
 
-    @asyncio.coroutine
-    def __anext__(self):
+    async def __anext__(self):
         if self.current_page > self.total_pages and self.acc_ids_buffer.empty():
             raise StopAsyncIteration  # noqa
         if self.acc_ids_buffer.empty():
-            data = yield from self.client.user_account_search(page=self.current_page, **self.kwargs)
+            data = await self.client.user_account_search(page=self.current_page, **self.kwargs)
             self.current_page += 1
             self.total_pages = data['total_pages']
-            print(data)
             for record in data['data']:
                 acc_id = record['acc_id']
                 if acc_id not in self.acc_ids:

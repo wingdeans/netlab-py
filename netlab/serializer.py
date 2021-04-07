@@ -301,7 +301,7 @@ def from_timedelta(value):
     hours = secs // 3600
     minutes = (secs % 3600) // 60
     seconds = secs % 60
-    return ','.join([days, hours, minutes, seconds])
+    return ','.join([str(days), str(hours), str(minutes), str(seconds)])
 
 
 def from_uuid(value):
