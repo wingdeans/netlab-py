@@ -1,7 +1,14 @@
+from datetime import date
+from typing import Optional, List, Any, Union, Dict
+from typing_extensions import Literal
+
 from .. import enums
+from ._client_protocol import ClientProtocol
 
 
-class ClassApiMixin:
+class ClassApiMixin(ClientProtocol):
+    "Methods for working with classes."
+
     class_default_props = ['cls_id', 'cls_name', 'com_id']
     class_props = ['cls_change_ex', 'cls_def_pw_account', 'cls_def_pw_console', 'cls_def_pw_enable',
                    'cls_email_logs', 'cls_end_date', 'cls_id', 'cls_lab_limit', 'cls_max_slots_per_res',
@@ -13,17 +20,22 @@ class ClassApiMixin:
     roster_props = ['acc_display_name', 'acc_email', 'acc_full_name', 'acc_id', 'acc_last_login', 'acc_logins',
                     'acc_sort_name', 'acc_time_last_access', 'acc_type', 'acc_user_id', 'cls_id', 'lead', 'ros_team']
 
-    def class_list(self, *, com_id=None, member=False, properties="default", **kwargs):
+    async def class_list(
+                self,
+                *,
+                com_id: Optional[int] = None,
+                member: bool = False,
+                properties: Union[List[str], Literal['default', 'all']] = "default",
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         This method allows you to retrieve a list of classes and their properties.
 
-        :param int com_id: Community ID.
-        :param bool member: If true, get list of classes the caller is in.
+        :param com_id: Community ID.
+        :param member: If true, get list of classes the caller is in.
         :param properties: List of properties to retrieve. See Properties section for list of available properties.
-        :type properties: list[str] or 'all' or 'default'
 
         :return: On success, returns an object with the requested properties:
-        :rtype: dict
 
         **Properties**
 
@@ -77,38 +89,55 @@ class ClassApiMixin:
             properties = self.class_props
         if properties == 'default':
             properties = self.class_default_props
-        return self.call(method, com_id=com_id, member=member, properties=properties, **kwargs)
+        return await self.call(method, com_id=com_id, member=member, properties=properties, **kwargs)
 
-    def class_add(self, *, cls_name, com_id, cls_change_ex=True, cls_def_pw_account=None, cls_def_pw_console=None,
-                  cls_def_pw_enable=None, cls_email_logs=enums.ClassEmailLogs.NO, cls_end_date=None,
-                  cls_lab_limit=enums.ClassLabLimit.ENFORCE, cls_max_slots_per_res=None, cls_min_hours_btw_res=None,
-                  cls_no_delete=False, cls_retain_ilt=False, cls_retain_period=None, cls_retain_st=True,
-                  cls_self_sched=True, cls_start_date=None, cls_team_sched=False, **kwargs):
+    async def class_add(
+                self,
+                *,
+                cls_name: str,
+                com_id: int,
+                cls_change_ex: bool = True,
+                cls_def_pw_account: Optional[str] = None,
+                cls_def_pw_console: Optional[str] = None,
+                cls_def_pw_enable: Optional[str] = None,
+                cls_email_logs: enums.ClassEmailLogs = enums.ClassEmailLogs.NO,
+                cls_end_date: Optional[date] = None,
+                cls_lab_limit: enums.ClassLabLimit = enums.ClassLabLimit.ENFORCE,
+                cls_max_slots_per_res: Optional[int] = None,
+                cls_min_hours_btw_res: Optional[int] = None,
+                cls_no_delete: bool = False,
+                cls_retain_ilt: bool = False,
+                cls_retain_period: Optional[date] = None,
+                cls_retain_st: bool = True,
+                cls_self_sched: bool = True,
+                cls_start_date: Optional[date] = None,
+                cls_team_sched: bool = False,
+                **kwargs
+            ) -> int:
         """
         This method allows you to add a class to the NETLAB+ system.
 
-        :param str cls_name: Class name.
-        :param int com_id: Community ID.
+        :param cls_name: Class name.
+        :param com_id: Community ID.
 
-        :param bool cls_change_ex: Allow student to change exercise.
-        :param str cls_def_pw_account: Class default account password.
-        :param str cls_def_pw_console: Class default console password.
-        :param str cls_def_pw_enable: Class default enable password.
-        :param ClassEmailLogs cls_email_logs: Email reservation logs for real equipment pods.
-        :param datetime.date cls_end_date: Class end date.
-        :param ClassLabLimit cls_lab_limit: Class lab time limit.
-        :param int cls_max_slots_per_res: Maximum number of slots per reservation.
-        :param int cls_min_hours_btw_res: Minimum hours between reservations.
-        :param bool cls_no_delete: Prevent from deletion.
-        :param bool cls_retain_ilt: Retain instructor led logs.
-        :param int cls_retain_period: The number of days to retain logs for.
-        :param bool cls_retain_st: Retain student logs.
-        :param bool cls_self_sched: Allow students to self schedule.
-        :param datetime.date cls_start_date: Class start date.
-        :param bool cls_team_sched: Allow teams to schedule.
+        :param cls_change_ex: Allow student to change exercise.
+        :param cls_def_pw_account: Class default account password.
+        :param cls_def_pw_console: Class default console password.
+        :param cls_def_pw_enable: Class default enable password.
+        :param cls_email_logs: Email reservation logs for real equipment pods.
+        :param cls_end_date: Class end date.
+        :param cls_lab_limit: Class lab time limit.
+        :param cls_max_slots_per_res: Maximum number of slots per reservation.
+        :param cls_min_hours_btw_res: Minimum hours between reservations.
+        :param cls_no_delete: Prevent from deletion.
+        :param cls_retain_ilt: Retain instructor led logs.
+        :param cls_retain_period: The number of days to retain logs for.
+        :param cls_retain_st: Retain student logs.
+        :param cls_self_sched: Allow students to self schedule.
+        :param cls_start_date: Class start date.
+        :param cls_team_sched: Allow teams to schedule.
 
         :return: On success, returns the **cls_id** of the newly created class.
-        :rtype: int
         """
 
         method = "class.add"
@@ -138,17 +167,21 @@ class ClassApiMixin:
             params['cls_retain_period'] = cls_retain_period
 
         params.update(kwargs)
-        return self._chain(self.call(method, **params), int)
+        return int(await self.call(method, **params))
 
-    def class_get(self, *, cls_id, properties="default", **kwargs):
+    async def class_get(
+                self,
+                *,
+                cls_id: int,
+                properties: Union[List[str], Literal['all', 'default']] = "default",
+                **kwargs
+            ) -> Dict[str, Any]:
         """
         This method allows you to retrieve a single class and properties.
 
         :param int cls_id: Class ID.
         :param properties: List of properties to retrieve. Defaults to "all".
-        :type properties: list[str] or 'all'
         :return: On success, returns an object with the requested properties:
-        :rtype: dict
 
         **Properties**
 
@@ -203,44 +236,59 @@ class ClassApiMixin:
             properties = self.class_props
         if properties == 'default':
             properties = self.class_default_props
-        return self.call(method, cls_id=cls_id, properties=properties, **kwargs)
+        return await self.call(method, cls_id=cls_id, properties=properties, **kwargs)
 
-    def class_update(self, *, cls_id, cls_change_ex=None, cls_def_pw_account=None, cls_def_pw_console=None,
-                     cls_def_pw_enable=None, cls_email_logs=None, cls_end_date=None, cls_lab_limit=None,
-                     cls_max_slots_per_res=None, cls_min_hours_btw_res=None, cls_name=None, cls_no_delete=None,
-                     cls_retain_ilt=None, cls_retain_period=None, cls_retain_st=None, cls_self_sched=None,
-                     cls_start_date=None, cls_team_sched=None, cls_ext_slots_per_res=None, **kwargs):
+    async def class_update(
+                self,
+                *,
+                cls_id: int,
+                cls_change_ex: Optional[bool] = None,
+                cls_def_pw_account: Optional[str] = None,
+                cls_def_pw_console: Optional[str] = None,
+                cls_def_pw_enable: Optional[str] = None,
+                cls_email_logs: Optional[enums.ClassEmailLogs] = None,
+                cls_end_date: Optional[date] = None,
+                cls_lab_limit: Optional[enums.ClassLabLimit] = None,
+                cls_max_slots_per_res: Optional[int] = None,
+                cls_min_hours_btw_res: Optional[int] = None,
+                cls_name: Optional[str] = None,
+                cls_no_delete: Optional[bool] = None,
+                cls_retain_ilt: Optional[bool] = None,
+                cls_retain_period: Optional[int] = None,
+                cls_retain_st: Optional[bool] = None,
+                cls_self_sched: Optional[bool] = None,
+                cls_start_date: Optional[date] = None,
+                cls_team_sched: Optional[bool] = None,
+                cls_ext_slots_per_res: Optional[Union[int, enums.ClassExtensionSlots]] = None,
+                **kwargs
+            ) -> None:
         """
         This method allows you to update a class and its properties.
 
-        :param int cls_id: Unique class identifier.
-        :param bool cls_change_ex: Allow student to change exercise.
-        :param str cls_def_pw_account: Class default account password.
-        :param str cls_def_pw_console: Class default console password.
-        :param str cls_def_pw_enable: Class default enable password.
-        :param ClassEmailLogs cls_email_logs: Email reservation logs for real equipment pods.
-        :param datetime.date cls_end_date: Class end date.
-        :param ClassLabLimit cls_lab_limit: Class lab time limit.
-        :param int cls_max_slots_per_res: Maximum number of slots per reservation.
-        :param int cls_min_hours_btw_res: Minimum hours between reservations.
-        :param str cls_name: Class name.
-        :param bool cls_no_delete: Prevent from deletion.
-        :param bool cls_retain_ilt: Retain instructor led logs.
-        :param int cls_retain_period: The number of days to retain logs for.
-        :param bool cls_retain_st: Retain student logs.
-        :param bool cls_self_sched: Allow students to self schedule.
-        :param datetime.date cls_start_date: Class start date.
-        :param bool cls_team_sched: Allow teams to schedule.
+        :param cls_id: Unique class identifier.
+        :param cls_change_ex: Allow student to change exercise.
+        :param cls_def_pw_account: Class default account password.
+        :param cls_def_pw_console: Class default console password.
+        :param cls_def_pw_enable: Class default enable password.
+        :param cls_email_logs: Email reservation logs for real equipment pods.
+        :param cls_end_date: Class end date.
+        :param cls_lab_limit: Class lab time limit.
+        :param cls_max_slots_per_res: Maximum number of slots per reservation.
+        :param cls_min_hours_btw_res: Minimum hours between reservations.
+        :param cls_name: Class name.
+        :param cls_no_delete: Prevent from deletion.
+        :param cls_retain_ilt: Retain instructor led logs.
+        :param cls_retain_period: The number of days to retain logs for.
+        :param cls_retain_st: Retain student logs.
+        :param cls_self_sched: Allow students to self schedule.
+        :param cls_start_date: Class start date.
+        :param cls_team_sched: Allow teams to schedule.
         :param cls_ext_slots_per_res: Allow extensions to reservations for students and teams.
             Instructors are not restricted to this limit.
-        :type cls_ext_slots_per_res: int or enums.ClassExtensionSlots
-
-        :return: The update has succeeded.
-        :rtype: 'OK'
         """
 
         method = "class.update"
-        params = {'cls_id': cls_id}
+        params: Dict[str, Any] = {'cls_id': cls_id}
 
         if cls_name:
             params['cls_name'] = cls_name
@@ -280,34 +328,42 @@ class ClassApiMixin:
             params['cls_ext_slots_per_res'] = cls_ext_slots_per_res
 
         params.update(kwargs)
-        return self.call(method, **params)
+        return await self.call(method, **params)
 
-    def class_remove(self, *, cls_id, delete_students=False, **kwargs):
+    async def class_remove(
+                self,
+                *,
+                cls_id: int,
+                delete_students: bool = False,
+                **kwargs
+            ) -> None:
         """
         This method removes a class from the NETLAB+ system.
 
-        :param int cls_id: Local system class.
-        :param bool delete_students: `False` Do not delete student accounts. `True` Delete student accounts
+        :param cls_id: Local system class.
+        :param delete_students: `False` Do not delete student accounts. `True` Delete student accounts
             that are exclusively in this class. Student accounts that are members of multiple classes are not deleted.
-
-        :return: The removal has succeeded.
-        :rtype: 'OK'
         """
 
         method = "class.remove"
-        return self.call(method, cls_id=cls_id, delete_students=delete_students, **kwargs)
+        return await self.call(method, cls_id=cls_id, delete_students=delete_students, **kwargs)
 
-    def class_roster_add(self, *, acc_id, cls_id, lead=False, ros_team=None, **kwargs):
+    async def class_roster_add(
+                self,
+                *,
+                acc_id: str,
+                cls_id: str,
+                lead: bool = False,
+                ros_team: Optional[str] = None,
+                **kwargs
+            ) -> None:
         """
         This method allows you to add a member to a class roster.
 
-        :param str acc_id: Unique account identifier.
-        :param str cls_id: Unique class identifier.
-        :param bool lead: Add as lead.
-        :param str ros_team: Assign user to a team. Single character, A-Z.
-
-        :return: The addition has succeeded.
-        :rtype: 'OK'
+        :param acc_id: Unique account identifier.
+        :param cls_id: Unique class identifier.
+        :param lead: Add as lead.
+        :param ros_team: Assign user to a team. Single character, A-Z.
         """
 
         method = "class.roster.add"
@@ -317,18 +373,23 @@ class ClassApiMixin:
             params['ros_team'] = ros_team
 
         params.update(kwargs)
-        return self.call(method, **params)
+        return await self.call(method, **params)
 
-    def class_roster_list(self, *, cls_id, leads=False, **kwargs):
+    async def class_roster_list(
+                self,
+                *,
+                cls_id: int,
+                leads: bool = False,
+                **kwargs
+            ):
         """
         This method lists users in the class roster.
 
-        :param int cls_id: Local system class.
-        :param bool leads: `None` Return all users in the roster (leads and learners).
+        :param cls_id: Local system class.
+        :param leads: `None` Return all users in the roster (leads and learners).
             `True` Return lead instructors only. `False` Return learners only.
 
         :return: On success, returns an object with the requested properties:
-        :rtype: dict
 
         **Properties**
 
@@ -361,18 +422,93 @@ class ClassApiMixin:
         """
 
         method = "class.roster.list"
-        return self.call(method, cls_id=cls_id, leads=leads, **kwargs)
+        return await self.call(method, cls_id=cls_id, leads=leads, **kwargs)
 
-    def class_roster_remove(self, *, acc_id, cls_id, **kwargs):
+    async def class_roster_remove(
+                self,
+                *,
+                acc_id: int,
+                cls_id: str,
+                **kwargs
+            ) -> None:
         """
         This method removes a user from the class roster.
 
-        :param int acc_id: Account identifier of user to be removed.
-        :param str cls_id: Unique class identifier.
-
-        :return: The removal has succeeded.
-        :rtype: 'OK'
+        :param acc_id: Account identifier of user to be removed.
+        :param cls_id: Unique class identifier.
         """
 
         method = "class.roster.remove"
-        return self.call(method, acc_id=acc_id, cls_id=cls_id, **kwargs)
+        return await self.call(method, acc_id=acc_id, cls_id=cls_id, **kwargs)
+
+    async def class_roster_get(
+                self,
+                *,
+                cls_id: int,
+                acc_id: Optional[int],
+                **kwargs,
+            ) -> Dict[str, Any]:
+        """
+        This method returns class roster information for a single user.
+
+        :param cls_id: Local system class identifier.
+        :param acc_id: Returns roster information for the user specified by acount ID acc_id.
+            If acc_id is not provided, roster information related to the requester is returned.
+        :return: On success, returns an object with the requested properties:
+
+        **Properties**
+
+        acc_display_name
+            Account name people will see this name in discussions, messages and comments.
+        acc_email
+            Account email.
+        acc_id
+            Local system account identifier.
+        acc_full_name
+            Account full name.
+        acc_last_login
+            Timestamp of last account login.
+        acc_logins
+            Number of times a user has logged in.
+        acc_sort_name
+            Account name as it appears in sorted lists.
+        acc_time_last_access
+            Timestamp of last access.
+        acc_type
+            Account type.
+        acc_user_id
+            Account user identifier.
+        cls_id
+            Unique class identifier.
+        lead
+            User is a lead instructor.
+        ros_team
+            Team identifier [A-Z] or `None` if user is not assigned to a team.
+        """
+        method = 'class.roster.get'
+
+        return await self.call(method, acc_id=acc_id, cls_id=cls_id, **kwargs)
+
+    async def class_roster_team_update(
+                self,
+                *,
+                cls_id: int,
+                ros_team: Optional[str] = None,
+                roster_acc_id: List[int],
+                **kwargs,
+            ) -> str:
+        """
+        This method will create and update teams (groups of students) for a given class roster.
+
+        :param cls_id: Local system class identifier.
+        :param ros_team: A single uppercase letter [A,Z] as the designation of the team to add
+            the student(s) to. If this value is `None`, the student(s) are assigned to no team
+            (unassigned).
+        :param roster_acc_id: A list of account IDs to assign to the specified team.
+        """
+
+        method = 'class.roster.team.update'
+
+        acc_id_csv = ','.join(map(str, roster_acc_id))
+
+        return await self.call(method, cls_id=cls_id, ros_team=ros_team, roster_acc_id=acc_id_csv, **kwargs)

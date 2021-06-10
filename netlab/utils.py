@@ -1,12 +1,14 @@
+from typing import TypeVar, Callable, Any, cast
 import functools
 import inspect
 from distutils.version import LooseVersion
 
 from .enums import HDRSeverity
+from .datatypes import HDRResult
 from .errors.common import InvalidVersion
 
 
-def compare_version(v1, v2):
+def compare_version(v1: str, v2: str) -> int:
     s1 = LooseVersion(v1)
     s2 = LooseVersion(v2)
     if s1 == s2:
@@ -17,16 +19,19 @@ def compare_version(v1, v2):
         return 1
 
 
-def version_lt(v1, v2):
+def version_lt(v1: str, v2: str) -> bool:
     return compare_version(v1, v2) > 0
 
 
-def version_gte(v1, v2):
+def version_gte(v1: str, v2: str) -> bool:
     return not version_lt(v1, v2)
 
 
-def minimum_version(version):
-    def decorator(f):
+F = TypeVar('F', bound=Callable[..., Any])
+
+
+def minimum_version(version: str) -> Callable[[F], F]:
+    def decorator(f: F) -> F:
         @functools.wraps(f)
         def wrapper(self, *args, **kwargs):
             if version_lt(self._server_version, version):
@@ -36,13 +41,17 @@ def minimum_version(version):
                     )
                 )
             return f(self, *args, **kwargs)
-        return wrapper
+        return cast(F, wrapper)
     return decorator
 
 
-def hdr_result(results, severity_level=HDRSeverity.WARN):
+def hdr_result(results, severity_level=HDRSeverity.WARN) -> HDRResult:
     # TODO when card #1109 resolves, include hdr group id in response
-    response = {'status': results.get('status_t'), 'value': results.get('value'), 'events': []}
+    response: HDRResult = {
+        'status': results.get('status_t'),
+        'value': results.get('value'),
+        'events': [],
+    }
     for event in results.get('events'):
         if event['severity'] <= severity_level.value:
             response['events'].append(event)

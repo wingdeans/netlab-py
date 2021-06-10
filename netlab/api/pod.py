@@ -1,7 +1,14 @@
+from typing import Union, List, Dict, Any, Optional
+from typing_extensions import Literal
+
+from uuid import UUID
+
 import re
 
 from ..utils import hdr_result, version_gte
+from ..datatypes import PCCloneSpec, HDRResult
 from .. import enums
+from ._client_protocol import ClientProtocol
 
 CLONE_SPEC_ATTRS = {
     'pc_type',
@@ -16,7 +23,7 @@ CLONE_SPEC_ATTRS = {
 }
 
 
-class PodApiMixin:
+class PodApiMixin(ClientProtocol):
     pod_default_props = ['pod_id', 'pod_name', 'pt_id', 'pod_current_state']
     pod_props = [
         'def_im_name',
@@ -100,27 +107,44 @@ class PodApiMixin:
             bad_clone_specs = set(user_vm.keys()) - CLONE_SPEC_ATTRS
             if bad_clone_specs:
                 raise ValueError("These keys are not allowed: {}".format(bad_clone_specs))
-            new_vm_out.append({
-                'pl_index': pl_index,
-                'pc_type': user_vm.get('pc_type', existing_vm['pc_type']),
-                'source_vm_id': existing_vm['vm_id'],
-                'source_snapshot': user_vm.get('source_snapshot', existing_vm['vm_snapshot']),
-                'clone_snapshot': user_vm.get('clone_snapshot', existing_vm['vm_snapshot']),
-                'clone_type': user_vm.get('clone_type', 'LINKED'),
-                'clone_role': user_vm.get('clone_role', 'NORMAL'),
-                'clone_name': user_vm.get('clone_name', clone_pod_name + '_' + existing_vm['pc_label']),
-                'clone_storage_alloc': user_vm.get('clone_storage_alloc', 'ONDEMAND'),
-                'clone_datastore': user_vm.get(
-                    'clone_datastore',
-                    re.match(r'^\[(.*)\].*', existing_vm['vm_path']).group(1)),
-                'clone_vh_id': user_vm.get('clone_vh_id', existing_vm['vh_id']),
-            })
+
+            if user_vm.get('pc_type', existing_vm['pc_type']) == enums.PCType.ABSENT:
+                new_vm_out.append({
+                    'pl_index': pl_index,
+                    'pc_type': user_vm.get('pc_type', existing_vm['pc_type']),
+                })
+            else:
+                vm_path_match = re.match(r'^\[(.*)\].*', existing_vm['vm_path'])
+                assert vm_path_match
+                new_vm_out.append({
+                    'pl_index': pl_index,
+                    'pc_type': user_vm.get('pc_type', existing_vm['pc_type']),
+                    'source_vm_id': existing_vm['vm_id'],
+                    'source_snapshot': user_vm.get('source_snapshot', existing_vm['vm_snapshot']),
+                    'clone_snapshot': user_vm.get('clone_snapshot', existing_vm['vm_snapshot']),
+                    'clone_type': user_vm.get('clone_type', 'LINKED'),
+                    'clone_role': user_vm.get('clone_role', 'NORMAL'),
+                    'clone_name': user_vm.get('clone_name', clone_pod_name + '_' + existing_vm['pc_label']),
+                    'clone_storage_alloc': user_vm.get('clone_storage_alloc', 'ONDEMAND'),
+                    'clone_datastore': user_vm.get('clone_datastore', vm_path_match.group(1)),
+                    'clone_vh_id': user_vm.get('clone_vh_id', existing_vm['vh_id']),
+                })
 
         return new_vm_out
 
-    def pod_update(self, *, pod_id, pod_name=None, pod_desc=None, pod_auto_net_enabled=None,
-                   pod_auto_net_host_setup=None, pod_auto_net_host_teardown=None, pod_adv_settings=None,
-                   pod_acl_enabled=None, **kwargs):
+    async def pod_update(
+                self,
+                *,
+                pod_id: int,
+                pod_name: Optional[str] = None,
+                pod_desc: Optional[str] = None,
+                pod_auto_net_enabled: Optional[bool] = None,
+                pod_auto_net_host_setup: Optional[bool] = None,
+                pod_auto_net_host_teardown: Optional[bool] = None,
+                pod_adv_settings: Optional[str] = None,
+                pod_acl_enabled: Optional[bool] = None,
+                **kwargs
+            ) -> None:
         """
         This method allows you to update a pod on the NETLAB+ system.
 
@@ -132,13 +156,10 @@ class PodApiMixin:
         :param bool pod_auto_net_host_teardown: Auto-networking host teardown enabled.
         :param str pod_adv_settings: Advanced settings for pod configuration.
         :param bool pod_acl_enabled: Pod access control list enabled.
-
-        :return: The update succeeded.
-        :rtype: 'OK'
         """
 
         method = "pod.update"
-        param = {
+        param: Dict[str, Any] = {
             'pod_id': pod_id,
         }
         if pod_name is not None:
@@ -156,29 +177,38 @@ class PodApiMixin:
         if pod_acl_enabled is not None:
             param['pod_acl_enabled'] = pod_acl_enabled
 
-        return self.call(method, **param)
+        return await self.call(method, **param)
 
-    def pod_add(self, *, pod_id, pt_id, devices=None, pod_acl_enabled=False, pod_adv_settings=None,
-                pod_auto_net_enabled=True, pod_auto_net_host_setup=True, pod_auto_net_host_teardown=True,
-                pod_cat=enums.PodCategory.PERSISTENT_VM, pod_desc=None,
-                pod_name=None, **kwargs):
+    async def pod_add(
+                self,
+                *,
+                pod_id: int,
+                pt_id: str,
+                devices: Optional[List[Dict[str, Any]]] = None,  # TODO
+                pod_acl_enabled: bool = False,
+                pod_adv_settings: Optional[str] = None,
+                pod_auto_net_enabled: bool = True,
+                pod_auto_net_host_setup: bool = True,
+                pod_auto_net_host_teardown: bool = True,
+                pod_cat: enums.PodCategory = enums.PodCategory.PERSISTENT_VM,
+                pod_desc: Optional[str] = None,
+                pod_name: Optional[str] = None,
+                **kwargs
+            ) -> None:
         """
         This method allows you to add a pod to the NETLAB+ system. Pods created will be OFFLINE after added.
 
-        :param int pod_id: Unique pod identifier.
-        :param str pt_id: Pod type identifier.
-        :param list devices: Array of devices associated with this pod. This is for real equipment pods only.
-        :param bool pod_acl_enabled: Pod access control list enabled.
-        :param str pod_adv_settings: Advanced settings for pod configuration.
-        :param bool pod_auto_net_enabled: Auto-networking enabled.
-        :param bool pod_auto_net_host_setup: Auto-networking host setup enabled.
-        :param bool pod_auto_net_host_teardown: Auto-networking host teardown enabled.
-        :param PodCategory pod_cat: Pod category type.
-        :param str pod_desc: Pod description.
-        :param str pod_name: Pod name.
-
-        :return: The addition succeeded.
-        :rtype: 'OK'
+        :param pod_id: Unique pod identifier.
+        :param pt_id: Pod type identifier.
+        :param devices: Array of devices associated with this pod. This is for real equipment pods only.
+        :param pod_acl_enabled: Pod access control list enabled.
+        :param pod_adv_settings: Advanced settings for pod configuration.
+        :param pod_auto_net_enabled: Auto-networking enabled.
+        :param pod_auto_net_host_setup: Auto-networking host setup enabled.
+        :param pod_auto_net_host_teardown: Auto-networking host teardown enabled.
+        :param pod_cat: Pod category type.
+        :param pod_desc: Pod description.
+        :param pod_name: Pod name.
         """
 
         method = "pod.add"
@@ -203,19 +233,23 @@ class PodApiMixin:
             param['pod_name'] = pod_name
 
         param.update(kwargs)
-        return self.call(method, **param)
+        return await self.call(method, **param)
 
-    def pod_get(self, *, pod_id, properties="default", **kwargs):
+    async def pod_get(
+                self,
+                *,
+                pod_id: int,
+                properties: Union[List[str], Literal['all', 'default']] = "default",
+                **kwargs
+            ) -> Dict[str, Any]:
         """
 
-        :param int pod_id: Unique pod identifier.
+        :param pod_id: Unique pod identifier.
         :param properties: Properties consist of any combination of properties listed below under Properties.
                            You may also use **"all"** to include all properties, or **"default"** for a smaller subset
                            of properties.
-        :type properties: list[str] or 'all' or 'default'
 
         :return: Returns a dictionary object containing the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -320,7 +354,7 @@ class PodApiMixin:
         sched_image
             Scheduler image URL.
         vm_alloc
-            VM resource allocation properties. Added in 18.5.0.
+            VM resource allocation properties. `netlab.datatypes.VMAlloc` Added in 18.5.0.
         """
 
         method = "pod.get"
@@ -335,15 +369,19 @@ class PodApiMixin:
             'properties': properties,
         }
         res_param.update(kwargs)
-        return self.call(method, **res_param)
+        return await self.call(method, **res_param)
 
-    def pod_list(self, *, pod_cat=None, **kwargs):
+    async def pod_list(
+                self,
+                *,
+                pod_cat: Optional[enums.PodCategory] = None,
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         List pods on the system.
 
-        :param PodCategory pod_cat: Pod category type.
+        :param pod_cat: Pod category type.
         :return: Returns a list of dictionary objects containing the following properties:
-        :rtype: list[dict]
 
         **Properties**
 
@@ -391,32 +429,37 @@ class PodApiMixin:
             res_param['pod_cat'] = pod_cat
 
         res_param.update(kwargs)
-        return self.call(method, **res_param)
+        return await self.call(method, **res_param)
 
-    def pod_list_used_ids(self, **kwargs):
+    async def pod_list_used_ids(self, **kwargs) -> List[int]:
         """
         List the used pod_id's on the system.
 
         :return: Returns a list of pod_ids
-        :rtype: list[int]
         """
 
         method = "pod.list.used_ids"
 
-        def transform(value):
-            return list(map(int, value))
-        return self._chain(self.call(method, **kwargs), transform)
+        pod_ids = await self.call(method, **kwargs)
 
-    def pod_pc_get(self, *, pod_id=None, pl_index=None, pc_id=None, **kwargs):
+        return list(map(int, pod_ids))
+
+    async def pod_pc_get(
+                self,
+                *,
+                pod_id: Optional[int] = None,
+                pl_index: Optional[int] = None,
+                pc_id: Optional[int] = None,
+                **kwargs
+            ) -> Dict[str, Any]:
         """
         Get information regarding a pod pc.
 
-        :param int pod_id: Pod ID
-        :param int pl_index: PC Pod index
-        :param int pc_id: unique pc identifier
+        :param pod_id: Pod ID
+        :param pl_index: PC Pod index
+        :param pc_id: unique pc identifier
 
         :return: On success, returns the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -587,33 +630,43 @@ class PodApiMixin:
             res_param['pc_id'] = pc_id
 
         res_param.update(kwargs)
-        return self.call(method, **res_param)
+        return await self.call(method, **res_param)
 
-    def pod_pc_update(self, *, pc_id, pc_type=None, pc_os_id=None, pc_online=None, vm_shutdown_pref=None, vm_id=None,
-                      vm_snapshot=None, vm_auto_display=None, vm_auto_network=None, vm_auto_settings=None,
-                      vm_sanity_checks=None, **kwargs):
+    async def pod_pc_update(
+                self,
+                *,
+                pc_id: int,
+                pc_type: Optional[Literal['ABSENT', 'AVMI']] = None,
+                pc_os_id: Optional[str] = None,
+                pc_online: Optional[bool] = None,
+                vm_shutdown_pref: Optional[str] = None,
+                vm_id: Optional[int] = None,
+                vm_snapshot: Optional[str] = None,
+                vm_auto_display: Optional[bool] = None,
+                vm_auto_network: Optional[bool] = None,
+                vm_auto_settings: Optional[bool] = None,
+                vm_sanity_checks: Optional[bool] = None,
+                **kwargs
+            ) -> None:
         """
         Update information regarding a pod pc.
 
-        :param int pc_id: unique pc identifier
-        :param str pc_type: PC type (ABSENT, AVMI)
-        :param str pc_os_id: PC operating system identifier
-        :param bool pc_online: PC online
-        :param str vm_shutdown_pref: Shutdown preference
-        :param int vm_id: Virtual machine identifier
-        :param str vm_snapshot: This is what the VM reverts to when the pod is reset. You can take multiple snapshots
+        :param pc_id: unique pc identifier
+        :param pc_type: PC type (ABSENT, AVMI)
+        :param pc_os_id: PC operating system identifier
+        :param pc_online: PC online
+        :param vm_shutdown_pref: Shutdown preference
+        :param vm_id: Virtual machine identifier
+        :param vm_snapshot: This is what the VM reverts to when the pod is reset. You can take multiple snapshots
                                 with the same name, without having to update this field.
-        :param bool vm_auto_display: Virtual machine auto display port configuration
-        :param bool vm_auto_network: Virtual machine auto networking
-        :param bool vm_auto_settings: Virtual machine auto settings
-        :param bool vm_sanity_checks: Virtual machine sanity checks
-
-        :return: On success, returns 'OK'
-        :rtype: str
+        :param vm_auto_display: Virtual machine auto display port configuration
+        :param vm_auto_network: Virtual machine auto networking
+        :param vm_auto_settings: Virtual machine auto settings
+        :param vm_sanity_checks: Virtual machine sanity checks
         """
 
         method = "pod.pc.update"
-        params = {
+        params: Dict[str, Any] = {
             'pc_id': pc_id,
         }
 
@@ -639,17 +692,20 @@ class PodApiMixin:
             params['vm_sanity_checks'] = vm_sanity_checks
 
         params.update(kwargs)
-        return self.call(method, **params)
+        return await self.call(method, **params)
 
-    def pod_state_change(self, *, pod_id, state, **kwargs):
+    async def pod_state_change(
+                self,
+                *,
+                pod_id: int,
+                state: enums.PodState,
+                **kwargs
+            ) -> None:
         """
         Sets pod state to either ONLINE, OFFLINE or RESUME.
 
-        :param int pod_id: Pod ID
-        :param PodState state: PC Pod State
-
-        :return: The change succeeded.
-        :rtype: 'OK'
+        :param pod_id: Pod ID
+        :param state: PC Pod State
         """
 
         method = "pod.state.change"
@@ -660,20 +716,24 @@ class PodApiMixin:
         }
 
         res_param.update(kwargs)
-        return self.call(method, **res_param)
+        return await self.call(method, **res_param)
 
-    def pod_types_get(self, *, pt_id, properties="default", **kwargs):
+    async def pod_types_get(
+                self,
+                *,
+                pt_id: str,
+                properties: Union[List[str], Literal["default"], Literal["all"]] = "default",
+                **kwargs,
+            ) -> Dict[str, Any]:
         """
         Returns the build, id and name of installed pods on queried system.
 
-        :param str pt_id: Pod Type ID is a alpha/num hash with prefix.
+        :param pt_id: Pod Type ID is a alpha/num hash with prefix.
         :param properties: Properties consist of any combination of properties listed below under Properties.
                            You may also use **"all"** to include all properties, or **"default"** for a smaller subset
                            of properties.
-        :type properties: list[str] or 'default' or 'all'
 
         :return: Returns all or selected properties from the list initially passed for return.
-        :rtype: list
 
         **Properties**
 
@@ -686,7 +746,7 @@ class PodApiMixin:
         pt_gpdid
             Global unique identifer.
         pt_apdid
-            Short unique identifier.
+            Author identifier for pod design.
         pt_desc
             Pod type description.
         pt_index
@@ -696,7 +756,7 @@ class PodApiMixin:
         sched_image
             Location of scheduler image.
         def_topology_image
-            Location of the default topology image.
+            Default topology image URL.
         def_im_name
             Default image map name.
         def_vlan_map
@@ -737,18 +797,62 @@ class PodApiMixin:
             Pod type advanced settings.
         hotspots
             Returns array of hotspot information for **pt_id**.
+
+            - im_coords
+            - im_dev_class
+            - im_dev_name
+            - im_group
+            - im_name
+            - im_shape
+
         remote_pc_layout
             Returns array of remote PC layout information for **pt_id**.
+
+            - pl_access_types
+            - pl_def_access_message
+            - pl_def_offline_message
+            - pl_icon
+            - pl_index
+            - pl_label
+            - pl_os_types
+            - pl_pt_id
+            - pl_reboot_to_scrub
+            - pl_required
+
         remote_pc_count
             Get a count of the remote PCs per pod type.
         device_layout
             Returns array of device layout information for **pt_id**.
+
+            - dl_pt_id
+            - dl_index
+            - dl_name
+            - dl_class
+            - dl_auto
+            - dl_managed
+            - dl_so_base_ix
+            - dl_as_base_ix
+            - dl_cs_base_ix
+            - dl_eth_recv_port
+            - dl_eth_req
+            - dl_ser_req
+            - dl_ae_ifx
+
         device_count
             Get count of the devices for pod type.
         pod_cat_values
-            Returns array of pod categories.
+            Returns array of pod categories (``PodCategory``).
         cables
-            Returns array of cable connections for pod type.
+            Returns list of cable connections for pod type.
+
+            - ca_pt_id
+            - ca_from_type
+            - ca_from_index
+            - ca_from_port
+            - ca_seq
+            - ca_cable
+            - ca_to_dev
+            - ca_to_port
         """
 
         method = "pod.types.get"
@@ -764,18 +868,21 @@ class PodApiMixin:
         }
 
         res_param.update(kwargs)
-        return self.call(method, **res_param)
+        return await self.call(method, **res_param)
 
-    def pod_types_list(self, *, properties="default", **kwargs):
+    async def pod_types_list(
+                self,
+                *,
+                properties: Union[List[str], Literal['all', 'default']] = "default",
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         Obtain a list of pod types.
 
         :param properties: Properties consist of any combination of properties listed below under Properties.
                            You may also use **"all"** to include all properties, or **"default"** for a smaller subset
                            of properties.
-        :type properties: list[str] or 'default' or 'all'
         :return: On success, returns [rt_id, pt_build, pt_name] by default, or the following properties if requested.
-        :rtype: list
 
         **Properties**
 
@@ -800,7 +907,7 @@ class PodApiMixin:
         def_topology_image
             Location of the default topology image.
         def_im_name
-            Default name ???
+            Default image map name.
         def_vlan_map
             Default VLAN map.
         pt_tabs
@@ -850,18 +957,23 @@ class PodApiMixin:
         if properties == 'default':
             properties = self.pod_types_default_props
 
-        return self.call(method, properties=properties, **kwargs)
+        return await self.call(method, properties=properties, **kwargs)
 
-    def pod_remove_task(self, *, pod_id, remove_vms=enums.RemoveVMS.NONE, severity_level=enums.HDRSeverity.WARN,
-                        **kwargs):
+    async def pod_remove_task(
+                self,
+                *,
+                pod_id: int,
+                remove_vms: enums.RemoveVMS = enums.RemoveVMS.NONE,
+                severity_level: enums.HDRSeverity = enums.HDRSeverity.WARN,
+                **kwargs
+            ) -> HDRResult:
         """
-        :param int pod_id: Pod unique identifier.
-        :param RemoveVMS remove_vms: Specifies the method for removing the virtual machines.
-        :param HDRSeverity severity_level: Display detailed events for the task only at this severity level or
+        :param pod_id: Pod unique identifier.
+        :param remove_vms: Specifies the method for removing the virtual machines.
+        :param severity_level: Display detailed events for the task only at this severity level or
             higher.
 
         :return: HDR result
-        :rtype: HDRStatus
         """
 
         method = "pod.remove.task"
@@ -874,48 +986,40 @@ class PodApiMixin:
         }
 
         params.update(kwargs)
-        results = self.call(method, **params)
+        result = await self.call(method, **params)
 
-        def transform(result):
-            if version_gte(self._server_version, '17.1.4'):
-                return hdr_result(results, severity_level)
-            else:
-                return results
-        return self._chain(results, transform)
+        if version_gte(self._server_version, '17.1.4'):
+            return hdr_result(result, severity_level)
+        else:
+            return result
 
-    def pod_clone_task(self, *, source_pod_id, clone_pod_id, clone_pod_name, pc_clone_specs=None,
-                       severity_level=enums.HDRSeverity.WARN, **kwargs):
+    async def pod_clone_task(
+                self,
+                *,
+                source_pod_id: int,
+                clone_pod_id: int,
+                clone_pod_name: str,
+                pc_clone_specs: Optional[Union[List[PCCloneSpec],  PCCloneSpec]] = None,
+                severity_level: enums.HDRSeverity = enums.HDRSeverity.WARN,
+                **kwargs
+            ) -> HDRResult:
         """
         Clone a pod.
 
-        :param int source_pod_id: Source pod unique identifier.
-        :param int clone_pod_id: Cloned pod unique identifier
-        :param str clone_pod_name: Cloned unique pod name.
+        :param source_pod_id: Source pod unique identifier.
+        :param clone_pod_id: Cloned pod unique identifier
+        :param clone_pod_name: Cloned unique pod name.
         :param pc_clone_specs: Array of PC clone specifications. Any unpassed params will be taken from the existing
             pods. If a dict is passed, the params will be used on every pod.
-        :type pc_clone_specs: list or dict
-        :param HDRSeverity severity_level: Display detailed events for the task only at this severity level or
+        :param severity_level: Display detailed events for the task only at this severity level or
             higher.
         :return: HDR result
-        :rtype: HDRStatus
 
         **pc_clone_specs**
 
         The format requires a list of dictionaries.
         One dictionary per each PC in the pod, e.g. `[{pc.clone.spec.1}, {pc.clone.spec.2}]`.
-        The following is a list of the keys, the expected value type and a key description.
-
-        **PC Specs: (Obtained via remote_pc lookup - no need to adjust)**
-
-        :pc_type: str : [AVMI, ABSENT]
-        :source_snapshot: str : default(vm_snapshot)
-        :clone_snapshot: str : default(vm_snapshot)
-        :clone_type: str : default(LINKED) [LINKED, FULL]
-        :clone_role: str : default(NORMAL) [MASTER, NORMAL, PERSISTENT]
-        :clone_name: str : default({clone_pod_name}_{pc_label})
-        :clone_storage_alloc: str : default(ONDEMAND) [ONDEMAND, PREALLOCATED]
-        :clone_datastore: Datastore in which to clone.
-        :clone_vh_id: int : RemotePC vh_id
+        See ``PCCloneSpec`` the expected value type and a key description.
 
         **Example:**
 
@@ -946,35 +1050,43 @@ class PodApiMixin:
         """
 
         method = "pod.clone.task"
-        remote_pc = self.pod_get(pod_id=source_pod_id, properties=['remote_pc'])
 
-        # Transferring to internal pc_clone_specs builder.
-        pc_clone_specs = self.__pc_clone_specs(clone_pod_name=clone_pod_name,
-                                               user_pc_clone_specs=pc_clone_specs,
-                                               remote_pc_list=remote_pc['remote_pc'])
+        remote_pc = await self.pod_get(pod_id=source_pod_id, properties=['remote_pc'])
 
-        results = self.call(method, source_pod_id=source_pod_id,
-                            clone_pod_id=clone_pod_id, clone_pod_name=clone_pod_name,
-                            pc_clone_specs=pc_clone_specs, **kwargs)
+        pc_clone_specs = self.__pc_clone_specs(
+            clone_pod_name=clone_pod_name,
+            user_pc_clone_specs=pc_clone_specs,
+            remote_pc_list=remote_pc['remote_pc'])
 
-        def transform(result):
-            if version_gte(self._server_version, '17.1.4'):
-                return hdr_result(results, severity_level)
-            else:
-                return results
-        return self._chain(results, transform)
+        result = await self.call(
+            method, source_pod_id=source_pod_id,
+            clone_pod_id=clone_pod_id, clone_pod_name=clone_pod_name,
+            pc_clone_specs=pc_clone_specs, **kwargs)
 
-    def pod_acl_add(self, *, com_id, pod_id, acc_id=None, cls_id=None, team=None, **kwargs):
+        if version_gte(self._server_version, '17.1.4'):
+            return hdr_result(result, severity_level)
+        else:
+            return result
+
+    async def pod_acl_add(
+                self,
+                *,
+                com_id: int,
+                pod_id: int,
+                acc_id: Optional[int] = None,
+                cls_id: Optional[int] = None,
+                team: Optional[str] = None,
+                **kwargs
+            ) -> UUID:
         """
         This method allows you to add access controls to a pod on the NETLAB+ system.
 
-        :param int com_id: Community identifier.
-        :param int pod_id: Pod identifier.
-        :param int acc_id: Account identifier.
-        :param int cls_id: Class identifier.
-        :param str team: Team assignment.
+        :param com_id: Community identifier.
+        :param pod_id: Pod identifier.
+        :param acc_id: Account identifier.
+        :param cls_id: Class identifier.
+        :param team: Team assignment.
         :return: Pod access control list UUID.
-        :rtype: str
         """
 
         args = {
@@ -985,68 +1097,100 @@ class PodApiMixin:
             'team': team,
         }
         args.update(kwargs)
-        return self.call('pod.acl.add', **args)
+        return await self.call('pod.acl.add', **args)
 
-    def pod_acl_admin_add(self, *, acc_id, pod_id, **kwargs):
+    async def pod_acl_admin_add(
+                self,
+                *,
+                acc_id: int,
+                pod_id: int,
+                **kwargs
+            ) -> None:
         """
         This method allows you add additional pod access control administrators.
 
         :param int acc_id: Account identifier.
         :param int pod_id: Pod identifier.
-        :return: acc_id was authorized for pod_id.
-        :rtype: 'OK'
         """
 
-        return self.call('pod.acl.admin.add', acc_id=acc_id, pod_id=pod_id, **kwargs)
+        return await self.call('pod.acl.admin.add', acc_id=acc_id, pod_id=pod_id, **kwargs)
 
-    def pod_acl_admin_auth(self, *, acc_id, pod_id, **kwargs):
+    async def pod_acl_admin_auth(
+                self,
+                *,
+                acc_id: int,
+                pod_id: int,
+                **kwargs,
+            ) -> bool:
         """
         This method returns true if a specified instructor account is authorized to manage POD
         ACLs on a specified pod.
 
-        :param int acc_id: Account identifier.
-        :param int pod_id: Pod identifier.
+        :param acc_id: Account identifier.
+        :param pod_id: Pod identifier.
 
         :return: acc_id is authorized for pod_id.
-        :rtype: bool
         """
 
-        return self._chain(self.call('pod.acl.admin.auth', acc_id=acc_id, pod_id=pod_id, **kwargs), int, bool)
+        result = await self.call('pod.acl.admin.auth', acc_id=acc_id, pod_id=pod_id, **kwargs)
 
-    def pod_acl_admin_list(self, *, pod_id, **kwargs):
+        return bool(int(result))
+
+    async def pod_acl_admin_list(
+                self,
+                *,
+                pod_id: int,
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         This method allows you to retrieve a list of pod access controls per pod.
 
-        :param int pod_id: Pod identifier.
+        :param pod_id: Pod identifier.
         :return: Pod access control list.
-        :rtype: list
         """
 
-        return self.call('pod.acl.admin.list', pod_id=pod_id, **kwargs)
+        return await self.call('pod.acl.admin.list', pod_id=pod_id, **kwargs)
 
-    def pod_acl_admin_pods(self, *,  acc_id, **kwargs):
+    async def pod_acl_admin_pods(
+                self,
+                *,
+                acc_id: int,
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         This method allows you to retrieve a list of pods a user has access to.
 
         :param int acc_id: Account identifier.
-        :return: list
         """
 
-        return self.call('pod.acl.admin.pods', acc_id=acc_id, **kwargs)
+        return await self.call('pod.acl.admin.pods', acc_id=acc_id, **kwargs)
 
-    def pod_acl_admin_remove(self, *, acc_id, pod_id, **kwargs):
+    async def pod_acl_admin_remove(
+                self,
+                *,
+                acc_id: int,
+                pod_id: int,
+                **kwargs
+            ) -> None:
         """
         This method allows you to remove authorization for an account.
 
-        :param int acc_id: Account identifier.
-        :param int pod_id: Pod identifier.
-        :return: Pod authorization was successfully removed.
-        :rtype: 'OK'
+        :param acc_id: Account identifier.
+        :param pod_id: Pod identifier.
         """
 
-        return self.call('pod.acl.admin.remove', acc_id=acc_id, pod_id=pod_id, **kwargs)
+        return await self.call('pod.acl.admin.remove', acc_id=acc_id, pod_id=pod_id, **kwargs)
 
-    def pod_acl_challenge(self, *, com_id, pod_id, acc_id=None, cls_id=None, team=None, **kwargs):
+    async def pod_acl_challenge(
+                self,
+                *,
+                com_id: int,
+                pod_id: int,
+                acc_id: Optional[int] = None,
+                cls_id: Optional[int] = None,
+                team: Optional[str] = None,
+                **kwargs
+            ) -> UUID:
         """
         This method allows you to test against a pod access control list.
 
@@ -1056,41 +1200,51 @@ class PodApiMixin:
         :param int cls_id: Class identifier.
         :param str team: Team assignment.
         :return: If matching rule found, pod access control list UUID.
-        :rtype: uuid
         """
 
-        return self.call('pod.acl.challenge', com_id=com_id, pod_id=pod_id, acc_id=acc_id, cls_id=cls_id,
-                         team=team, **kwargs)
+        return await self.call('pod.acl.challenge', com_id=com_id, pod_id=pod_id, acc_id=acc_id, cls_id=cls_id,
+                               team=team, **kwargs)
 
-    def pod_acl_get(self, *, pacl_uuid, **kwargs):
+    async def pod_acl_get(
+                self,
+                *,
+                pacl_uuid: UUID,
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         This method allows you to retrieve a pod access control list.
 
-        :param int pacl_uuid: Pod access control list UUID.
+        :param pacl_uuid: Pod access control list UUID.
         :return: Pod access control list.
-        :rtype: list
         """
 
-        return self.call('pod.acl.get', pacl_uuid=pacl_uuid, **kwargs)
+        return await self.call('pod.acl.get', pacl_uuid=pacl_uuid, **kwargs)
 
-    def pod_acl_list(self, *, pod_id, **kwargs):
+    async def pod_acl_list(
+                self,
+                *,
+                pod_id: int,
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         This method allows you to retrieve a list of pod access controls per pod.
 
-        :param int pod_id: Pod identifier.
+        :param pod_id: Pod identifier.
         :return: Pod access control list.
-        :rtype: list
         """
 
-        return self.call('pod.acl.list', pod_id=pod_id, **kwargs)
+        return await self.call('pod.acl.list', pod_id=pod_id, **kwargs)
 
-    def pod_acl_remove(self, *, pacl_uuid, **kwargs):
+    async def pod_acl_remove(
+                self,
+                *,
+                pacl_uuid: UUID,
+                **kwargs
+            ) -> None:
         """
         This method allows you to remove a pod access control list.
 
-        :param int pacl_uuid: Pod access control list UUID.
-        :return: Pod was successfully removed.
-        :rtype: 'OK'
+        :param pacl_uuid: Pod access control list UUID.
         """
 
-        return self.call('pod.acl.remove', pacl_uuid=pacl_uuid, **kwargs)
+        return await self.call('pod.acl.remove', pacl_uuid=pacl_uuid, **kwargs)

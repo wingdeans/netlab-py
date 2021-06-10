@@ -1,12 +1,4 @@
-from .common import NetlabError
-
-
-CODES = []
-
-
-def _add(cls):
-    CODES.append(cls)
-    return cls
+from .common import NetlabError, _add
 
 
 @_add

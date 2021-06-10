@@ -1,3 +1,4 @@
+from typing import Any
 import json
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -28,6 +29,9 @@ ENUMS = {
 
 ENUM_CSV = {
     'acc_privs': enums.AccountPrivileges,
+
+    # Pod
+    'pod_cat_values': enums.PodCategory,
 }
 
 DATE_FIELDS = {
@@ -67,7 +71,10 @@ DATETIME_FIELDS = {
 
     # VM
     'vdc_date_added', 'vdc_date_tested', 'vh_bios_date', 'vh_date_added', 'vh_date_modified', 'vh_date_tested',
-    'vm_date_added',
+    'vm_date_added', 'vhp_time',
+
+    # System
+    'sp_time',
 }
 
 TIMEDELTA_FIELDS = {
@@ -101,7 +108,7 @@ BOOLEAN_FIELDS = {
     'res_done', 'rh_reported'
 
     # VM
-    'notify_progress', 'notify_complete', 'vh_online', 'vh_pra_enabled',
+    'notify_progress', 'notify_complete', 'vh_online', 'vh_pra_enabled', 'data_available'
 
     # Paging
     'out_of_bounds',
@@ -110,7 +117,7 @@ BOOLEAN_FIELDS = {
 DECIMAL_FIELDS = {
     # System
     'gnice_pct', 'guest_pct', 'idle_pct', 'iowait_pct', 'irq_pct', 'nice_pct', 'soft_pct',
-    'steal_pct', 'sys_pct', 'usr_pct', 'uptime_sec', 'used_pct'
+    'steal_pct', 'sys_pct', 'usr_pct', 'uptime_sec', 'used_pct', 'sp_value',
 }
 
 INT_FIELDS = {
@@ -158,7 +165,7 @@ INT_FIELDS = {
     # VM
     'progress', 'vdc_id', 'vh_id', 'vh_cpu_cores', 'vh_cpu_count', 'vh_cpu_mhz', 'vh_cpu_threads', 'vh_memory_mb',
     'vh_pra_max_cpu', 'vh_pra_max_mem_mb', 'vh_pra_max_vm', 'vm_id', 'pc_id', 'pc_pod_id', 'pc_vm_id', 'vdc_id',
-    'vh_id', 'vhg_id', 'vm_alloc_cpu_n', 'vm_alloc_mem_mb', 'vm_child_count', 'vm_parent_id',
+    'vh_id', 'vhg_id', 'vm_alloc_cpu_n', 'vm_alloc_mem_mb', 'vm_child_count', 'vm_parent_id', 'age_sec',
 
     # Paging
     'page_length', 'total_records', 'total_pages', 'page_limit', 'current_page', 'page_offset', 'page_total',
@@ -168,6 +175,11 @@ UUID_FIELDS = {
     # History
     'acc_uuid', 'cls_uuid', 'com_uuid', 'crs_uuid', 'lh_uuid', 'rh_uuid', 'lh_uuid_current', 'pod_uuid', 'res_uuid',
     'rh_uuid'
+}
+
+BLANK_IS_NONE_FIELDS = {
+    # class
+    'ros_team',
 }
 
 
@@ -208,6 +220,8 @@ def process(obj):
         if field in ENUM_CSV and value is not None:
             enum = ENUM_CSV[field]
             obj[field] = list(map(lambda v: enum[v], value.split(',')))
+        if field in BLANK_IS_NONE_FIELDS and value == '':
+            obj[field] = None
     return obj
 
 
@@ -265,7 +279,7 @@ def to_uuid(value):
 
 
 def serialize(data, pretty=False):
-    extra_args = {}
+    extra_args: Any = {}
     if pretty:
         extra_args['indent'] = 2
         extra_args['sort_keys'] = True

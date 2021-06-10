@@ -1,7 +1,9 @@
+from typing import Dict, Union, Optional, NamedTuple, Any
 import json
 import logging
 import os
-from collections import namedtuple
+import warnings
+from ipaddress import ip_address
 
 from .errors.common import InvalidConfig
 
@@ -11,16 +13,26 @@ CONFIG_FILENAME = os.path.join('.netlab', 'config.json')
 DEFAULT_CONFIG_PATH = os.path.join(os.path.expanduser('~'), CONFIG_FILENAME)
 log = logging.getLogger(__name__)
 
-SystemConfig = namedtuple("SystemConfig", ['user', 'token', 'host', 'port', 'timeout', 'ssl', 'server_hostname'])
+
+class SystemConfig(NamedTuple):
+    user: str
+    token: str
+    host: str
+    port: int
+    timeout: int
+    ssl: bool
+    server_hostname: Optional[str]
+    message_byte_limit: int
 
 
-def get_system_config(system, config=None, config_path=None):
-    defaults = {
+def get_system_config(system, config=None, config_path=None) -> SystemConfig:
+    defaults: Any = {
         'host': 'localhost',
         'port': 9000,
         'timeout': 10,
         'ssl': True,
         'server_hostname': None,
+        'message_byte_limit': 1024 * 1024 * 64,
     }
 
     if config:
@@ -31,18 +43,26 @@ def get_system_config(system, config=None, config_path=None):
         defaults.update(load_config(system, config_path))
 
         # environment variables config
-        env_vars = [var for var in os.environ.keys() if var.startswith(ENV_PREFIX)]
+        env_vars = [(k, v) for (k, v) in os.environ.items() if k.startswith(ENV_PREFIX)]
         if env_vars:
-            env_config = {}
-            for env in env_vars:
-                key = env.replace(ENV_PREFIX, '').lower()
+            env_config: Dict[str, Union[str, bool]] = {}
+            for k, v in env_vars:
+                key = k.replace(ENV_PREFIX, '').lower()
                 if key in ENV_BOOLEANS:
                     # convert env value to python boolean
-                    env_config[key] = os.environ.get(env).lower() in ("true", "yes", "t", "1")
+                    env_config[key] = v.lower() in ("true", "yes", "t", "1")
                 else:
-                    env_config[key] = os.environ.get(env)
+                    env_config[key] = v
             defaults.update(env_config)
 
+    try:
+        ip = ip_address(defaults['host'])
+    except ValueError:
+        ip = None
+
+    if defaults['server_hostname'] is None and ip is not None and defaults['ssl']:
+        warnings.warn("You have passed an ip address without a 'server_hostname'. This is insecure.")
+        defaults['server_hostname'] = ''
     if 'user' not in defaults:
         raise InvalidConfig('Config missing required "user".')
     if 'token' not in defaults:
@@ -114,11 +134,13 @@ def remove_config(system, config_path=None):
         raise
 
 
-def find_config_file(config_path=None):
+def find_config_file(config_path: Optional[str] = None):
+    netlab_config_path = os.environ.get('NETLAB_CONFIG')
+
     environment_path = os.path.join(
-        os.environ.get('NETLAB_CONFIG'),
+        netlab_config_path,
         os.path.basename(CONFIG_FILENAME)
-    ) if os.environ.get('NETLAB_CONFIG') else None
+    ) if netlab_config_path else None
 
     paths = filter(None, [
         config_path,

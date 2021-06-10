@@ -1,78 +1,42 @@
-import sys
-from codecs import open
-from os import path
+# -*- coding: utf-8 -*-
+from setuptools import setup
 
-from setuptools import setup, __version__ as setuptools_version
+packages = \
+['netlab',
+ 'netlab.api',
+ 'netlab.cli',
+ 'netlab.datatypes',
+ 'netlab.enums',
+ 'netlab.errors']
 
-here = path.abspath(path.dirname(__file__))
-version = None
-exec(open('netlab/version.py').read())
+package_data = \
+{'': ['*']}
 
-if setuptools_version.split('.') < ['3', '5'] and sys.version_info < (3, 4):
-    # TODO setup(python_requires) is the official way, this is legacy.
-    sys.exit('Sorry, Python < 3.5 is not supported')
+install_requires = \
+['click>=7.1.2,<8.0.0',
+ 'importlib-metadata>=3.10.0,<4.0.0',
+ 'tabulate>=0.8,<0.9',
+ 'typing-extensions>=3.10.0,<4.0.0']
 
-setup(
-    name='netlab',
-    version=version,
+entry_points = \
+{'console_scripts': ['netlab = netlab.cli:main']}
 
-    description="NETLAB+ VE SDK for Python",
-    url='https://www.netdevgroup.com/products/',
+setup_kwargs = {
+    'name': 'netlab',
+    'version': '21.1.2.1',
+    'description': 'NETLAB+ VE SDK for Python',
+    'long_description': '# OVERVIEW\n\nThe goal of this project is to provide a mechanism for NETLAB+ administrators to\nprogramatically manage his or her NETLAB+ appliance.\n\nPython is the language of choice for creating API calls directly to NETLAB+.\nWith this package you will be able to manipulate (add/create, update, delete,\nget/list) user\'s, pod\'s, classes, vm\'s, reservations and more.\n\n\n# INSTALL\n\n    pip install https://ndg.tech/netlab-py-latest\n\n\n# LICENSE\n\nMIT License\n\nCopyright (c) 2017 Network Development Group, Inc\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated\ndocumentation files (the "Software"), to deal in the Software without restriction, including without limitation\nthe rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and\nto permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of\nthe Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE\nWARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS\nOR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR\nOTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n',
+    'author': 'Aaron Schif',
+    'author_email': 'aschif@netdevgroup.com',
+    'maintainer': None,
+    'maintainer_email': None,
+    'url': 'https://www.netdevgroup.com/',
+    'packages': packages,
+    'package_data': package_data,
+    'install_requires': install_requires,
+    'entry_points': entry_points,
+    'python_requires': '>=3.6.2,<4.0.0',
+}
 
-    author='Network Development Group',
-    author_email='support@netdevgroup.com',
 
-    license='MIT',
-
-    python_requires='>=3.5,<4',
-
-    # https://pypi.python.org/pypi?%3Aaction=list_classifiers
-    classifiers=[
-        'Development Status :: 4 - Beta',
-        'Intended Audience :: Education',
-        'Intended Audience :: System Administrators',
-        'Intended Audience :: Information Technology',
-        'Topic :: Utilities',
-        'License :: OSI Approved :: MIT License',
-        'Programming Language :: Python :: 3',
-        'Programming Language :: Python :: 3 :: Only',
-        'Programming Language :: Python :: 3.5',
-        'Programming Language :: Python :: 3.6',
-        'Programming Language :: Python :: 3.7',
-        'Programming Language :: Python :: 3.8',
-        'Programming Language :: Python :: 3.9',
-        'Natural Language :: English',
-        'Operating System :: MacOS :: MacOS X',
-        'Operating System :: Microsoft :: Windows',
-        'Operating System :: POSIX :: Linux',
-    ],
-
-    # What does your project relate to?
-    keywords='netlab development netlab ndg',
-
-    # You can just specify the packages manually here if your project is
-    # simple. Or you can use find_packages().
-    packages=['netlab', 'netlab.api', 'netlab.cli', 'netlab.enums', 'netlab.errors'],
-
-    install_requires=[
-        'click >= 6.6',
-        'tabulate >= 0.7'
-    ],
-
-    # List additional groups of dependencies here (e.g. development
-    # dependencies). You can install these using the following syntax,
-    # for example:
-    # $ pip install -e .[dev]
-    extras_require={
-        'dev': [
-            'pytest >= 3.0.1', 'tox >= 2.4', 'Sphinx >= 1.5.0', 'recommonmark >= 0.4.0',
-            'sphinx-autobuild >= 0.6.0', 'sphinx-rtd-theme == 0.1.9'
-        ]
-    },
-
-    entry_points={
-        'console_scripts': [
-            'netlab=netlab.cli:main',
-        ],
-    },
-)
+setup(**setup_kwargs)

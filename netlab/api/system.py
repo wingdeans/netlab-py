@@ -1,13 +1,18 @@
+from datetime import datetime
+from typing import List, Optional, Dict, Any
+
 from ..utils import minimum_version
+from ._client_protocol import ClientProtocol
+
+from .system_results import SystemStatusGetResult
 
 
-class SystemApiMixin:
-    def system_status_get(self, **kwargs):
+class SystemApiMixin(ClientProtocol):
+    async def system_status_get(self, **kwargs) -> SystemStatusGetResult:
         """
         This method allows you to query NETLAB+ system information.
 
         :return: Returns a system status object with the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -41,7 +46,7 @@ class SystemApiMixin:
             System serial number
         """
         method = "system.status.get"
-        return self.call(method, **kwargs)
+        return await self.call(method, **kwargs)
 
     @minimum_version('17.1.3')
     def system_usage_cpu(self, **kwargs):
@@ -83,13 +88,12 @@ class SystemApiMixin:
         return self.call(method, **kwargs)
 
     @minimum_version('17.1.3')
-    def system_usage_disk(self, **kwargs):
+    async def system_usage_disk(self, **kwargs) -> Dict[str, Any]:
         """
         This method allows you to query NETLAB+ disk usage.
 
         :return: Returns an object with two properties, **data** and **programs** . They each contain an object with the
                  following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -103,15 +107,14 @@ class SystemApiMixin:
             Disk space used as a percentage of the whole.
         """
         method = "system.usage.disk"
-        return self.call(method, **kwargs)
+        return await self.call(method, **kwargs)
 
     @minimum_version('17.1.3')
-    def system_usage_memory(self, **kwargs):
+    async def system_usage_memory(self, **kwargs) -> Dict[str, Any]:
         """
         This method allows you to query NETLAB+ memory usage.
 
         :return: Returns an object with a single property, **ram**. It contains an object with the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -123,15 +126,14 @@ class SystemApiMixin:
             Used memory in bytes.
         """
         method = "system.usage.memory"
-        return self.call(method, **kwargs)
+        return await self.call(method, **kwargs)
 
     @minimum_version('17.1.4')
-    def system_time_timezone_get(self, *, tz_id, **kwargs):
+    async def system_time_timezone_get(self, *, tz_id, **kwargs) -> Dict[str, Any]:
         """
         Match a netlab timezone id to the timezone iana.
 
         :return: Returns an object that represents a timezone.
-        :rtype: dict
 
         **Properties**
 
@@ -145,10 +147,10 @@ class SystemApiMixin:
             The sort order of the timezone.
         """
         method = 'system.time.timezone.get'
-        return self.call(method, tz_id=tz_id, **kwargs)
+        return await self.call(method, tz_id=tz_id, **kwargs)
 
     @minimum_version('17.1.4')
-    def system_time_timezone_list(self, **kwargs):
+    async def system_time_timezone_list(self, **kwargs) -> List[Dict[str, Any]]:
         """
         Match a netlab timezone id to the timezone iana.
 
@@ -168,4 +170,55 @@ class SystemApiMixin:
         """
 
         method = 'system.time.timezone.list'
-        return self.call(method, **kwargs)
+        return await self.call(method, **kwargs)
+
+    @minimum_version('19.0.1')
+    async def system_perf_query(
+                self,
+                *,
+                start_time: datetime,
+                end_time: Optional[datetime] = None,
+                metrics: Optional[List[str]] = None,
+                sources: Optional[List[str]] = None,
+                **kwargs,
+            ) -> List[Dict[str, Any]]:
+        """
+        This method is used to query system performance metrics.
+
+        :param start_time: If specified, only return metrics recorded on or after start time.
+        :param end_time: If specified, only return metrics recorded on or before end time.
+        :param metrics: If specified, only returns metrics from :ref:`this list<System Performance Metrics>`.
+        :param sources: If specified, only returns metrics originating from sources in this list.
+            Valid sources include mbusd, podspd, sysspd, respd, userspd, vmspd, histpd, filespd.
+        :return: A list of dicts with the following properties.
+
+        **Properties**
+
+        sp_time
+            The date/time the metric was recorded.
+        sp_metric
+            The metric identifier.
+        sp_source
+            The module/program that produced the metric.
+        sp_value
+            The numeric value of the metric.
+        """
+
+        # Technically start_time is optional, but omitting it causes too much load on the server and
+        # returns weird results.
+
+        #  If both start_time and end_time
+        # are omitted, the latest observation for each requested metric or source are returned.  If
+        # all parameters are omitted, the latest recorded value (if any) for all metrics (if any) are
+        # returned.
+
+        method = "system.perf.query"
+
+        params = {
+            'start_time': start_time,
+            'end_time': end_time,
+            'metrics': metrics,
+            'sources': sources
+        }
+
+        return await self.call(method, **params, **kwargs)

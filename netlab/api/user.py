@@ -1,8 +1,12 @@
+from typing import Optional, List, Dict, Any, Union, AsyncGenerator
+from typing_extensions import Literal
+
 from .. import enums
-from ..utils import minimum_version, ParamsMixin
+from ..utils import minimum_version
+from ._client_protocol import ClientProtocol
 
 
-class UserApiMixin(ParamsMixin):
+class UserApiMixin(ClientProtocol):
     user_account_default_props = ['acc_id', 'acc_user_id', 'acc_email', 'acc_type']
     user_account_list_props = ['acc_can_login', 'acc_display_name', 'acc_email', 'acc_full_name', 'acc_id',
                                'acc_last_ip', 'acc_last_login', 'acc_last_ua',
@@ -21,19 +25,25 @@ class UserApiMixin(ParamsMixin):
                        'com_full_name', 'com_id', 'com_max_slots_per_res', 'com_min_hours_btw_res',
                        'com_mynetlab_news', 'com_mynetlab_welcome']
 
-    def user_account_list(self, *, com_id=None, acc_type=None, properties="default", **kwargs):
+    async def user_account_list(
+                self,
+                *,
+                com_id: Optional[int] = None,
+                acc_type: Optional[enums.AccountType] = None,
+                properties: Union[List[str], Literal['all', 'default']] = "default",
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         Query a list of the user accounts in the NETLAB system. The list method
         is only restricted by community id and account types. The properties
         only identify those properties or fields that will be returned via
         the underlying query.
 
-        :param int com_id: Community ID
-        :param AccountType acc_type: User account type.
+        :param com_id: Community ID
+        :param acc_type: User account type.
         :param properties: Properties consist of any combination of properties listed below under Properties.
                            You may also use **"all"** to include all properties, or **"default"** for a smaller subset
                            of properties.
-        :type properties: list[str] or 'all' or 'default'
 
         :return: A list of dictionaries (a set of records) where the dictionaries contain requested properties
             per user.
@@ -91,17 +101,27 @@ class UserApiMixin(ParamsMixin):
         if properties == 'default':
             properties = self.user_account_default_props
 
-        filters = {}
+        filters: Dict[str, Any] = {}
         if com_id is not None:
             filters['com_id'] = com_id
         if acc_type is not None:
             filters['acc_type'] = acc_type
 
-        data = self.user_account_search_iter(properties=properties, filter=filters, limit=500)
-        return self._list(data)
+        result = []
+
+        async for user in self.user_account_search_iter(properties=properties, filter=filters, limit=500):
+            result.append(user)
+        return result
 
     @minimum_version('17.1.4')
-    def user_account_search_iter(self, *, properties, order=None, filter=None, limit=100, **kwargs):
+    async def user_account_search_iter(
+                self,
+                *,
+                properties: List[str] = ['acc_id'],
+                order: Optional[Union[str, List[str]]] = None,
+                filter: Any = None,  # TODO
+                limit: int = 100,
+            ) -> AsyncGenerator[Dict[str, Any], None]:
         """
         This method queries and/or retrieves user accounts.
 
@@ -110,21 +130,15 @@ class UserApiMixin(ParamsMixin):
         **filter** will be combined using AND. Returns zero or more user accounts that match filter query.
 
         :param properties: Properties consist of any combination of properties listed below under Properties.
-                           You may also use **"all"** to include all properties, or **"default"** for a smaller subset
-                           of properties.
-        :type properties: list[str] or 'all' or 'default'
         :param order: Sort order.
-        :type order: str or list
-        :param dict filter: Search criteria. See below for how to use filters.
-        :param int limit: Page size collected in a single request from the server. This can be used to tune performace
+        :param filter: Search criteria. See below for how to use filters.
+        :param limit: Page size collected in a single request from the server. This can be used to tune performace
             over large record sets. Maximum 500.
 
         :return: A series of user accounts that match **filter**. This method returns an iterator, which can be
             used in for loops like a list. See
             [the offical Python documenation](https://docs.python.org/3.6/library/stdtypes.html#iterator-types) for more
             infomation.
-        :rtype: iter[dict]
-
 
         **Examples**
 
@@ -253,22 +267,21 @@ class UserApiMixin(ParamsMixin):
         timezones.tz_sort
             **SELECT, FILTER, ORDER** | Timezone sort order.
         """
-        if 'page' in kwargs or 'offset' in kwargs:
-            raise ValueError("Paging is managed in this method, use `user_account_search` for more control.")
-        return self._user_account_search_iter(properties=properties, order=order, filter=filter, limit=limit, **kwargs)
 
-    def _user_account_search_iter(self, *, properties, order=None, filter=None, limit=100, **kwargs):
-        acc_ids = set()
         total_pages = 1
         current_page = 1
+        acc_ids = set()
 
         while current_page <= total_pages:
-            data = self.user_account_search(
-                properties=properties, order=order, filter=filter, limit=limit,
-                page=current_page, **kwargs)
+            data = await self.user_account_search(
+                page=current_page,
+                properties=properties,
+                order=order,
+                filter=filter,
+                limit=limit,
+            )
             current_page += 1
             total_pages = data['total_pages']
-
             for record in data['data']:
                 acc_id = record['acc_id']
                 if acc_id not in acc_ids:
@@ -276,8 +289,17 @@ class UserApiMixin(ParamsMixin):
                     yield record
 
     @minimum_version('17.1.4')
-    def user_account_search(self, *, properties=('acc_id',), order=None, filter=None, limit=100, page=None, offset=None,
-                            **kwargs):
+    async def user_account_search(
+                self,
+                *,
+                properties: List[str] = ['acc_id'],
+                order: Optional[Union[str, List[str]]] = None,
+                filter=None,  # TODO
+                limit: int = 100,
+                page: Optional[int] = None,
+                offset: Optional[int] = None,
+                **kwargs
+            ) -> Dict[str, Any]:
         """
         This method queries and/or retrieves user accounts. Also see
         :meth:`~netlab.api.UserApiMixin.user_account_search_iter`.
@@ -287,21 +309,17 @@ class UserApiMixin(ParamsMixin):
         **filter** will be combined using AND. Returns zero or more user accounts that match filter query.
 
         :param properties: Properties consist of any combination of properties listed below under Properties.
-                           You may also use **"all"** to include all properties, or **"default"** for a smaller subset
-                           of properties.
-        :type properties: list[str] or 'all' or 'default'
         :param order: List of properties to sort by in order of preference.
         :type order: str or list
-        :param dict filter: Search criteria. See below for how to use filters.
-        :param int limit: Page size or maximum number of records returned. This method can return a maximum of 500 use
+        :param filter: Search criteria. See below for how to use filters.
+        :param limit: Page size or maximum number of records returned. This method can return a maximum of 500 use
             account records. Call the method multiple times with successive page numbers to return all data.
-        :param int page: Starting page number (pages start at one). When page is `None`, returns only info like
+        :param page: Starting page number (pages start at one). When page is `None`, returns only info like
             'total_records' with no accounts. A page that goes pass all records will return no accounts.
-        :param int offset: Starting record number. If page and offset are both None, no records are returned; only meta
+        :param offset: Starting record number. If page and offset are both None, no records are returned; only meta
             data about total users and pages are returned.
 
         :return: A list of user accounts that match **filter**.
-        :rtype: dict
 
         **Examples**
 
@@ -430,31 +448,37 @@ class UserApiMixin(ParamsMixin):
         """
         # Netlab does not understand bool; json.dumps(default) is not called for bools, only on
         # non-json-native objects.
-        new_filter = {}
+        new_filter: Optional[Dict[str, Any]]
         if filter is None:
             new_filter = None
         else:
+            new_filter = {}
             for k, v in filter.items():
                 if isinstance(v, bool):
                     new_filter[k] = int(v)
                 else:
                     new_filter[k] = v
 
-        return self.call('user.account.search.task', properties=properties, order=order, filter=new_filter, limit=limit,
-                         page=page, offset=offset, **kwargs)
+        return await self.call(
+            'user.account.search.task', properties=properties, order=order, filter=new_filter,
+            limit=limit, page=page, offset=offset, **kwargs)
 
-    def user_account_get(self, *, acc_id, properties="default", **kwargs):
+    async def user_account_get(
+                self,
+                *,
+                acc_id: int,
+                properties: Union[List[str], Literal['all', 'default']] = 'default',
+                **kwargs
+            ) -> Dict[str, Any]:
         """
         Retrieves a user account on the NETLAB system.
 
-        :param int acc_id: User Account ID.
+        :param acc_id: User Account ID.
         :param properties: Properties consist of any combination of properties listed below under Properties.
                            You may also use **"all"** to include all properties, or **"default"** for a smaller subset
                            of properties.
-        :type properties: list[str] or 'all' or 'default'
 
         :return: Account data for the requested acc_id with the requested properties.
-        :rtype: dict
 
         **Properties**
 
@@ -535,38 +559,55 @@ class UserApiMixin(ParamsMixin):
         if properties == 'default':
             properties = self.user_account_default_props
 
-        return self.call(method, acc_id=acc_id, properties=properties, **kwargs)
+        return await self.call(method, acc_id=acc_id, properties=properties, **kwargs)
 
-    def user_account_add(self, *, com_id, acc_user_id, acc_password, acc_full_name, acc_type=enums.AccountType.STUDENT,
-                         acc_privs=None, acc_display_name=None, acc_sort_name=None, acc_email=None, acc_can_login=True,
-                         acc_pw_change=True, cls_id=None, tz_id=11, date_format=enums.DateFormat.ISO,
-                         time_format=enums.TimeFormat.HOUR24, first_weekday=0, page_length=25, **kwargs):
+    async def user_account_add(
+                self,
+                *,
+                com_id: int,
+                acc_user_id: str,
+                acc_password: str,
+                acc_full_name: str,
+                acc_type: enums.AccountType = enums.AccountType.STUDENT,
+                acc_privs: Optional[List[Union[str, enums.AccountPrivileges]]] = None,
+                acc_display_name: Optional[str] = None,
+                acc_sort_name: Optional[str] = None,
+                acc_email: Optional[str] = None,
+                acc_can_login: bool = True,
+                acc_pw_change: bool = True,
+                cls_id: Optional[int] = None,
+                tz_id: int = 11,
+                date_format: enums.DateFormat = enums.DateFormat.ISO,
+                time_format: enums.TimeFormat = enums.TimeFormat.HOUR24,
+                first_weekday: int = 0,
+                page_length: int = 25,
+                **kwargs
+            ) -> int:
         """
         Add a user account on the NETLAB system. For accepted values see the properties documentation for
         :meth:`~netlab.api.UserApiMixin.user_account_get`.
 
-        :param int com_id: Community ID.
-        :param str acc_user_id: User Account ID.
-        :param str acc_password: Unencrypted account password.
-        :param str acc_full_name: Account full name.
+        :param com_id: Community ID.
+        :param acc_user_id: User Account ID.
+        :param acc_password: Unencrypted account password.
+        :param acc_full_name: Account full name.
 
-        :param AccountType acc_type: Account type.
-        :param bool acc_can_login: User can login. Defaults to True.
-        :param bool acc_pw_change: Upon first login, force user to change password. Defaults to True.
-        :param list[AccountPrivileges] acc_privs: Supplemental account privileges for instructors in list or tuple
+        :param acc_type: Account type.
+        :param acc_can_login: User can login. Defaults to True.
+        :param acc_pw_change: Upon first login, force user to change password. Defaults to True.
+        :param acc_privs: Supplemental account privileges for instructors in list or tuple
             format.
-        :param str acc_display_name: Account name, people will see this name in discussions, messages, and comments.
-        :param str acc_sort_name: Account name as it appears in sorted lists.
-        :param str acc_email: Account email address.
-        :param int cls_id: Class ID. (If you want to add user directly to a class during account creation.)
-        :param int tz_id: Timezone identifier. Defaults to 11.
-        :param DateFormat date_format: Date format preference.
-        :param TimeFormat time_format: Time format preference.
-        :param int first_weekday: First day of week preference.
-        :param int page_length: The number of items to display in paginated lists.
+        :param acc_display_name: Account name, people will see this name in discussions, messages, and comments.
+        :param acc_sort_name: Account name as it appears in sorted lists.
+        :param acc_email: Account email address.
+        :param cls_id: Class ID. (If you want to add user directly to a class during account creation.)
+        :param tz_id: Timezone identifier. Defaults to 11.
+        :param date_format: Date format preference.
+        :param time_format: Time format preference.
+        :param first_weekday: First day of week preference.
+        :param page_length: The number of items to display in paginated lists.
 
         :return: On success, returns acc_id.
-        :rtype: int
         """
 
         method = "user.account.add"
@@ -586,9 +627,13 @@ class UserApiMixin(ParamsMixin):
         }
 
         if acc_privs:
-            if isinstance(acc_privs, (list, tuple, set)):
-                acc_privs = ",".join(map(lambda v: v.value, acc_privs))
-            params['acc_privs'] = acc_privs.upper()
+            acc_privs_str: List[str] = []
+            for acc in acc_privs:
+                if isinstance(acc, str):
+                    acc_privs_str.append(acc)
+                else:
+                    acc_privs_str.append(acc.value)
+            params['acc_privs'] = ','.join(acc_privs_str).upper()
         if acc_display_name:
             params['acc_display_name'] = acc_display_name
         if acc_sort_name:
@@ -599,41 +644,63 @@ class UserApiMixin(ParamsMixin):
             params['cls_id'] = cls_id
 
         params.update(kwargs)
-        return self._chain(self.call(method, **params), int)
+        return int(await self.call(method, **params))
 
-    def user_account_password_set(self, *, acc_id, new_password, force_reset=False, **kwargs):
+    async def user_account_password_set(
+                self,
+                *,
+                acc_id: int,
+                new_password: str,
+                force_reset: bool = False,
+                **kwargs
+            ) -> None:
         """
         Sets the user account password.
 
-        :param int acc_id: Account ID.
-        :param str new_password: New account password.
-        :param bool force_reset: Force user to reset password. Defaults to False.
-
-        :return: The change succeeded.
-        :rtype: 'OK'
+        :param acc_id: Account ID.
+        :param new_password: New account password.
+        :param force_reset: Force user to reset password.
         """
 
         method = "user.account.password.set"
-        return self.call(method, acc_id=acc_id, new_password=new_password, force_reset=force_reset, **kwargs)
+        return await self.call(method, acc_id=acc_id, new_password=new_password, force_reset=force_reset, **kwargs)
 
-    def user_account_remove(self, *, acc_id, **kwargs):
+    async def user_account_remove(
+                self,
+                *,
+                acc_id: int,
+                **kwargs
+            ) -> None:
         """
         Removes the specified user account.
 
-        :param int acc_id: User Account ID
-
-        :return: The change succeeded.
-        :rtype: 'OK'
+        :param acc_id: User Account ID
         """
 
         method = "user.account.remove"
-        return self.call(method, acc_id=acc_id, **kwargs)
+        return await self.call(method, acc_id=acc_id, **kwargs)
 
-    def user_account_update(self, *, acc_id, acc_user_id=None, acc_type=None, acc_can_login=None,
-                            acc_pw_change=None, acc_password=None, acc_privs=None, acc_full_name=None,
-                            acc_display_name=None, acc_sort_name=None, acc_email=None,
-                            tz_id=None, date_format=None, time_format=None, first_weekday=None,
-                            page_length=None, **kwargs):
+    async def user_account_update(
+                self,
+                *,
+                acc_id,
+                acc_user_id=None,
+                acc_type=None,
+                acc_can_login=None,
+                acc_pw_change=None,
+                acc_password=None,
+                acc_privs=None,
+                acc_full_name=None,
+                acc_display_name=None,
+                acc_sort_name=None,
+                acc_email=None,
+                tz_id=None,
+                date_format=None,
+                time_format=None,
+                first_weekday=None,
+                page_length=None,
+                **kwargs
+            ) -> None:
         """
         Update the user account. For accepted values see the properties documentation for
         :meth:`~netlab.api.UserApiMixin.user_account_get`.
@@ -641,11 +708,11 @@ class UserApiMixin(ParamsMixin):
         :param int acc_id: Account ID
 
         :param str acc_user_id: Unique system-wide login identifier.
-        :param AccountType acc_type: Account type.
+        :param enums.AccountType acc_type: Account type.
         :param bool acc_can_login: User allowed to login.
         :param bool acc_pw_change: Force user to change password.
         :param str acc_password: Account password
-        :param list[AccountPrivileges] acc_privs: Supplemental account privileges for instructors in
+        :param list[enums.AccountPrivileges] acc_privs: Supplemental account privileges for instructors in
             list or tuple format.
         :param str acc_full_name: Account full name.
         :param str acc_display_name: Account name people will see this name in discussions, messages and comments.
@@ -656,12 +723,9 @@ class UserApiMixin(ParamsMixin):
         :param TimeFormat time_format: Time format preference.
         :param int first_weekday: First day of week preference.
         :param int page_length: The number of items to display in paginated lists.
-
-        :return: The change succeeded.
-        :rtype: 'OK'
         """
         method = "user.account.update"
-        params = {'acc_id': acc_id}
+        params: Dict[str, Any] = {'acc_id': acc_id}
 
         if acc_user_id:
             params['acc_user_id'] = acc_user_id
@@ -697,33 +761,59 @@ class UserApiMixin(ParamsMixin):
             params['page_length'] = page_length
 
         params.update(kwargs)
-        return self.call(method, **params)
+        return await self.call(method, **params)
 
-    def user_community_add(self, *, com_full_name, com_id, com_enabled=True,
-                           com_max_slots_per_res=None, com_min_hours_btw_res=None,
-                           com_mynetlab_news=None, com_mynetlab_welcome=None, **kwargs):
+    async def user_community_add(
+                self,
+                *,
+                com_full_name: str,
+                com_id: int,
+                com_enabled: bool = True,
+                com_max_slots_per_res: Optional[int] = None,
+                com_min_hours_btw_res: Optional[int] = None,
+                com_mynetlab_news: Optional[str] = None,
+                com_mynetlab_welcome: Optional[str] = None,
+                **kwargs
+            ) -> int:
         """
         This method allows you to add a community to the NETLAB+ system.
 
-        :param str com_full_name: Community full name.
-        :param int com_id: Community identifier.
-        :param bool com_enabled: Is community enabled.
-        :param int com_max_slots_per_res: Max amount of slots per reservation.
-        :param int com_min_hours_btw_res: Minimum hours between reservations.
-        :param str com_mynetlab_news: Community MyNETLAB+ news entry.
-        :param str com_mynetlab_welcome: Community MyNETLAB+ welcome message.
+        :param com_full_name: Community full name.
+        :param com_id: Community identifier.
+        :param com_enabled: Is community enabled.
+        :param com_max_slots_per_res: Max amount of slots per reservation.
+        :param com_min_hours_btw_res: Minimum hours between reservations.
+        :param com_mynetlab_news: Community MyNETLAB+ news entry.
+        :param com_mynetlab_welcome: Community MyNETLAB+ welcome message.
 
         :return: Community ID of the newly created community.
-        :rtype: int
         """
 
         assert com_id < 100, "Community id out of range"  # TODO document and confirm
-        params = self.get_params()
-        return self.call('user.community.add', **params)
+        return await self.call(
+            'user.community.add',
+            com_full_name=com_full_name,
+            com_id=com_id,
+            com_enabled=com_enabled,
+            com_max_slots_per_res=com_max_slots_per_res,
+            com_min_hours_btw_res=com_min_hours_btw_res,
+            com_mynetlab_news=com_mynetlab_news,
+            com_mynetlab_welcome=com_mynetlab_welcome,
+            **kwargs)
 
-    def user_community_update(self, *, com_id, com_full_name=None, com_enabled=None, com_mynetlab_welcome=None,
-                              com_mynetlab_news=None, com_min_hours_btw_res=None, com_max_slots_per_res=None,
-                              com_ext_slots_per_res=None, **kwargs):
+    async def user_community_update(
+                self,
+                *,
+                com_id: int,
+                com_full_name: Optional[str] = None,
+                com_enabled: Optional[bool] = None,
+                com_mynetlab_welcome: Optional[str] = None,
+                com_mynetlab_news: Optional[str] = None,
+                com_min_hours_btw_res: Optional[int] = None,
+                com_max_slots_per_res: Optional[int] = None,
+                com_ext_slots_per_res: Union[None, int, enums.CommunityExtensionSlots] = None,
+                **kwargs
+            ) -> None:
         """
         Update a community.
 
@@ -737,44 +827,43 @@ class UserApiMixin(ParamsMixin):
         :param com_ext_slots_per_res: Allow extensions to reservations for students and teams.
             Instructors are not restricted to this limit.
         :type com_ext_slots_per_res: int or enums.CommunityExtensionSlots
-
-        :return: The update completed successfully.
-        :rtype: 'OK'
         """
-        params = self.get_params()
-        return self.call('user.community.update', **params)
+        return await self.call(
+            'user.community.update', com_id=com_id, com_full_name=com_full_name, com_enabled=com_enabled,
+            com_mynetlab_welcome=com_mynetlab_welcome, com_mynetlab_news=com_mynetlab_news,
+            com_min_hours_btw_res=com_min_hours_btw_res, com_max_slots_per_res=com_max_slots_per_res,
+            com_ext_slots_per_res=com_ext_slots_per_res, **kwargs)
 
-    def user_community_remove(self, *, com_id, **kwargs):
+    async def user_community_remove(self, *, com_id, **kwargs) -> None:
         """
         This method allows you to remove a community.
 
         :param int com_id: Community identifier.
-
-        :return: The change succeeded.
-        :rtype: 'OK'
         """
 
-        return self.call('user.community.remove', com_id=com_id)
+        return await self.call('user.community.remove', com_id=com_id)
 
-    def user_community_find(self, *, com_full_name, **kwargs):
+    async def user_community_find(self, *, com_full_name: str, **kwargs) -> Optional[int]:
         """
         This method allows you to find a community based on **com_full_name**.
 
-        :param str com_full_name: Community full name.
+        :param com_full_name: Community full name.
 
         :return: The Community ID on success.
-        :rtype: int or None
         """
 
         method = "user.community.find"
-        result = self.call(method, com_full_name=com_full_name, **kwargs)
+        result = await self.call(method, com_full_name=com_full_name, **kwargs)
 
-        def transform(value):
-            return None if value is None else int(value)
+        return None if result is None else int(result)
 
-        return self._chain(result, transform)
-
-    def user_community_get(self, *, com_id, properties="default", **kwargs):
+    async def user_community_get(
+                self,
+                *,
+                com_id: int,
+                properties: Union[List[str], Literal['all', 'default']] = "default",
+                **kwargs
+            ) -> Dict[str, Any]:
         """
         This method allows you to retrieve a community and its properties.
 
@@ -816,9 +905,9 @@ class UserApiMixin(ParamsMixin):
         if properties == 'default':
             properties = self.community_default_props
 
-        return self.call(method, com_id=com_id, properties=properties, **kwargs)
+        return await self.call(method, com_id=com_id, properties=properties, **kwargs)
 
-    def user_community_list(self, *, properties="default", sort_property="com_id", **kwargs):
+    async def user_community_list(self, *, properties="default", sort_property="com_id", **kwargs):
         """
         Retrieve a list of communities.
 
@@ -861,9 +950,9 @@ class UserApiMixin(ParamsMixin):
         if properties == 'default':
             properties = self.community_default_props
 
-        return self.call(method, properties=properties, sort_property=sort_property, **kwargs)
+        return await self.call(method, properties=properties, sort_property=sort_property, **kwargs)
 
-    def user_logins_system_get(self, **kwargs):
+    async def user_logins_system_get(self, **kwargs):
         """
         This method allows you to query the User Logins status and number of active logins.
 
@@ -876,9 +965,9 @@ class UserApiMixin(ParamsMixin):
             User logins status.
         """
         method = "user.logins.system.get"
-        return self.call(method, **kwargs)
+        return await self.call(method, **kwargs)
 
-    def user_logins_system_set(self, *, enabled, logout=False, **kwargs):
+    async def user_logins_system_set(self, *, enabled, logout=False, **kwargs):
         """
         This method allows you to enable and disable user logins.
 
@@ -894,10 +983,10 @@ class UserApiMixin(ParamsMixin):
             Number of users logged out.
         """
         method = "user.logins.system.set"
-        return self.call(method, enabled=enabled, logout=logout, **kwargs)
+        return await self.call(method, enabled=enabled, logout=logout, **kwargs)
 
     @minimum_version('18.2.0')
-    def user_session_keepalive(self, *, acc_id, **kwargs):
+    async def user_session_keepalive(self, *, acc_id, **kwargs):
         """
         This method performs a keepalive on a logged in user's session and
         restarts their session timeout. The last access for the session is set
@@ -916,4 +1005,4 @@ class UserApiMixin(ParamsMixin):
             acc_id that is not logged in.
         """
         method = "user.session.keepalive"
-        return self.call(method, acc_id=acc_id, **kwargs)
+        return await self.call(method, acc_id=acc_id, **kwargs)

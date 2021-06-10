@@ -93,7 +93,7 @@ class PodState(Enum):
 
 class RemoveVMS(Enum):
     """
-
+    How to remove VMs during pod removal.
     """
     NONE = 'NONE'
     "None"

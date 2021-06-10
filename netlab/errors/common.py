@@ -1,4 +1,8 @@
-CODES = []
+"Common and Base errors"
+
+from typing import Optional, Type, List
+
+CODES: List[Type['NetlabError']] = []
 
 
 class NetlabConnectionClosedError(Exception):
@@ -20,11 +24,12 @@ class InvalidVersion(Exception):
 class NetlabError(Exception):
     """Base error from NETLAB+ api."""
     str_error = "E_NETLAB_ERROR"
+    message: Optional[str]
 
-    def __init__(self, message=None):
+    def __init__(self, message: Optional[str] = None):
         self.message = message
 
-    def __str__(self):
+    def __str__(self) -> str:
         if self.message is None:
             return "[{}]".format(self.str_error)
         else:
@@ -38,12 +43,12 @@ class AuthenticationError(NetlabError):
 
 class UnmappedError(NetlabError):
     """An Error returned by the server but not handled by this library."""
-    def __init__(self, str_error, message):
+    def __init__(self, str_error: str, message: Optional[str]):
         self.str_error = str_error
         self.message = message
 
 
-def _add(cls):
+def _add(cls: Type[NetlabError]) -> Type[NetlabError]:
     CODES.append(cls)
     return cls
 

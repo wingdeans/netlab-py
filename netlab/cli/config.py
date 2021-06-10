@@ -1,11 +1,11 @@
+import asyncio
 import click
-from click.core import Group
 from netlab.auth import load_config, add_config, remove_config
 
-from .utils import client, output
+from .utils import get_client, output
 
 
-@click.command(cls=Group, invoke_without_command=True)
+@click.group(invoke_without_command=True)
 @click.option('--system', default=None, help="Only show settings from a specific NETLAB+ system.")
 @click.pass_context
 def config(ctx, system):
@@ -147,7 +147,12 @@ def get(system, oneline, settings):
 @click.option('--system', default='default', help="The NETLAB+ system to test connection to.")
 def test(system):
     """ Test that the system settings can connect successfully to the server"""
-    results = client(system).system_status_get()
+    return asyncio.get_event_loop().run_until_complete(_async_test(system))
+
+
+async def _async_test(system):
+    async with get_client(system) as netlab_client:
+        results = await netlab_client.system_status_get()
 
     click.secho("Test connection successful!\n", fg='green')
     output(results)

@@ -1,6 +1,7 @@
 import datetime
 
-from netlab.client import Client
+from netlab.sync_client import SyncClient
+from netlab.enums import PodState
 
 """
 The intent of this code is to help you, the NETLAB+ administrator, learn how you can use the
@@ -21,7 +22,7 @@ alter noted variables and be up and running in minutes.
 
 # The system will need to be changed to the name given to your system in the .netlab/config.json file
 # or create a entry for DEMO in your config.json.
-tapi = Client(system='DEMO')
+tapi = SyncClient(system='DEMO')
 
 
 def pod_add():
@@ -138,21 +139,21 @@ def pod_remove(pidrange, remove_vms="DISK"):
     if isinstance(pidrange, range):
         for pid in pidrange:
             # First, set or ensure the pod is set to offline
-            result = tapi.pod_state_change(pod_id=pid, state="OFFLINE")
+            tapi.pod_state_change(pod_id=pid, state=PodState.OFFLINE)
             offline_time = datetime.datetime.now()
-            print("Pod Offline: " + str(pid) + '\t' + result + "\t" + str(offline_time))
+            print("Pod Offline: " + str(pid) + '\tOK\t' + str(offline_time))
             # Now we can remove the pod.
             result = tapi.pod_remove_task(pod_id=pid, remove_vms=remove_vms)
             removed_time = datetime.datetime.now()
-            print("Pod Removed: " + str(pid) + '\t' + result['status'] + "\t" + str(removed_time))
+            print("Pod Removed: " + str(pid) + '\t' + str(result['status']) + "\t" + str(removed_time))
     elif isinstance(pidrange, int):
-        result = tapi.pod_state_change(pod_id=pidrange, state="OFFLINE")
+        tapi.pod_state_change(pod_id=pidrange, state=PodState.OFFLINE)
         offline_time = datetime.datetime.now()
-        print("Pod Offline: " + str(pidrange) + '\t' + result + "\t" + str(offline_time))
+        print("Pod Offline: " + str(pidrange) + '\tOK\t' + str(offline_time))
         # Now we can remove the pod.
         result = tapi.pod_remove_task(pod_id=pidrange, remove_vms=remove_vms)
         removed_time = datetime.datetime.now()
-        print("Pod Removed: " + str(pidrange) + '\t' + result['status'] + "\t" + str(removed_time))
+        print("Pod Removed: " + str(pidrange) + '\t' + str(result['status']) + "\t" + str(removed_time))
 
 
 def pod_online(pidrange):
@@ -168,11 +169,11 @@ def pod_online(pidrange):
     """
     if isinstance(pidrange, range):
         for pid in pidrange:
-            output = tapi.pod_state_change(pod_id=pid, state="ONLINE")
-            print("Brought Online: " + str(pid) + "\t" + output)
+            tapi.pod_state_change(pod_id=pid, state=PodState.OFFLINE)
+            print("Brought Online: " + str(pid) + "\tOK")
     elif isinstance(pidrange, int):
-        output = tapi.pod_state_change(pod_id=pidrange, state="ONLINE")
-        print("Brought Online: " + str(pidrange) + "\t" + output)
+        tapi.pod_state_change(pod_id=pidrange, state=PodState.OFFLINE)
+        print("Brought Online: " + str(pidrange) + "\tOK")
 
 
 def pod_offline(pidrange):
@@ -188,11 +189,11 @@ def pod_offline(pidrange):
     """
     if isinstance(pidrange, range):
         for pid in pidrange:
-            output = tapi.pod_state_change(pod_id=pid, state="OFFLINE")
-            print("Brought Offline: " + str(pid) + "\t" + output)
+            tapi.pod_state_change(pod_id=pid, state=PodState.OFFLINE)
+            print("Brought Offline: " + str(pid) + "\tOK")
     elif isinstance(pidrange, int):
-        output = tapi.pod_state_change(pod_id=pidrange, state="OFFLINE")
-        print("Brought Offline: " + str(pidrange) + "\t" + output)
+        tapi.pod_state_change(pod_id=pidrange, state=PodState.OFFLINE)
+        print("Brought Offline: " + str(pidrange) + "\tOK")
 
 
 def user_list(search_param=''):
@@ -270,9 +271,7 @@ def class_remove(cls_id, delete_students=False):
 
     cls_id: Class ID - can be obtained via class_list() method.
     """
-    result = tapi.class_remove(cls_id=cls_id, delete_students=delete_students)
-    print(result)
-    return result
+    tapi.class_remove(cls_id=cls_id, delete_students=delete_students)
 
 
 def class_get(cls_id):

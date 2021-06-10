@@ -1,17 +1,16 @@
-from .common import UnmappedError, ResponseFormatError
+"Errors that may be returned by Netlab or the Netlab SDK."
+
+from typing import Dict, Type, Optional
+
+from .common import UnmappedError, ResponseFormatError, NetlabError
+from . import klass, lab, pod, reservation, user, vm  # noqa: F401
 
 
-def _construct_mapping():
-    from .common import CODES as COMMON_CODES
-    from .klass import CODES as KLASS_CODES
-    from .lab import CODES as LAB_CODES
-    from .pod import CODES as POD_CODES
-    from .reservation import CODES as RESERVATION_CODES
-    from .user import CODES as USER_CODES
-    from .vm import CODES as VM_CODES
+def _construct_mapping() -> Dict[str, Type[NetlabError]]:
+    from .common import CODES, NetlabError
 
-    result = {}
-    for code in COMMON_CODES + KLASS_CODES + LAB_CODES + POD_CODES + RESERVATION_CODES + USER_CODES + VM_CODES:
+    result: Dict[str, Type[NetlabError]] = {}
+    for code in CODES:
         assert code.str_error not in result, code.str_error
         result[code.str_error] = code
 
@@ -24,7 +23,7 @@ NAME_CODE_MAPPING = _construct_mapping()
 def error_decode(e):
     if isinstance(e, str):
         error_code = e
-        error_data = None
+        error_data: Optional[str] = None
     elif not isinstance(e, dict):
         return ResponseFormatError()
     else:

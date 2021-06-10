@@ -3,17 +3,18 @@ import socket
 import sys
 
 import click
-from ..client import Client
+from ..async_client import NetlabClient
 from ..errors.common import AuthenticationError, InvalidConfig
 from tabulate import tabulate
 
 
-def client(system='default', config=None, config_path=None, catch_exceptions=True):
+def get_client(system='default', config=None, config_path=None, catch_exceptions=True) -> NetlabClient:
     if not catch_exceptions:
-        return Client(system, config, config_path)
+        netlab_client = NetlabClient(system, config, config_path)
+        return netlab_client
 
     try:
-        netlab_client = Client(system, config, config_path)
+        netlab_client = NetlabClient(system, config, config_path)
     except InvalidConfig as e:
         click.secho("{}: {}".format(type(e).__name__, e), fg='red')
         click.secho("Check your config.json file for errors.")

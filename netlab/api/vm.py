@@ -1,19 +1,27 @@
+from typing import Optional, List, Any, Dict
+from typing_extensions import Literal
 import warnings
 
 from .. import enums
 from ..errors.vm import VirtualMachineDatacenterNotFoundError
 from ..utils import minimum_version
 
+from ._client_protocol import ClientProtocol
 
-class VmApiMixin:
-    def vm_datacenter_get(self, *, vdc_id, **kwargs):
+
+class VmApiMixin(ClientProtocol):
+    async def vm_datacenter_get(
+                self,
+                *,
+                vdc_id: int,
+                **kwargs
+            ) -> Dict[str, Any]:
         """
         This method allows you to retrieve a datacenter's information by vdc_id.
 
-        :param int vdc_id: VM Datacenter identifier.
+        :param vdc_id: VM Datacenter identifier.
 
         :return: On success, returns an object with the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -40,30 +48,34 @@ class VmApiMixin:
         """
 
         method = "vm.datacenter.get"
-        return self.call(method, vdc_id=vdc_id, **kwargs)
+        return await self.call(method, vdc_id=vdc_id, **kwargs)
 
-    def vm_datacenter_find(self, *, vdc_name, **kwargs):
+    async def vm_datacenter_find(
+                self,
+                *,
+                vdc_name: str,
+                **kwargs
+            ) -> Optional[int]:
         """
         This method allows you to find a datacenter's **vdc_id** by the datacenter name.
 
-        :param str vdc_name: VM Datacenter name.
+        :param vdc_name: VM Datacenter name.
 
         :return: On success, returns vdc_id. If there is no VDC matching, returns None.
-        :rtype: int
         """
 
         method = "vm.datacenter.get"
         try:
-            return self.call(method, vdc_name=vdc_name, **kwargs)['vdc_id']
+            result = await self.call(method, vdc_name=vdc_name, **kwargs)
+            return result['vdc_id']
         except VirtualMachineDatacenterNotFoundError:
             return None
 
-    def vm_datacenter_list(self, **kwargs):
+    async def vm_datacenter_list(self, **kwargs) -> List[Dict[str, Any]]:
         """
         This method allows you to retrieve all datacenters' information.
 
         :return: A list of objects with the following properties:
-        :rtype: list
 
         **Properties**
 
@@ -90,29 +102,37 @@ class VmApiMixin:
         """
 
         method = "vm.datacenter.list"
-        return self.call(method, **kwargs)
+        return await self.call(method, **kwargs)
 
-    def vm_datacenter_test(self, *, vdc_id, **kwargs):
+    async def vm_datacenter_test(
+                self,
+                *,
+                vdc_id: int,
+                **kwargs
+            ) -> Literal['PASSED', 'FAILED']:
         """
         This method allows you to call a task to test communication to datacenter.
 
-        :param int vdc_id: VM Datacenter identifier.
+        :param vdc_id: VM Datacenter identifier.
 
         :return: On success returns 'PASSED', otherwise returns 'FAILED'.
-        :rtype: 'PASSED' or 'FAILED'
         """
 
         method = "vm.datacenter.test.task"
-        return self.call(method, vdc_id=vdc_id, **kwargs)
+        return await self.call(method, vdc_id=vdc_id, **kwargs)
 
-    def vm_host_get(self, *, vh_id, **kwargs):
+    async def vm_host_get(
+                self,
+                *,
+                vh_id: int,
+                **kwargs
+            ) -> Dict[str, Any]:
         """
         This method allows you to retrieve a virtual host information.
 
-        :param int vh_id: Virtual host identifier.
+        :param vh_id: Virtual host identifier.
 
         :return: On success, returns an object with the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -193,36 +213,44 @@ class VmApiMixin:
         """
 
         method = "vm.host.get"
-        return self.call(method, vh_id=vh_id, **kwargs)
+        return await self.call(method, vh_id=vh_id, **kwargs)
 
-    def vm_host_find(self, *, vh_name, **kwargs):
+    async def vm_host_find(
+                self,
+                *,
+                vh_name: str,
+                **kwargs
+            ) -> Optional[int]:
         """
         This method allows you to find a virtual host's **vh_id** by the virtual host name.
 
-        :param str vh_name: Virtual Host name.
+        :param vh_name: Virtual Host name.
 
         :return: On success, returns vh_id. If there is no matching Virtual Host, returns None.
-        :rtype: int
         """
 
         method = "vm.host.list"
 
-        def transform(hosts):
-            for host in hosts:
-                if host.get('vh_name') == vh_name:
-                    return host['vh_id']
-            else:
-                return None
-        return self._chain(self.call(method, **kwargs), transform)
+        hosts = await self.call(method, **kwargs)
 
-    def vm_host_list(self, *, vdc_id=0, **kwargs):
+        for host in hosts:
+            if host.get('vh_name') == vh_name:
+                return host['vh_id']
+        else:
+            return None
+
+    async def vm_host_list(
+                self,
+                *,
+                vdc_id: Optional[str] = None,
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         This method allows you to retrieve a list of virtual hosts information.
 
-        :param str vdc_id: VM Datacenter identifier. If not specified, will return from all datacenters.
+        :param vdc_id: VM Datacenter identifier. If not specified, will return from all datacenters.
 
         :return: Returns a list of objects with the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -303,12 +331,28 @@ class VmApiMixin:
         """
 
         method = "vm.host.list"
-        return self.call(method, vdc_id=vdc_id, **kwargs)
+        return await self.call(method, vdc_id=vdc_id, **kwargs)
 
-    def vm_inventory_add(self, *, vdc_id, vm_uuid, vm_name, vm_path=None, vm_alloc_mem_mb, vm_alloc_cpu_n, vhg_id=None,
-                         vh_id=None, vm_role=enums.VirtualMachineRole.NORMAL, vm_comments=None, vm_vendor_os_id=None,
-                         vm_vendor_os_name=None, vm_netlab_os_id=None, vm_parent_id=None, vm_parent_snapname=None,
-                         **kwargs):
+    async def vm_inventory_add(
+                self,
+                *,
+                vdc_id,
+                vm_uuid,
+                vm_name,
+                vm_path=None,
+                vm_alloc_mem_mb,
+                vm_alloc_cpu_n,
+                vhg_id=None,
+                vh_id=None,
+                vm_role=enums.VirtualMachineRole.NORMAL,
+                vm_comments=None,
+                vm_vendor_os_id=None,
+                vm_vendor_os_name=None,
+                vm_netlab_os_id=None,
+                vm_parent_id=None,
+                vm_parent_snapname=None,
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         *``vm_inventory_add`` is deprecated, please use ``vm_inventory_import_task`` instead*
 
@@ -342,13 +386,20 @@ class VmApiMixin:
                       DeprecationWarning)
 
         method = 'vm.inventory.add'
-        return self.call(method, vdc_id=vdc_id, vm_uuid=vm_uuid, vm_name=vm_name, vm_path=vm_path,
-                         vm_alloc_mem_mb=vm_alloc_mem_mb, vm_alloc_cpu_n=vm_alloc_cpu_n, vhg_id=vhg_id, vh_id=vh_id,
-                         vm_role=vm_role, vm_comments=vm_comments, vm_vendor_os_id=vm_vendor_os_id,
-                         vm_vendor_os_name=vm_vendor_os_name, vm_netlab_os_id=vm_netlab_os_id,
-                         vm_parent_id=vm_parent_id, vm_parent_snapname=vm_parent_snapname, **kwargs)
+        return await self.call(
+            method, vdc_id=vdc_id, vm_uuid=vm_uuid, vm_name=vm_name, vm_path=vm_path,
+            vm_alloc_mem_mb=vm_alloc_mem_mb, vm_alloc_cpu_n=vm_alloc_cpu_n, vhg_id=vhg_id, vh_id=vh_id,
+            vm_role=vm_role, vm_comments=vm_comments, vm_vendor_os_id=vm_vendor_os_id,
+            vm_vendor_os_name=vm_vendor_os_name, vm_netlab_os_id=vm_netlab_os_id,
+            vm_parent_id=vm_parent_id, vm_parent_snapname=vm_parent_snapname, **kwargs)
 
-    def vm_inventory_import_task(self, *, vdc_id, vm_property_list, **kwargs):
+    async def vm_inventory_import_task(
+                self,
+                *,
+                vdc_id: int,
+                vm_property_list: List[Dict[str, Any]],
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         Method to call a task to import virtual machine into NETLAB+ inventory.
 
@@ -381,7 +432,6 @@ class VmApiMixin:
             NETLAB+ match to `vm_vendor_os_id`.
 
         :return: List of results
-        :rtype: list[dict]
 
         **return properties**
 
@@ -391,16 +441,20 @@ class VmApiMixin:
             Virtual machine identifier.
         """
         method = 'vm.inventory.import.task'
-        return self.call(method, vdc_id=vdc_id, vm_property_list=vm_property_list, **kwargs)
+        return await self.call(method, vdc_id=vdc_id, vm_property_list=vm_property_list, **kwargs)
 
-    def vm_inventory_get(self, *, vm_id, **kwargs):
+    async def vm_inventory_get(
+                self,
+                *,
+                vm_id: int,
+                **kwargs
+            ) -> Dict[str, Any]:
         """
         This method allows you to retrieve one or more virtual machines from NETLAB+ inventory.
 
-        :param int vm_id: Virtual machine identifier.
+        :param vm_id: Virtual machine identifier.
 
         :return: Returns an object with the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -473,19 +527,25 @@ class VmApiMixin:
 
         """
         method = "vm.inventory.get"
-        return self.call(method, vm_id=vm_id, **kwargs)
+        return await self.call(method, vm_id=vm_id, **kwargs)
 
-    def vm_inventory_list(self, *, vdc_id=None, roles=None, attached=None, **kwargs):
+    async def vm_inventory_list(
+                self,
+                *,
+                vdc_id: Optional[int] = None,
+                roles: Optional[List[str]] = None,
+                attached: Optional[bool] = None,
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         This method allows you to list the virtual machines from NETLAB+ inventory.
 
-        :param int vdc_id: VM Datacenter identifier.
-        :param list roles: Filter by specified roles.
-        :param int attached: List virtual machines attached to a pod.
+        :param vdc_id: VM Datacenter identifier.
+        :param roles: Filter by specified roles.
+        :param attached: List virtual machines attached to a pod.
 
 
         :return: Returns an object with the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -557,7 +617,7 @@ class VmApiMixin:
             Vendor operating system name.
         """
         method = "vm.inventory.get"
-        params = {}
+        params: Dict[str, Any] = {}
 
         if vdc_id:
             params['vdc_id'] = vdc_id
@@ -567,56 +627,74 @@ class VmApiMixin:
             params['attached'] = attached
 
         params.update(kwargs)
-        return self.call(method, **params)
+        return await self.call(method, **params)
 
-    def vm_snapshot_add(self, *, vm_id=None, pc_id=None, snapshot_name, dump_memory=False, sync=False,
-                        description=None, **kwargs):
+    async def vm_snapshot_add(
+                self,
+                *,
+                vm_id: Optional[int] = None,
+                pc_id: Optional[int] = None,
+                snapshot_name: str,
+                dump_memory: bool = False,
+                sync: bool = False,
+                description: Optional[str] = None,
+                **kwargs
+            ) -> None:
         """
         Method to call a task to add snapshot to virtual machine.
 
-        :param int vm_id: Virtual datacenter identifier.
-        :param int pc_id: Remote pc identifier.
-        :param str snapshot_name: Name of snapshot to take.
-        :param bool dump_memory: Dump memory files.
-        :param bool sync: Sync files.
-        :param str description: Snapshot description.
-
-        :return: The snapshot completed successfully.
-        :rtype: 'OK'
+        :param vm_id: Virtual datacenter identifier.
+        :param pc_id: Remote pc identifier.
+        :param snapshot_name: Name of snapshot to take.
+        :param dump_memory: Dump memory files.
+        :param sync: Sync files.
+        :param description: Snapshot description.
         """
 
         method = "vm.snapshot.add.task"
-        return self.call(method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, dump_memory=dump_memory,
-                         sync=sync, description=description, **kwargs)
+        return await self.call(
+            method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, dump_memory=dump_memory,
+            sync=sync, description=description, **kwargs)
 
-    def vm_snapshot_edit(self, *, vm_id=None, pc_id=None, snapshot_id=None, new_snapshot_name=None,
-                         new_snapshot_description=None, **kwargs):
+    async def vm_snapshot_edit(
+                self,
+                *,
+                vm_id: Optional[int] = None,
+                pc_id: Optional[int] = None,
+                snapshot_id: Optional[int] = None,
+                new_snapshot_name: Optional[str] = None,
+                new_snapshot_description: Optional[str] = None,
+                **kwargs
+            ) -> None:
         """
         Method to call a task to edit a snapshot.
 
-        :param int vm_id: Virtual datacenter identifier.
-        :param int pc_id: Remote pc identifier.
-        :param int snapshot_id: Snapshot identifier.
-        :param int new_snapshot_name: New name of snapshot to take.
-        :param str new_snapshot_description: New description of snapshot.
-
-        :return: The edit completed successfully.
-        :rtype: 'OK'
+        :param vm_id: Virtual datacenter identifier.
+        :param pc_id: Remote pc identifier.
+        :param snapshot_id: Snapshot identifier.
+        :param new_snapshot_name: New name of snapshot to take.
+        :param new_snapshot_description: New description of snapshot.
         """
         method = "vm.snapshot.edit.task"
-        return self.call(method, vm_id=vm_id, pc_id=pc_id, snapshot_id=snapshot_id,
-                         new_snapshot_name=new_snapshot_name, new_snapshot_description=new_snapshot_description,
-                         **kwargs)
+        return await self.call(
+            method, vm_id=vm_id, pc_id=pc_id, snapshot_id=snapshot_id,
+            new_snapshot_name=new_snapshot_name, new_snapshot_description=new_snapshot_description,
+            **kwargs)
 
-    def vm_snapshot_get_list(self, *, vm_id=None, pc_id=None, **kwargs):
+    async def vm_snapshot_get_list(
+                self,
+                *,
+                vm_id: Optional[int] = None,
+                pc_id: Optional[int] = None,
+                **kwargs
+            ) -> Dict[str, Any]:
         """
         Method to call a task to retrieve a list of snapshots.
 
-        :param int vm_id: Virtual datacenter identifier.
-        :param int pc_id: Remote pc identifier.
+        :param vm_id: Virtual datacenter identifier.
+        :param pc_id: Remote pc identifier.
 
         :return: Returns a dict with the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -641,17 +719,22 @@ class VmApiMixin:
             The unique identifier of the managed object in vSphere.
         """
         method = "vm.snapshot.get.list.task"
-        return self.call(method, vm_id=vm_id, pc_id=pc_id, **kwargs)
+        return await self.call(method, vm_id=vm_id, pc_id=pc_id, **kwargs)
 
-    def vm_snapshot_get_tree(self, *, vm_id=None, pc_id=None, **kwargs):
+    async def vm_snapshot_get_tree(
+                self,
+                *,
+                vm_id: Optional[int] = None,
+                pc_id: Optional[int] = None,
+                **kwargs
+            ) -> Dict[str, Any]:
         """
         Method to call a task to retrieve snapshot tree.
 
-        :param int vm_id: Virtual datacenter identifier.
-        :param int pc_id: Remote pc identifier.
+        :param vm_id: Virtual datacenter identifier.
+        :param pc_id: Remote pc identifier.
 
         :return: Returns a dict with the following properties:
-        :rtype: dict
 
         **Properties**
 
@@ -674,60 +757,86 @@ class VmApiMixin:
             The unique identifier of the managed object in vSphere.
         """
         method = "vm.snapshot.get.tree.task"
-        return self.call(method, vm_id=vm_id, pc_id=pc_id, **kwargs)
+        return await self.call(method, vm_id=vm_id, pc_id=pc_id, **kwargs)
 
-    def vm_snapshot_remove(self, *, vm_id=None, pc_id=None, snapshot_name=None, snapshot_id=None, remove_children=None,
-                           remove_all_snapshots=None, **kwargs):
+    async def vm_snapshot_remove(
+                self,
+                *,
+                vm_id: Optional[int] = None,
+                pc_id: Optional[int] = None,
+                snapshot_name: Optional[str] = None,
+                snapshot_id: Optional[int] = None,
+                remove_children: Optional[bool] = None,
+                remove_all_snapshots: Optional[bool] = None,
+                **kwargs
+            ) -> None:
         """
         Method to call a task to remove snapshot from virtual machine.
 
-        :param int vm_id: Virtual datacenter identifier.
-        :param int pc_id: Remote pc identifier.
-        :param str snapshot_name: Name of snapshot to take.
-        :param int snapshot_id: Snapshot identifier.
-        :param bool remove_children: Remove children snapshots.
-        :param bool remove_all_snapshots: Remove all snapshots of virtual machine.
-
-        :return: The removal completed successfully.
-        :rtype: 'OK'
+        :param vm_id: Virtual datacenter identifier.
+        :param pc_id: Remote pc identifier.
+        :param snapshot_name: Name of snapshot to take.
+        :param snapshot_id: Snapshot identifier.
+        :param remove_children: Remove children snapshots.
+        :param remove_all_snapshots: Remove all snapshots of virtual machine.
         """
         method = "vm.snapshot.remove.task"
-        return self.call(
+        return await self.call(
             method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, snapshot_id=snapshot_id,
             remove_children=remove_children, remove_all_snapshots=remove_all_snapshots, **kwargs)
 
-    def vm_snapshot_revert(self, *, vm_id=None, pc_id=None, snapshot_name=None, snapshot_id=None, **kwargs):
+    async def vm_snapshot_revert(
+                self,
+                *,
+                vm_id: Optional[int] = None,
+                pc_id: Optional[int] = None,
+                snapshot_name: Optional[str] = None,
+                snapshot_id: Optional[int] = None,
+                **kwargs
+            ) -> None:
         """
         Method to call a task to revert to snapshot from virtual machine.
 
-        :param int vm_id: Virtual datacenter identifier.
-        :param int pc_id: Remote pc identifier.
-        :param str snapshot_name: Name of snapshot to take.
-        :param int snapshot_id: Snapshot identifier.
-
-        :return: The revert completed successfully.
-        :rtype: 'OK'
+        :param vm_id: Virtual datacenter identifier.
+        :param pc_id: Remote pc identifier.
+        :param snapshot_name: Name of snapshot to take.
+        :param snapshot_id: Snapshot identifier.
         """
         method = "vm.snapshot.revert.task"
-        return self.call(
+        return await self.call(
             method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, snapshot_id=snapshot_id, **kwargs)
 
-    def vm_clone_task(self, *, parent_vm_id, parent_snapname, clone_role, clone_type, clone_name,
-                      clone_datastore=None, clone_storage_alloc=enums.CloneStorageAllocation.ONDEMAND, clone_vh_id=None,
-                      clone_vhg_id=None, clone_comments=None, copy_bios_uuid=False, **kwargs):
+    async def vm_clone_task(
+                self,
+                *,
+                parent_vm_id: int,
+                parent_snapname: str,
+                clone_role: enums.VirtualMachineRole,
+                clone_type: enums.CloneType,
+                clone_name: str,
+                clone_datastore: Optional[str] = None,
+                clone_storage_alloc: enums.CloneStorageAllocation = enums.CloneStorageAllocation.ONDEMAND,
+                clone_vh_id: Optional[int] = None,
+                clone_vhg_id: Optional[int] = None,
+                clone_comments: Optional[str] = None,
+                copy_bios_uuid: bool = False,
+                **kwargs
+            ) -> int:
         """
         Method to call a task to clone a virtual machine.
 
-        :param int parent_vm_id: Parent virtual machine identifier.
-        :param str parent_snapname: Parent snapshot name.
-        :param netlab.enums.CloneRole clone_role: Cloned virtual machine role.
-        :param netlab.enums.CloneType clone_type: Cloned virtual machine type.
-        :param str clone_name: Cloned virtual machine name.
-        :param str clone_datastore: Datastore cloned virtual machine will reside on.
-        :param netlab.enums.CloneStorageAllocation clone_storage_alloc: Cloned virtual machine storage allocation.
-        :param int clone_vh_id: The virtual host the cloned virtual machine will reside on.
-        :param int clone_vhg_id: The virtual host group identifier. NOT SUPPORTED!
-        :param str clone_comments: Comments for the cloned virtual machine.
+        :param parent_vm_id: Parent virtual machine identifier.
+        :param parent_snapname: Parent snapshot name.
+        :param clone_role: Cloned virtual machine role.
+        :param clone_type: Cloned virtual machine type.
+        :param clone_name: Cloned virtual machine name.
+        :param clone_datastore: Datastore cloned virtual machine will reside on.
+        :param clone_storage_alloc: Cloned virtual machine storage allocation.
+        :param clone_vh_id: The virtual host the cloned virtual machine will reside on.
+        :param clone_vhg_id: The virtual host group identifier. NOT SUPPORTED!
+        :param clone_comments: Comments for the cloned virtual machine.
+
+        :returns: Created task id
         """
         method = "vm.clone.task"
         args = {
@@ -751,19 +860,21 @@ class VmApiMixin:
         if clone_comments is not None:
             args['clone_comments'] = clone_comments
 
-        return self.call(method, **args)
+        return await self.call(method, **args)
 
-    def vm_inventory_remove_disk_task(self, *, vm_id, **kwargs):
+    async def vm_inventory_remove_disk_task(
+                self,
+                *,
+                vm_id: int,
+                **kwargs
+            ) -> None:
         """
         Remove virtual machine from NETLAB+ inventory, datacenter, and disk.
 
         **WARNING: this method permanantly deletes the virtual machine files
         from disk.  This operation cannot be undone.**
 
-        :param int vm_id: Virtual machine identifier.
-
-        :return: The removal completed successfully.
-        :rtype: 'OK'
+        :param vm_id: Virtual machine identifier.
         """
         method = 'vm.inventory.remove.disk.task'
 
@@ -773,17 +884,19 @@ class VmApiMixin:
 
         args.update(kwargs)
 
-        return self.call(method, **args)
+        return await self.call(method, **args)
 
-    def vm_inventory_remove_datacenter_task(self, * vm_id, **kwargs):
+    async def vm_inventory_remove_datacenter_task(
+                self,
+                *,
+                vm_id: int,
+                **kwargs
+            ) -> None:
         """
         Remove virtual machine from NETLAB+ inventory and datacenter.
         Does NOT remove VM from disk.
 
         :param int vm_id: Virtual machine identifier.
-
-        :return: The removal completed successfully.
-        :rtype: 'OK'
         """
         method = "vm.inventory.remove.datacenter.task"
 
@@ -792,17 +905,19 @@ class VmApiMixin:
         }
         args.update(kwargs)
 
-        return self.call(method, **args)
+        return await self.call(method, **args)
 
-    def vm_inventory_remove_local(self, *, vm_id, **kwargs):
+    async def vm_inventory_remove_local(
+                self,
+                *,
+                vm_id,
+                **kwargs
+            ) -> None:
         """
         Remove virtual machine from NETLAB+ inventory only.
         Does NOT remove VM from datacenter or disk.
 
-        :param int vm_id: Virtual machine identifier.
-
-        :return: The removal completed successfully.
-        :rtype: 'OK'
+        :param vm_id: Virtual machine identifier.
         """
         method = "vm.inventory.remove.local"
 
@@ -811,11 +926,19 @@ class VmApiMixin:
         }
         args.update(kwargs)
 
-        return self.call(method, **args)
+        return await self.call(method, **args)
 
     @minimum_version('18.2.0')
-    def vm_license_list(self, *, vdc_id=None, vh_id=None, vl_server=None, vl_key=None, vl_type=None,
-                        **kwargs):
+    async def vm_license_list(
+                self,
+                *,
+                vdc_id: Optional[int] = None,
+                vh_id: Optional[int] = None,
+                vl_server: Optional[int] = None,
+                vl_key: Optional[int] = None,
+                vl_type: Optional[int] = None,
+                **kwargs
+            ) -> List[Dict[str, Any]]:
         """
         This method returns a list of cached VMware vCenter and server licenses.
 
@@ -829,14 +952,13 @@ class VmApiMixin:
         unreachable during the scan, the licenses managed by that vCenter will be missing from the
         cache until the vCenter can be reached on a subsequent scan.
 
-        :param int vdc_id: return licenses for datacenter identified by **vdc_id** in NETLAB+
-        :param int vh_id: return license for vm host identified by **vh_id** in NETLAB+
-        :param int vl_server: return license with hostname or IP address matching **vl_server** in vCenter
-        :param int vl_key: return license with key matching **vl_key** in vCenter
-        :param int vl_type: License type. :py:class:`netlab.enums.VirtualMachineLicenseType`
+        :param vdc_id: return licenses for datacenter identified by **vdc_id** in NETLAB+
+        :param vh_id: return license for vm host identified by **vh_id** in NETLAB+
+        :param vl_server: return license with hostname or IP address matching **vl_server** in vCenter
+        :param vl_key: return license with key matching **vl_key** in vCenter
+        :param vl_type: License type. :py:class:`netlab.enums.VirtualMachineLicenseType`
 
         :returns: A list of dictionaries with the following properties.
-        :rtype: list[dict]
 
         **Properties**
 
@@ -862,7 +984,7 @@ class VmApiMixin:
 
         method = "vm.license.list"
 
-        params = {}
+        params: Dict[str, Any] = {}
         params.update(**kwargs)
 
         if vdc_id is not None:
@@ -876,10 +998,10 @@ class VmApiMixin:
         if vl_type is not None:
             params['vl_type'] = vl_type
 
-        self.call(method, **params)
+        return await self.call(method, **params)
 
     @minimum_version('18.2.0')
-    def vm_license_update_task(self, **kwargs):
+    async def vm_license_update_task(self, **kwargs) -> Dict[str, Any]:
         """
         This method scans each vCenter server in all NETLAB+ datacenters and returns the VMware
         license status of VMware vCenter and VMware host servers.
@@ -900,7 +1022,6 @@ class VmApiMixin:
         * This task ignores licenses that are not associated with NETLAB+ servers.
 
         :returns: A dictionary with the following properties.
-        :rtype: dict
 
         **Properties**
 
@@ -938,4 +1059,53 @@ class VmApiMixin:
         """
 
         method = "vm.license.update.task"
-        self.call(method, **kwargs)
+        return await self.call(method, **kwargs)
+
+    async def vm_host_perf_realtime_list(
+                self,
+                *,
+                vh_id: Optional[List[int]] = None,
+                **kwargs,
+            ) -> List[Dict[str, Any]]:
+        """
+        This method returns real-time virtual machine host performance data for one or more hosts.
+
+        :params vh_id: NETLAB+ host identifier of hosts to return. If omitted or empty, all
+            hosts are returned.
+        :returns: A dictionary with the following properties.
+
+        **Recommended Usage**
+
+        1. Obtain a list of hosts systems from vm.host.list.
+        2. Call this method to obtain real-time performance data for one or more hosts. You
+           may optionally specify which hosts to return by passing an array or CSV list of
+           host IDs; long running applications that specify vh_id should always be prepared
+           to handle this exception in case a host host is deleted.
+        3. Real-time data is available every 20 seconds with observations for T+00, T+20, and
+           T+40 seconds of every minute. For optimal results, call this method at T+05, T+25,
+           and T+45 seconds; calling system should have accurate system clock (i.e. NTP). To
+           avoid unnecessary overhead on the NETLAB+ server API, calls to this method should
+           be at least 20 seconds apart.
+
+        **Properties**
+
+        vh_id
+            The NETLAB+ host identifier of the associated host.
+        data_available
+            real-time performance properties are available for this host.
+        vhp_time
+            The ending date and time (UTC) of the performance interval (UTC).
+        age_sec
+            The age of the data in second from time of call. If greater than 60, data will
+            be considered too stale to be real-time, and data_available will be 0. If None,
+            no data was available for host, data_available will be 0 and vhp_time will be None.
+
+        """
+        method = "vm.host.perf.realtime.list"
+
+        params = {}
+
+        if vh_id is not None:
+            params['vh_id'] = ','.join(map(str, vh_id))
+
+        return await self.call(method, **params, **kwargs)

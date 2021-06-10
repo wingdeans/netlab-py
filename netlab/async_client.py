@@ -1,311 +1,365 @@
+"""
+`NetlabClient` is the main entrypoint to the NETLAB+ SDK.
+
+Only `NetlabClient` should be created directly. See the mixin classes for a full list
+of methods:
+
+- :py:class:`netlab.api.ClassApiMixin`
+- :py:class:`netlab.api.PodApiMixin`
+- :py:class:`netlab.api.ReservationApiMixin`
+- :py:class:`netlab.api.SystemApiMixin`
+- :py:class:`netlab.api.UserApiMixin`
+- :py:class:`netlab.api.VmApiMixin`
+
+**Usage**
+
+::
+
+    async with NetlabClient() as client:
+        client: NetlabConnection
+
+        status = await client.system_status_get()
+"""
+
+
 import asyncio
 import logging
 import uuid
-import sys
-from weakref import WeakValueDictionary, finalize
+from weakref import WeakValueDictionary
+from typing import Any, Dict, Optional, NoReturn, Union, TYPE_CHECKING
 
 from .serializer import serialize, deserialize
 from .auth import get_system_config
 from .api import ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, UserApiMixin, VmApiMixin
-from .api.async_shims import AsyncShims
 from .errors import error_decode, ResponseFormatError
 from .errors.common import NetlabConnectionClosedError
+from .config import NetlabServerConfig
 
 logger = logging.getLogger(__name__)
 
+UGLY_TASKS = {
+    'vm.inventory.import.task',
+    'vm.datacenter.test.task',
+    'vm.datacenter.discover.vms.task',
+    'vm.datacenter.discover.hosts.task',
+}
 
-class _SubscriptionQueue(asyncio.Queue):
-    def __init__(self, event, handle):
-        super().__init__()
+if TYPE_CHECKING:  # TODO python3.9 or mypy version
+    EventQueue = asyncio.Queue[asyncio.Future[Dict[str, Any]]]
+    NoReturnTask = asyncio.Future[NoReturn]
+    AnyFuture = asyncio.Future[Any]
+else:
+    EventQueue = Any
+    NoReturnTask = Any
+    AnyFuture = Any
+
+
+__all__ = ['NetlabClient', 'NetlabConnection', 'EventStream']
+
+
+class EventStream(object):
+    """
+    Used to collect events from a netlab subscription.
+
+    :meta private:
+    """
+
+    def __init__(self, connection, queue):
+        self._connection = connection
+        self._queue = queue
+
+    async def get(self) -> Any:
+        """
+        Get the next event from a subscription.
+        """
+        msg = await self._connection._wait_next_event(self._queue)
+        return msg
+
+
+class EventStreamFactory(object):
+    """
+    Used to create an event stream.
+
+    :meta private:
+
+    **Usage**
+
+    ::
+
+        async with NetlabClient() as client:
+            async with client.subscribe('RESERVATION.ADDED') as events:
+                event = await events.get()
+    """
+
+    _connection: 'NetlabConnection'
+    _queue: EventQueue
+    _handle: uuid.UUID
+    _event: str
+    _criteria: Dict[str, Any]
+
+    def __init__(self, connection, event, criteria):
+        self._connection = connection
+        self._queue = asyncio.Queue()
+        self._handle = uuid.uuid4()
         self._event = event
-        self._handle = handle
-        self._not_collected_correctly = None
-        self._exception = None
+        self._criteria = criteria
 
-    def _set_exception(self, exception):
-        self._exception = exception
-        self.put_nowait(None)
+    async def __aenter__(self) -> EventStream:
+        self._connection._event_mapping[self._handle] = self._queue
 
-    def get_nowait(self):
-        if self._exception:
-            raise self._exception
-        return super().get_nowait()
+        await self._connection.call(
+            'event.subscribe',
+            event=self._event,
+            criteria=self._criteria,
+            handle=self._handle)
+        logger.debug('subscription created %s %s', self._handle, self._event)
+        es = EventStream(self._connection, self._queue)
+
+        return es
+
+    async def __aexit__(self, exc_type, exc_value, traceback) -> None:
+        if self._connection.alive():
+            await self._connection.call('event.unsubscribe', handle=self._handle, event=self._event)
+            del self._connection._event_mapping[self._handle]
+            logger.debug('subscription deleted %s %s', self._handle, self._event)
 
 
-class NetlabProtocol(asyncio.Protocol):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._response_mapping = WeakValueDictionary()
-        self._event_mapping = WeakValueDictionary()
-        self._line_buffer = []
-        self._transport = None
-        self._keep_alive_task = None
-        self._keep_alive_spacing = 15
-        self._conn_lost = False
+class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin,
+                       UserApiMixin, VmApiMixin):
+    """
+    An active connection to a NETLAB+ used to communicate with it. Should only be created by a
+    :py:class:`NetlabClient`.
+    """
+    _system_version: str
+    _event_handler_task: NoReturnTask
+    _keep_alive_task: NoReturnTask
 
-    def _check_collected_correctly(self, event, handle):
-        logger.warn("subscription to %s not unsubscribed correctly", event)
+    def __init__(self, reader, writer, config):
+        self._reader: asyncio.StreamReader = reader
+        self._writer: asyncio.StreamWriter = writer
+        self._config = config
+        self._event_mapping: WeakValueDictionary[uuid.UUID, EventQueue] = WeakValueDictionary()
 
-    async def _keep_alive(self):
+    async def _connect(self) -> None:
+        self._event_handler_task = asyncio.ensure_future(self._event_handler())
+        self._keep_alive_task = asyncio.ensure_future(self._keep_alive())
+        config = self._config
+        await self.call('user.authenticate', user=config.user, token=config.token)
+        result = await self.system_status_get()
+        self._server_version = result['sys_sdn_version']
+
+    async def _disconnect(self) -> None:
+        self._writer.close()
+        # await self._writer.wait_closed()
+        self._keep_alive_task.cancel()
+        self._event_handler_task.cancel()
+        await asyncio.wait([self._event_handler_task, self._keep_alive_task])
+
+    async def _keep_alive(self) -> NoReturn:
         while True:
-            await asyncio.sleep(self._keep_alive_spacing)
+            await asyncio.sleep(15)
             try:
-                await asyncio.wait_for(self.call('internal.mbusd.ping', {}), 2.0)
-            except asyncio.TimeoutError:
+                await asyncio.wait_for(self.call('internal.mbusd.ping'), 2.0)
+            except asyncio.TimeoutError as e:
                 logger.debug('keep alive packet lost')
-                self._conn_lost = True
-                self._transport.abort()
+                raise NetlabConnectionClosedError("Keep alive packet lost.") from e
             logger.debug('keep alive packet sent')
 
-    def connection_made(self, transport):
-        logger.debug('connection made')
-        self._transport = transport
-        self._keep_alive_task = asyncio.ensure_future(self._keep_alive())
+    async def _event_handler(self) -> NoReturn:
+        while True:
+            bmsg = await self._reader.readuntil(b'\n')
+            logger.debug('data <--- %s', bmsg)
 
-    def connection_lost(self, exc):
-        logger.debug('connection lost')
-        self._conn_lost = True
-        if self._keep_alive_task:
-            self._keep_alive_task.cancel()
-            # self._keep_alive_task = None
+            msg = deserialize(bmsg.decode('utf-8'))
 
-        exception = NetlabConnectionClosedError()
-        exception.__cause__ = exc
-
-        for response in list(self._response_mapping.values()):
-            if not response.done():
-                response.set_exception(exception)
-        for response in list(self._event_mapping.values()):
-            response._set_exception(exception)
-
-    def data_received(self, data):
-        logger.debug('data <--- %s', data)
-        self._line_buffer.append(data)
-        if b'\n' not in data:
-            return
-        raw_msg = b''.join(self._line_buffer)
-
-        bmsg, extra = raw_msg.split(b'\n')
-        self._line_buffer.clear()
-        self._line_buffer.append(extra)
-
-        msg = deserialize(bmsg.decode('utf-8'))
-
-        if 'id' in msg:
-            responder = self._response_mapping.get(uuid.UUID(msg['id']))
-            if responder:
-                if 'result' in msg:
-                    responder.set_result(msg)
-                elif 'error' in msg:
-                    responder.set_exception(error_decode(msg['error']))
-                else:
-                    raise ResponseFormatError('message did not contain "result" or "error"')
+            if 'id' in msg:
+                ident = uuid.UUID(msg['id'])
+                payload = msg
+            elif 'handle' in msg:
+                ident = uuid.UUID(msg['handle'])
+                payload = msg['params']
             else:
-                logger.debug('data dropped ---x %s', msg)
-        elif 'handle' in msg:
-            responder = self._event_mapping.get(uuid.UUID(msg['handle']))
-            if responder:
-                responder.put_nowait(msg)
-        else:
-            raise ResponseFormatError('message did not contain "handle" or "id"')
+                raise ResponseFormatError('message did not contain "handle" or "id"')
 
-    async def subscribe(self, event, criteria):
-        handle = uuid.uuid4()
-        logger.debug('subscription created %s %s', handle, event)
+            queue = self._event_mapping.get(ident)
 
-        queue = _SubscriptionQueue(event, handle)
-        self._event_mapping[handle] = queue
-        await self.call(
-            'event.subscribe',
-            {'event': event, 'criteria': criteria, 'handle': handle}
-        )
+            if queue is None:
+                continue
 
-        queue._not_collected_correctly = finalize(queue, self._check_collected_correctly, event, handle)
+            responder: AnyFuture = asyncio.Future()
 
-        return queue
+            if 'result' in payload or 'event' in msg:
+                responder.set_result(msg)
+                queue.put_nowait(responder)
+            elif 'error' in payload:
+                responder.set_exception(error_decode(msg['error']))
+                queue.put_nowait(responder)
+            else:
+                raise ResponseFormatError('message did not contain "result" or "error"')
 
-    async def unsubscribe(self, queue: _SubscriptionQueue):
-        logger.debug('subscription deleted %s %s', queue._handle, queue._event)
-        try:
-            await self.call(
-                'event.unsubscribe',
-                {'handle': queue._handle, 'event': queue._event}
-            )
-        except NetlabConnectionClosedError:
-            pass
-        queue._not_collected_correctly.detach()
-
-    async def call(self, method: str, kwargs: dict):
-        handle = uuid.uuid4()
-        data = {
-            'id': handle,
-            'jsonrpc': '2.0',
-            'method': method,
-            'params': kwargs
-        }
-
-        if self._conn_lost:
-            raise NetlabConnectionClosedError()
-
-        future = asyncio.Future()
-        self._response_mapping[handle] = future
+    async def _call_method(self, ident: uuid.UUID, data: Dict[str, Any]) -> Any:
         msg = serialize(data)
         bmsg = msg.encode('utf-8') + b'\n'
         logger.debug('data ---> %s', bmsg)
-        self._transport.write(bmsg)
-        return await future
+        self._writer.write(bmsg)
+        await self._writer.drain()
 
-    async def call_task(self, method: str, kwargs: dict):
+        queue: EventQueue = asyncio.Queue()
+        self._event_mapping[ident] = queue
+
+        msg = await self._wait_next_event(queue)
+
+        if 'result' in msg:
+            return msg['result']
+        elif msg.get('error') is not None:
+            raise error_decode(msg['error'])
+        else:
+            raise ResponseFormatError('message did not contain "result" or "error"')
+
+    async def _call_task(self, ident: uuid.UUID, data: Dict[str, Any]) -> Any:
         handle = uuid.uuid4()
-        queue = _SubscriptionQueue('TASK.COMPLETE', handle)
+        queue: EventQueue = asyncio.Queue()
         self._event_mapping[handle] = queue
 
-        kwargs['notify_complete'] = True
-        kwargs['notify_handle'] = handle
+        data['params']['notify_complete'] = True
+        data['params']['notify_handle'] = handle
 
-        await self.call(method, kwargs)
+        await self._call_method(ident, data)
 
-        result = await queue.get()
+        result = await self._wait_next_event(queue)
 
         if 'params' not in result:
             raise ResponseFormatError('message did not contain "params"')
         msg = result['params']
 
         if 'result' in msg:
-            return msg
+            return msg['result']
         elif msg.get('error') is not None:
             raise error_decode(msg['error'])
         else:
             raise ResponseFormatError('message did not contain "result" or "error"')
 
-    async def disconnect(self):
-        self._transport.close()
+    async def _call_task_ugly(self, ident: uuid.UUID, data: Dict[str, Any]) -> Any:
+        task_id = await self._call_method(ident, data)
+
+        while True:
+            status = await self.call('task.check', task_id=task_id)
+            if status['is_complete']:
+                return status['result']
+            await asyncio.sleep(1)
+
+    async def _wait_next_event(self, queue: EventQueue) -> Any:
+        queue_task: AnyFuture = asyncio.ensure_future(queue.get())
+
         try:
-            await self._keep_alive_task
-        except asyncio.CancelledError:
-            pass
-        self._transport = None
+            completed_tasks, _ = await asyncio.wait(
+                    [queue_task, self._keep_alive_task, self._event_handler_task],
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
 
-    def alive(self):
-        return not self._conn_lost
+            completed_task = completed_tasks.pop()
 
+            if completed_task is queue_task:
+                future = completed_task.result()
+                result = await future
+                return result
+            else:
+                raise NetlabConnectionClosedError() from completed_task.exception()
+        finally:
+            queue_task.cancel()
+            try:
+                await queue_task
+            except asyncio.CancelledError:
+                pass
 
-class AsyncClient(AsyncShims, ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin,
-                  UserApiMixin, VmApiMixin):
-    """
-    A Netlab Client based on asyncio.
+    def alive(self) -> bool:
+        return not bool(self._keep_alive_task.done() or self._event_handler_task.done())
 
-    :param str system: The name to identify a NETLAB+ system. Defaults to **'default'**.
-    :param dict config: Configuration options. See below for all possible options for the :attr:`config`.
-    :param str config_path: File path location of a JSON config file to be used instead of the default location.
-
-    :return: A client instance with which you can use to interact with a remote NETLAB+ system.
-    """
-
-    def __init__(self, system='default', config=None, config_path=None):
-        assert sys.version_info >= (3, 5), "AsyncClient requires python >= 3.5"
-        self.config = config
-        self.config_path = config_path
-        self.system = "default"
-        self._protocol = None
-
-    async def connect(self):
+    async def call(self, method: str, **kwargs: Any) -> Any:
         """
-        Authenticate with netlab. Should be called before other client calls.
-        """
-        config = get_system_config(self.system, self.config, self.config_path)
 
-        loop = asyncio.get_event_loop()
-        try:
-            transport, protocol = await asyncio.wait_for(loop.create_connection(
-                NetlabProtocol, config.host, config.port, ssl=config.ssl,
-                server_hostname=config.server_hostname), 4.0)
-        except asyncio.TimeoutError as e:
-            raise NetlabConnectionClosedError from e
-
-        self._protocol = protocol
-
-        await self.call(
-            'user.authenticate',
-            user=config.user,
-            token=config.token)
-        await self._get_server_version()
-
-    async def disconnect(self):
-        await self._protocol.disconnect()
-        self._protocol = None
-
-    async def subscribe(self, event, **kwargs):
-        """
-        Subscribe to netlab events.
-
-        **Required:**
-
-        :param str method: the event name
-
-        **Keyword Arguments:**
-
-        All other named arguments are used to filter events.
-
-        :return: A queue object that will be populated with events.
-        :rtype: asyncio.Queue
-        """
-        result = await self._protocol.subscribe(event, kwargs)
-        return result
-
-    async def unsubscribe(self, queue):
-        """
-        Unsubscribe to events
-
-        **Required:**
-
-        :param asyncio.Queue queue: The result of the subscribe call to unsubscribe to.
-        """
-        await self._protocol.unsubscribe(queue)
-
-    async def call(self, method, **kwargs):
-        """
-        Calls an API method.
+        :param method: The NETLAB+ method name.
+        :param kwargs: The arguments to pass to netlab.
 
         .. warning::
-            This is a low-level API method and should not be used by most users.
 
-        **Required:**
+            In most cases, it is better to use the higher level methods, rather than this
+            low level method.
+        """
+        ident = uuid.uuid4()
+        data = {
+            'id': ident,
+            'jsonrpc': '2.0',
+            'method': method,
+            'params': kwargs
+        }
 
-        :param str method: the method name
+        if method in UGLY_TASKS:
+            return await self._call_task_ugly(ident, data)
+        elif method.endswith('.task'):
+            return await self._call_task(ident, data)
+        else:
+            return await self._call_method(ident, data)
 
-        **Keyword Arguments:**
+    def subscribe(self, event: str, **criteria: Any) -> EventStreamFactory:
+        """
+        Subscribe to a NETLAB+ event.
 
-        All other named arguments are passed as parameters to the
-        API backend and are specific to the method type.  See the API
-        documentation for method parameters.
+        :meta private:
+
+        :param event: The NETLAB+ event name.
+        :param critera: Any filtering criteria.
+
+        :return: Used to accept new events.
         """
 
-        if not method.endswith('.task'):
-            result = await self._protocol.call(method, kwargs)
-            return result['result']
-        else:
-            result = await self._protocol.call_task(method, kwargs)
-            return result['result']
+        es = EventStreamFactory(self, event, criteria)
+        return es
 
-    def alive(self):
-        return self._protocol and self._protocol.alive()
 
-    async def _get_server_version(self):
-        result = await self.call('system.status.get')
-        self._server_version = result['sys_sdn_version']
+class NetlabClient(object):
+    """
+    Async Context Manager for creating connections to NETLAB+.
+    """
+    _connection: Optional[NetlabConnection]
 
-    async def _chain(self, value, *funcs):
-        value = await value
-        for func in funcs:
-            value = func(value)
-        return value
+    def __init__(
+                self,
+                system: Optional[str] = 'default',
+                config: Union[None, NetlabServerConfig, Dict[str, Any]] = None,  # TODO Mypy cannot infer TypedDict
+                config_path: Optional[str] = None
+            ):
+        """
+        :param system: The name to identify a NETLAB+ system. Defaults to **'default'**.
+        :param config: Configuration options. See below for all possible options for the :attr:`config`.
+        :param config_path: File path location of a JSON config file to be used instead of the default location.
+        """
+        self._config = get_system_config(system, config, config_path)
+        self._connection = None
 
-    async def _list(self, data):
-        result = []
+    async def __aenter__(self) -> NetlabConnection:
+        assert self._connection is None
+        config = self._config
         try:
-            while True:
-                value = await data.__anext__()
-                result.append(value)
-        except StopAsyncIteration:
-            return result
+            logger.debug('connecting to %s', config.host)
+            reader, writer = await asyncio.open_connection(
+                host=config.host, port=config.port, ssl=config.ssl,
+                server_hostname=config.server_hostname, limit=config.message_byte_limit)
+            logger.debug('tcp connection to %s', config.host)
+        except ConnectionAbortedError as e:
+            raise NetlabConnectionClosedError() from e
+        client = NetlabConnection(reader, writer, config)
+        self._connection = client
+        try:
+            await client._connect()
+            logger.debug('completed connection to %s', config.host)
+        except Exception:
+            await client._disconnect()
+            raise
+        return client
+
+    async def __aexit__(self, exc_type, exc_value, traceback):
+        assert self._connection, "__aexit__ called without __aenter__"
+        await self._connection._disconnect()
+        self._connection = None
+        logger.debug('successfully disconnected from %s', self._config.host)

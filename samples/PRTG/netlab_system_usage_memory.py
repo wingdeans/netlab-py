@@ -1,10 +1,13 @@
+import asyncio
+
 import json
 import sys
 
-from netlab.client import Client
-from paepy.ChannelDefinition import CustomSensorResult
+from netlab.async_client import NetlabClient
+from paepy.ChannelDefinition import CustomSensorResult  # type: ignore
 
-if __name__ == "__main__":
+
+async def main():
     # interpret first command line parameter as json object
     if len(sys.argv) == 1:
         # for command line debugging, use the default system
@@ -15,24 +18,27 @@ if __name__ == "__main__":
     system = prtg.get('params', "default").lower()
 
     # PRTG runs sensors as a different user. Specify the Administrator user's netlab config file here
-    client = Client(system, config_path='C:/Users/Administrator/.netlab/config.json')
+    async with NetlabClient(system, config_path='C:/Users/Administrator/.netlab/config.json') as client:
+        # query data from netlab api
+        response = await client.system_usage_memory()
 
-    # query data from netlab api
-    response = client.system_usage_memory()
+        total_b = response['ram']['total_b']
+        free_b = response['ram']['free_b']
+        free_pct = int((free_b / total_b) * 100)
 
-    total_b = response['ram']['total_b']
-    free_b = response['ram']['free_b']
-    free_pct = int((free_b / total_b) * 100)
+        # create sensor result
+        result = CustomSensorResult("OK")
 
-    # create sensor result
-    result = CustomSensorResult("OK")
+        # add primary channel for percentage of free memory
+        result.add_channel(channel_name="Percent Free Memory", primary_channel=True, unit='Percent', value=free_pct)
 
-    # add primary channel for percentage of free memory
-    result.add_channel(channel_name="Percent Free Memory", primary_channel=True, unit='Percent', value=free_pct)
+        # additional channels for remaining values
+        result.add_channel(channel_name="Free Memory", unit="BytesMemory", value=free_b)
+        result.add_channel(channel_name="Total Memory", unit="BytesMemory", value=total_b)
 
-    # additional channels for remaining values
-    result.add_channel(channel_name="Free Memory", unit="BytesMemory", value=free_b)
-    result.add_channel(channel_name="Total Memory", unit="BytesMemory", value=total_b)
+        # print sensor result to stdout
+        print(result.get_json_result())
 
-    # print sensor result to stdout
-    print(result.get_json_result())
+
+if __name__ == "__main__":
+    asyncio.get_event_loop().run_until_complete(main())
