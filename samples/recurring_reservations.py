@@ -14,7 +14,7 @@ POD_ID = 4402  # The pod to reserve
 CLASS_ID = 2  # The class this reservation is for. Can only be set to None if the type below is INSTRUCTOR
 RESERVATION_TYPE = ReservationType.ILT_CLASS  # choose from ('INDIVIDUAL'|'ILT_CLASS'|'TEAM'|'INSTRUCTOR')
 RESERVATION_USERNAME = ''  # This is the user you want to make the reservation for.
-EXERCISE_ID = 4
+EXERCISE_ID = ""
 
 RESERVATION_TIME_ZONE = 'America/Chicago'  # Find your IANA timezone here - https://ndg.tech/hReahU
 RESERVATION_START_TIME = '09:00'  # in HH:MM format, 24 hour time

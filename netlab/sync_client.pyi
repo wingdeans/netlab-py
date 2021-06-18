@@ -59,6 +59,111 @@ class SyncClient(object):
         :return: On success, returns the **cls_id** of the newly created class.
         """
 
+    def class_content_add(self, *, cls_id: int, con_id: str, **kwargs) -> None:
+        r"""
+        This method allows you to add content to a class.
+
+        :param cls_id: Class identifier.
+        :param con_id: Content identifier.
+        """
+
+    def class_content_availability(self, *, cls_id: int, **kwargs) -> List[Dict[str, Any]]:
+        r"""
+        This method provides a list of available class content.
+
+        :param cls_id: Unnique class identifier.
+
+        :return: On success, returns a list of objects with the requested properties:
+
+        **Properties**
+
+        con_access
+            Content is Globally accessible or Private.
+        con_aid
+            Content author ID.
+        con_author
+            Content author name.
+        con_build
+            Build number.
+        con_copyright
+            Content copyright.
+        con_desc
+            Content description.
+        con_gid
+            Unique content identifier.
+        con_global
+            Is content globally accessible or not.
+        con_id
+            Unique content identifier.
+        con_managed
+            Is the content managed or not.
+        con_name
+            Name of content.
+        con_notes
+            Content notes.
+        con_org
+            Content organization.
+        con_origin
+            Source of the content.
+        con_pt_ids
+            Comma separated list of required Pod Types.
+        con_url
+            Content URL.
+        """
+
+    def class_content_list(self, *, cls_id: int, properties: Union[Literal['all'], List[str]] = 'all', **kwargs) -> List[Dict[str, Any]]:
+        r"""
+        This method provides a list of content associated with a class.
+
+        :param cls_id: Unique class identifier.
+        :param properties: Array of properties to retrieve.
+
+        :return: On success, returns a list of objects with the requested properties:
+
+        **Properties**
+
+        con_access
+            Content is Globally accessible or Private.
+        con_aid
+            Content author ID.
+        con_author
+            Content author name.
+        con_build
+            Build number.
+        con_copyright
+            Content copyright.
+        con_desc
+            Content description.
+        con_gid
+            Unique content identifier.
+        con_global
+            Is content globally accessible or not.
+        con_id
+            Unique content identifier.
+        con_managed
+            Is the content managed or not.
+        con_name
+            Name of content.
+        con_notes
+            Content notes.
+        con_org
+            Content organization.
+        con_origin
+            Source of the content.
+        con_pt_ids
+            Comma separated list of required Pod Types.
+        con_url
+            Content URL.
+        """
+
+    def class_content_remove(self, *, cls_id: int, con_id: str, **kwargs) -> None:
+        r"""
+        This method removes content from a class.
+
+        :param cls_id: Class identifier.
+        :param con_id: Content identifier.
+        """
+
     def class_get(self, *, cls_id: int, properties: Union[List[str], Literal['default', 'all']] = 'default', **kwargs) -> Dict[str, Any]:
         r"""
         This method allows you to retrieve a single class and properties.
@@ -1229,11 +1334,11 @@ class SyncClient(object):
             Location of the scheduler image.
         """
 
-    def reservation_make(self, *, type: netlab.enums.reservation.ReservationType, pod_id: int, cls_id: Optional[int] = None, end_time: datetime.datetime, start_time: Optional[datetime.datetime] = None, acc_id: Optional[int] = None, reserver_id: Optional[int] = None, tz_id: Optional[int] = None, tz_olson: Optional[str] = None, team: Optional[int] = None, pt_id: Optional[int] = None, ex_id: int, init_config: netlab.enums.reservation.InitConfig = netlab.enums.InitConfig.NONE, **kwargs) -> Dict[str, Any]:
+    def reservation_make(self, *, type: netlab.enums.reservation.ReservationType, pod_id: int, cls_id: int, end_time: datetime.datetime, start_time: Optional[datetime.datetime] = None, acc_id: Optional[int] = None, reserver_id: Optional[int] = None, tz_id: Optional[int] = None, tz_olson: Optional[str] = None, team: Optional[str] = None, pt_id: Optional[int] = None, ex_id: str, init_config: netlab.enums.reservation.InitConfig = netlab.enums.InitConfig.NONE, **kwargs) -> Dict[str, Any]:
         r"""
         :param type: Type of reservation.
         :param pod_id: Pod identifier.
-        :param cls_id: Class identifier. Not required where **type** is 'INSTRUCTOR'.
+        :param cls_id: Class identifier.
         :param end_time: Local time end of reservation. This must be on a half hour slot boundary.
         :param start_time: Local time start of reservation. If not specified it will use the current
             datetime.
@@ -1544,17 +1649,16 @@ class SyncClient(object):
         """
 
     @staticmethod
-    def reservation_timeslot_adjuster(*, user_time, round_low=False) -> datetime.datetime:
+    def reservation_timeslot_adjuster(*, user_time: datetime.datetime, round_low: bool = False) -> datetime.datetime:
         r"""
         Round a datetime to the nearest half hour, which is required for some times in netlab.
 
-        :param datetime.datetime user_time: Must be a datetime object. Adjusted for fulfilling time slot
+        :param user_time: Must be a datetime object. Adjusted for fulfilling time slot
             if not already time slot acceptable.
-        :param bool round_low: True: rounds time in minutes down to the low timeslot. False: rounds time up to next
+        :param round_low: True: rounds time in minutes down to the low timeslot. False: rounds time up to next
             timeslot.
 
         :return: Datetime rounded to half hour.
-        :rtype: datetime.datetime
         """
 
     def system_perf_query(self, *, start_time: datetime.datetime, end_time: Optional[datetime.datetime] = None, metrics: Optional[List[str]] = None, sources: Optional[List[str]] = None, **kwargs) -> List[Dict[str, Any]]:
@@ -2980,7 +3084,7 @@ class SyncClient(object):
         :param vm_id: Virtual machine identifier.
         """
 
-    def vm_license_list(self, *, vdc_id: Optional[int] = None, vh_id: Optional[int] = None, vl_server: Optional[int] = None, vl_key: Optional[int] = None, vl_type: Optional[int] = None, **kwargs) -> List[Dict[str, Any]]:
+    def vm_license_list(self, *, vdc_id: Optional[int] = None, vh_id: Optional[int] = None, vl_server: Optional[int] = None, vl_key: Optional[int] = None, vl_type: Optional[netlab.enums.vm.VirtualMachineLicenseType] = None, **kwargs) -> List[Dict[str, Any]]:
         r"""
         This method returns a list of cached VMware vCenter and server licenses.
 
@@ -2998,7 +3102,7 @@ class SyncClient(object):
         :param vh_id: return license for vm host identified by **vh_id** in NETLAB+
         :param vl_server: return license with hostname or IP address matching **vl_server** in vCenter
         :param vl_key: return license with key matching **vl_key** in vCenter
-        :param vl_type: License type. :py:class:`netlab.enums.VirtualMachineLicenseType`
+        :param vl_type: License type.
 
         :returns: A list of dictionaries with the following properties.
 

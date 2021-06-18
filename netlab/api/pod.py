@@ -5,7 +5,7 @@ from uuid import UUID
 
 import re
 
-from ..utils import hdr_result, version_gte
+from ..utils import hdr_result, version_gte, omit_nones
 from ..datatypes import PCCloneSpec, HDRResult
 from .. import enums
 from ._client_protocol import ClientProtocol
@@ -161,23 +161,26 @@ class PodApiMixin(ClientProtocol):
         method = "pod.update"
         param: Dict[str, Any] = {
             'pod_id': pod_id,
+            'pod_name': pod_name,
+            'pod_desc': pod_desc,
+            'pod_auto_net_enabled': pod_auto_net_enabled,
+            'pod_auto_net_host_setup': pod_auto_net_host_setup,
+            'pod_auto_net_host_teardown': pod_auto_net_host_teardown,
+            'pod_adv_settings': pod_adv_settings,
+            'pod_acl_enabled': pod_acl_enabled,
         }
-        if pod_name is not None:
-            param['pod_name'] = pod_name
-        if pod_desc is not None:
-            param['pod_desc'] = pod_desc
-        if pod_auto_net_enabled is not None:
-            param['pod_auto_net_enabled'] = pod_auto_net_enabled
-        if pod_auto_net_host_setup is not None:
-            param['pod_auto_net_host_setup'] = pod_auto_net_host_setup
-        if pod_auto_net_host_teardown is not None:
-            param['pod_auto_net_host_teardown'] = pod_auto_net_host_teardown
-        if pod_adv_settings is not None:
-            param['pod_adv_settings'] = pod_adv_settings
-        if pod_acl_enabled is not None:
-            param['pod_acl_enabled'] = pod_acl_enabled
 
-        return await self.call(method, **param)
+        param = omit_nones(param, {
+            'pod_name',
+            'pod_desc',
+            'pod_auto_net_enabled',
+            'pod_auto_net_host_setup',
+            'pod_auto_net_host_teardown',
+            'pod_adv_settings',
+            'pod_acl_enabled',
+        })
+
+        return await self.call(method, **param, **kwargs)
 
     async def pod_add(
                 self,
@@ -215,22 +218,24 @@ class PodApiMixin(ClientProtocol):
         param = {
             'pod_id': pod_id,
             'pt_id': pt_id,
+            'devices': devices,
+            'pod_acl_enabled': pod_acl_enabled,
+            'pod_adv_settings': pod_adv_settings,
+            'pod_auto_net_enabled': pod_auto_net_enabled,
+            'pod_auto_net_host_setup': pod_auto_net_host_setup,
+            'pod_auto_net_host_teardown': pod_auto_net_host_teardown,
+            'pod_cat': pod_cat,
+            'pod_desc': pod_desc,
+            'pod_name': pod_name,
         }
 
-        if devices is not None:
-            param['devices'] = devices
-        if pod_acl_enabled is not None:
-            param['pod_acl_enabled'] = pod_acl_enabled
-        if pod_adv_settings is not None:
-            param['pod_adv_settings'] = pod_adv_settings
-        param['pod_auto_net_enabled'] = pod_auto_net_enabled
-        param['pod_auto_net_host_setup'] = pod_auto_net_host_setup
-        param['pod_auto_net_host_teardown'] = pod_auto_net_host_teardown
-        param['pod_cat'] = pod_cat
-        if pod_desc is not None:
-            param['pod_desc'] = pod_desc
-        if pod_name is not None:
-            param['pod_name'] = pod_name
+        param = omit_nones(param, {
+            'devices',
+            'pod_acl_enabled',
+            'pod_adv_settings',
+            'pod_desc',
+            'pod_name',
+        })
 
         param.update(kwargs)
         return await self.call(method, **param)

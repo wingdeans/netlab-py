@@ -27,3 +27,13 @@ class ClassExtensionSlots(Enum):
     """
     COMMUNITY = -1
     "Use the community setting."
+
+
+class ContentAccessiblity(Enum):
+    """
+    Content accessiblity.
+    """
+    GLOBAL = 'G'
+    "Globally accessible."
+    PRIVATE = 'P'
+    "Private."

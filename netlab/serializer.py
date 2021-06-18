@@ -25,6 +25,7 @@ ENUMS = {
     'time_format': enums.TimeFormat,
     'cls_ext_slots_per_res': (enums.ClassExtensionSlots, int),
     'com_ext_slots_per_res': (enums.CommunityExtensionSlots, int),
+    'con_access': enums.ContentAccessiblity,
 }
 
 ENUM_CSV = {
@@ -32,6 +33,10 @@ ENUM_CSV = {
 
     # Pod
     'pod_cat_values': enums.PodCategory,
+}
+
+STR_CSV = {
+    'con_pt_ids',
 }
 
 DATE_FIELDS = {
@@ -85,6 +90,7 @@ TIMEDELTA_FIELDS = {
 BOOLEAN_FIELDS = {
     # Class
     'cls_change_ex', 'cls_no_delete', 'cls_retain_ilt', 'cls_retain_st', 'cls_self_sched', 'cls_team_sched', 'lead',
+    'con_managed', 'con_global', 'registered', 'auth_all_communities',
 
     # System
     'sys_logins_enabled',
@@ -123,6 +129,7 @@ DECIMAL_FIELDS = {
 INT_FIELDS = {
     # Class
     'cls_max_slots_per_res', 'cls_min_hours_btw_res', 'cls_retain_period', 'com_id' 'cls_id', 'acc_id',
+    'con_trustee',
 
     # Lab
     'con_build', 'con_fs_id', 'con_trustee', 'ex_index', 'ex_minutes', 'ex_fs_id',
@@ -220,6 +227,8 @@ def process(obj):
         if field in ENUM_CSV and value is not None:
             enum = ENUM_CSV[field]
             obj[field] = list(map(lambda v: enum[v], value.split(',')))
+        if field in STR_CSV:
+            obj[field] = value.split(',')
         if field in BLANK_IS_NONE_FIELDS and value == '':
             obj[field] = None
     return obj

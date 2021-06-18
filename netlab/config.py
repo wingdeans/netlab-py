@@ -22,7 +22,6 @@ class NetlabServerConfig(TypedDict):
             "user": "administrator",
             "token": "S25GWP5P2247CMRDNLTCNKATT49KSGEDDPXMTM6A",
             "port": 9000,
-            "timeout": 10
         }
 
         async with NetlabClient(config=config) as client:
@@ -36,12 +35,10 @@ class NetlabServerConfig(TypedDict):
     "Token obtained from NETLAB+ system."
     port: int
     "Port of remote NETLAB+ API. Usually ``9000``."
-    timeout: int
-    "The amount of time in seconds of no response from the socket before it will close. Defaults to ``10``."
     server_hostname: Optional[str]
     "The hostname that ssl is configured to use. Only required if it is diffrent from 'host'."
     ssl: bool
-    "Use ssl when connecting to NETLAB+"
+    "Use ssl when connecting to NETLAB+. Deprecated, Please always use ssl."
     message_byte_limit: int
     "The maximum size of a NETLAB+ message."
 
@@ -60,5 +57,3 @@ class NetlabServerEnvConfig(TypedDict, total=True):
     "Token obtained from NETLAB+ system."
     NETLAB_CONFIG_PORT: str
     "Port of remote NETLAB+ API."
-    NETLAB_CONFIG_TIMEOUT: str
-    "The amount of time in seconds of no response from the socket before it will close."

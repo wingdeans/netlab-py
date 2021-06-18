@@ -4,6 +4,7 @@ import logging
 import os
 import warnings
 from ipaddress import ip_address
+from pathlib import Path
 
 from .errors.common import InvalidConfig
 
@@ -19,7 +20,6 @@ class SystemConfig(NamedTuple):
     token: str
     host: str
     port: int
-    timeout: int
     ssl: bool
     server_hostname: Optional[str]
     message_byte_limit: int
@@ -29,7 +29,6 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
     defaults: Any = {
         'host': 'localhost',
         'port': 9000,
-        'timeout': 10,
         'ssl': True,
         'server_hostname': None,
         'message_byte_limit': 1024 * 1024 * 64,
@@ -67,6 +66,12 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
         raise InvalidConfig('Config missing required "user".')
     if 'token' not in defaults:
         raise InvalidConfig('Config missing required "token".')
+    if 'timeout' in defaults:
+        defaults.pop('timeout')
+        warnings.warn('Config contains `timeout`, which is deprecated.', DeprecationWarning)
+    if not defaults['ssl']:
+        warnings.warn('SSL is not being used, this is insecure.', DeprecationWarning)
+
     return SystemConfig(**defaults)
 
 
@@ -80,7 +85,7 @@ def load_config(system=None, config_path=None):
     """
     config_file = find_config_file(config_path)
 
-    if not config_file:
+    if not config_file or not config_file.exists():
         return {}
 
     try:
@@ -103,7 +108,11 @@ def add_config(system, config, config_path=None):
     current_config[system] = config
     config_file = find_config_file(config_path)
     if not config_file:
-        config_file = DEFAULT_CONFIG_PATH
+        env_path = os.environ.get('NETLAB_CONFIG')
+        if env_path:
+            config_file = Path(env_path) / 'config.json'
+        else:
+            config_file = Path(DEFAULT_CONFIG_PATH)
 
     try:
         os.makedirs(os.path.dirname(config_file), exist_ok=True)
@@ -134,7 +143,7 @@ def remove_config(system, config_path=None):
         raise
 
 
-def find_config_file(config_path: Optional[str] = None):
+def find_config_file(config_path: Optional[str] = None) -> Path:
     netlab_config_path = os.environ.get('NETLAB_CONFIG')
 
     environment_path = os.path.join(
@@ -148,8 +157,4 @@ def find_config_file(config_path: Optional[str] = None):
         DEFAULT_CONFIG_PATH
     ])
 
-    for path in paths:
-        if os.path.exists(path):
-            return path
-
-    return None
+    return Path(next(paths))

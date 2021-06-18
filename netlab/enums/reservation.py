@@ -2,15 +2,15 @@ from enum import Enum
 
 
 class ReservationType(Enum):
-    ""
+    "Type of reservation."
     INDIVIDUAL = 'S'  # 'INDIVIDUAL'
-    "Individual reservation type."
+    "Individual student reservation."
     ILT_CLASS = 'C'  # 'ILT_CLASS'
-    "ILT class"
+    "Instructor-led class reservation."
     TEAM = 'T'  # 'TEAM'
-    "Team"
+    "Team student reservation."
     INSTRUCTOR = 'I'  # 'INSTRUCTOR'
-    "Instructor"
+    "Instructor reservation for own use."
 
 
 class ReservationScope(Enum):

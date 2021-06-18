@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Optional, List, Any, Union, Dict
+from typing import Optional, List, Any, Union, Dict, cast
 from typing_extensions import Literal
 
 from .. import enums
@@ -512,3 +512,165 @@ class ClassApiMixin(ClientProtocol):
         acc_id_csv = ','.join(map(str, roster_acc_id))
 
         return await self.call(method, cls_id=cls_id, ros_team=ros_team, roster_acc_id=acc_id_csv, **kwargs)
+
+    async def class_content_add(
+        self,
+        *,
+        cls_id: int,
+        con_id: str,
+        **kwargs,
+    ) -> None:
+        """
+        This method allows you to add content to a class.
+
+        :param cls_id: Class identifier.
+        :param con_id: Content identifier.
+        """
+
+        method = "class.content.add"
+        return await self.call(
+            method,
+            cls_id=cls_id,
+            con_id=con_id,
+            **kwargs,
+        )
+
+    async def class_content_availability(
+        self,
+        *,
+        cls_id: int,
+        **kwargs,
+    ) -> List[Dict[str, Any]]:
+        """
+        This method provides a list of available class content.
+
+        :param cls_id: Unnique class identifier.
+
+        :return: On success, returns a list of objects with the requested properties:
+
+        **Properties**
+
+        con_access
+            Content is Globally accessible or Private.
+        con_aid
+            Content author ID.
+        con_author
+            Content author name.
+        con_build
+            Build number.
+        con_copyright
+            Content copyright.
+        con_desc
+            Content description.
+        con_gid
+            Unique content identifier.
+        con_global
+            Is content globally accessible or not.
+        con_id
+            Unique content identifier.
+        con_managed
+            Is the content managed or not.
+        con_name
+            Name of content.
+        con_notes
+            Content notes.
+        con_org
+            Content organization.
+        con_origin
+            Source of the content.
+        con_pt_ids
+            Comma separated list of required Pod Types.
+        con_url
+            Content URL.
+        """
+        method = "class.content.availability"
+
+        return await self.call(
+            method,
+            cls_id=cls_id,
+            **kwargs,
+        )
+
+    async def class_content_list(
+        self,
+        *,
+        cls_id: int,
+        properties: Union[Literal['all'], List[str]] = 'all',
+        **kwargs,
+    ) -> List[Dict[str, Any]]:
+        """
+        This method provides a list of content associated with a class.
+
+        :param cls_id: Unique class identifier.
+        :param properties: Array of properties to retrieve.
+
+        :return: On success, returns a list of objects with the requested properties:
+
+        **Properties**
+
+        con_access
+            Content is Globally accessible or Private.
+        con_aid
+            Content author ID.
+        con_author
+            Content author name.
+        con_build
+            Build number.
+        con_copyright
+            Content copyright.
+        con_desc
+            Content description.
+        con_gid
+            Unique content identifier.
+        con_global
+            Is content globally accessible or not.
+        con_id
+            Unique content identifier.
+        con_managed
+            Is the content managed or not.
+        con_name
+            Name of content.
+        con_notes
+            Content notes.
+        con_org
+            Content organization.
+        con_origin
+            Source of the content.
+        con_pt_ids
+            Comma separated list of required Pod Types.
+        con_url
+            Content URL.
+        """
+        method = "class.content.list"
+
+        if properties == 'all':
+            properties = cast(Literal['all'], None)
+
+        return await self.call(
+            method,
+            cls_id=cls_id,
+            properties=properties,
+            **kwargs,
+        )
+
+    async def class_content_remove(
+        self,
+        *,
+        cls_id: int,
+        con_id: str,
+        **kwargs,
+    ) -> None:
+        """
+        This method removes content from a class.
+
+        :param cls_id: Class identifier.
+        :param con_id: Content identifier.
+        """
+        method = "class.content.remove"
+
+        return await self.call(
+            method,
+            cls_id=cls_id,
+            con_id=con_id,
+            **kwargs,
+        )

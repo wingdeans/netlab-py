@@ -1,12 +1,12 @@
 [tool.poetry]
 name = "netlab"
-version = "21.1.2.1"
+version = "21.1.2.3"
 description = "NETLAB+ VE SDK for Python"
 license = "MIT"
 readme = "README.md"
 homepage = "https://www.netdevgroup.com/"
 keywords = ["netlab", "development", "netlab", "ndg"]
-authors = ["Aaron Schif <aschif@netdevgroup.com>"]
+authors = ["Aaron Schif <aschif@netdevgroup.com>", "Jeff Baier <jbaier@netdevgroup.com>"]
 classifiers = [
     'Development Status :: 4 - Beta',
     'Intended Audience :: Education',

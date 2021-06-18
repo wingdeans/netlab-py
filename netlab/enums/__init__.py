@@ -4,7 +4,7 @@ Netlab enums.
 
 from .common import TimeFormat, DateFormat, HDRSeverity, HDRStatus
 
-from .klass import ClassEmailLogs, ClassLabLimit, ClassExtensionSlots
+from .klass import ClassEmailLogs, ClassLabLimit, ClassExtensionSlots, ContentAccessiblity
 from .pod import (
     PCIcon, PCType, PLIcon, PodCategory, PodState, RemoveVMS, VirtualHostComPath, VirtualMachineRole,
     PodAdminState, PodCurrentState
@@ -23,7 +23,7 @@ __all__ = (
 
     'ReservationType', 'ReservationScope', 'InitConfig',
 
-    'AccountPrivileges', 'AccountType', 'CommunityExtensionSlots',
+    'AccountPrivileges', 'AccountType', 'CommunityExtensionSlots', 'ContentAccessiblity',
 
     'PowerState', 'CloneStorageAllocation', 'CloneType', 'VirtualMachineLicenseType'
 )

@@ -3,7 +3,7 @@ from typing_extensions import Literal
 from datetime import datetime, timedelta, date as date_type
 
 from .. import enums
-from ..utils import minimum_version
+from ..utils import minimum_version, omit_nones
 from ._client_protocol import ClientProtocol
 
 from typing import overload
@@ -11,48 +11,50 @@ from typing import overload
 
 class ReservationApiMixin(ClientProtocol):
     @staticmethod
-    def reservation_timeslot_adjuster(*, user_time, round_low=False) -> datetime:
+    def reservation_timeslot_adjuster(*, user_time: datetime, round_low: bool = False) -> datetime:
         """
         Round a datetime to the nearest half hour, which is required for some times in netlab.
 
-        :param datetime.datetime user_time: Must be a datetime object. Adjusted for fulfilling time slot
+        :param user_time: Must be a datetime object. Adjusted for fulfilling time slot
             if not already time slot acceptable.
-        :param bool round_low: True: rounds time in minutes down to the low timeslot. False: rounds time up to next
+        :param round_low: True: rounds time in minutes down to the low timeslot. False: rounds time up to next
             timeslot.
 
         :return: Datetime rounded to half hour.
-        :rtype: datetime.datetime
         """
 
-        if round_low:
-            adjusted_minutes = 30 * (user_time.minute // 30)  # floor division used to round minutes down
-            adjusted_time = user_time.replace(minute=adjusted_minutes)
+        adjusted_minutes = 30 * (user_time.minute // 30)  # floor division used to round minutes down
+        adjusted_time = user_time.replace(minute=adjusted_minutes, second=0, microsecond=0)
+
+        if adjusted_time == user_time or round_low:
+            pass
         else:
-            adjusted_time = user_time + (datetime.min - user_time) % timedelta(minutes=30)
-        return adjusted_time.replace(second=0, microsecond=0)
+            adjusted_time += timedelta(minutes=30)
+
+        return adjusted_time
 
     async def reservation_make(
                 self,
                 *,
                 type: enums.ReservationType,
                 pod_id: int,
-                cls_id: Optional[int] = None,
+                cls_id: int,
                 end_time: datetime,
                 start_time: Optional[datetime] = None,
                 acc_id: Optional[int] = None,
                 reserver_id: Optional[int] = None,
                 tz_id: Optional[int] = None,
                 tz_olson: Optional[str] = None,
-                team: Optional[int] = None,
+                team: Optional[str] = None,
                 pt_id: Optional[int] = None,
-                ex_id: int,
+                ex_id: str,
                 init_config: enums.InitConfig = enums.InitConfig.NONE,
                 **kwargs
             ) -> Dict[str, Any]:
         """
         :param type: Type of reservation.
         :param pod_id: Pod identifier.
-        :param cls_id: Class identifier. Not required where **type** is 'INSTRUCTOR'.
+        :param cls_id: Class identifier.
         :param end_time: Local time end of reservation. This must be on a half hour slot boundary.
         :param start_time: Local time start of reservation. If not specified it will use the current
             datetime.
@@ -99,28 +101,30 @@ class ReservationApiMixin(ClientProtocol):
             'type': fixed_type,
             'pod_id': pod_id,
             'end_time': end_time,
+            'start_time': start_time,
+            'acc_id': acc_id,
+            'reserver_id': reserver_id,
+            'tz_id': tz_id,
+            'tz_olson': tz_olson,
+            'team': team,
+            'pt_id': pt_id,
+            'ex_id': ex_id,
+            'cls_id': cls_id,
+            'init_config': init_config,
         }
 
-        if start_time:
-            res_param['start_time'] = start_time
-        if acc_id:
-            res_param['acc_id'] = acc_id
-        if reserver_id:
-            res_param['reserver_id'] = reserver_id
-        if tz_id:
-            res_param['tz_id'] = tz_id
-        if tz_olson:
-            res_param['tz_olson'] = tz_olson
-        if team:
-            res_param['team'] = team
-        if pt_id:
-            res_param['pt_id'] = pt_id
-        if ex_id:
-            res_param['ex_id'] = ex_id
-        if cls_id:
-            res_param['cls_id'] = cls_id
-        if init_config:
-            res_param['init_config'] = init_config
+        res_param = omit_nones(res_param, {
+            'start_time',
+            'acc_id',
+            'reserver_id',
+            'tz_id',
+            'tz_olson',
+            'team',
+            'pt_id',
+            'ex_id',
+            'cls_id',
+            'init_config',
+        })
 
         res_param.update(kwargs)
         return await self.call(method, **res_param)
@@ -184,24 +188,26 @@ class ReservationApiMixin(ClientProtocol):
         params = {
             'date': date,
             'type': type,
+            'acc_id': acc_id,
+            'cls_id': cls_id,
+            'ex_id': ex_id,
+            'pod_id': pod_id,
+            'reserver_id': reserver_id,
+            'team': team,
+            'tz_id': tz_id,
+            'tz_olson': tz_olsen,
         }
 
-        if acc_id is not None:
-            params['acc_id'] = acc_id
-        if cls_id is not None:
-            params['cls_id'] = cls_id
-        if ex_id is not None:
-            params['ex_id'] = ex_id
-        if pod_id is not None:
-            params['pod_id'] = pod_id
-        if reserver_id is not None:
-            params['reserver_id'] = reserver_id
-        if team is not None:
-            params['team'] = team
-        if tz_id is not None:
-            params['tz_id'] = tz_id
-        if tz_olsen is not None:
-            params['tz_olsen'] = tz_olsen
+        params = omit_nones(params, {
+            'acc_id',
+            'cls_id',
+            'ex_id',
+            'pod_id',
+            'reserver_id',
+            'team',
+            'tz_id',
+            'tz_olson',
+        })
 
         return await self.call(method, **params, **kwargs)
 

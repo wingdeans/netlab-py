@@ -40,9 +40,7 @@ def config(ctx, system):
 @click.option('--user', prompt=True, help="User account ID from NETLAB+ system.")
 @click.option('--token', prompt=True, help="Token obtained from NETLAB+ system.")
 @click.option('--port', type=click.INT, help="TCP port to connect to the remote NETLAB+ API. Defaults to 9000.")
-@click.option('--timeout', prompt=True, default=10, help="The amount of time in seconds of no response from the "
-                                                         "socket before it will close. Defaults to 10.")
-def add(system, host, user, token, port, timeout):
+def add(system, host, user, token, port):
     """ Add a new system with all required settings """
     current_config = load_config()
     if system in current_config:
@@ -53,7 +51,6 @@ def add(system, host, user, token, port, timeout):
         'host': host,
         'user': user,
         'token': token,
-        'timeout': timeout
     }
 
     if port:

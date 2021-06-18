@@ -1,6 +1,5 @@
-from typing import TypeVar, Callable, Any, cast
+from typing import TypeVar, Callable, Any, cast, Dict, Set
 import functools
-import inspect
 from distutils.version import LooseVersion
 
 from .enums import HDRSeverity
@@ -58,22 +57,13 @@ def hdr_result(results, severity_level=HDRSeverity.WARN) -> HDRResult:
     return response
 
 
-class ParamsMixin:
-    def get_params(self):
-        frame = inspect.currentframe()
-        outer_frames = inspect.getouterframes(frame)
-        caller_frame = outer_frames[1][0]
+def omit_nones(value: Dict[str, Any], names: Set[str]) -> Dict[str, Any]:
+    result = {}
 
-        argvalues = inspect.getargvalues(caller_frame)
-        args = argvalues.args
-        args.remove('self')
-        values = argvalues.locals
-        kwargs = argvalues.locals.get('kwargs', dict())
+    for k, v in value.items():
+        if v is None and k in names:
+            continue
+        else:
+            result[k] = v
 
-        params = {}
-        for arg in args:
-            value = values[arg]
-            if value is not None:
-                params[arg] = value
-        params.update(kwargs)
-        return params
+    return result

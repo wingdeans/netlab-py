@@ -1,5 +1,6 @@
-from typing import Optional, List, Any, Dict
+from typing import Optional, List, Any, Dict, overload
 from typing_extensions import Literal
+
 import warnings
 
 from .. import enums
@@ -681,6 +682,22 @@ class VmApiMixin(ClientProtocol):
             new_snapshot_name=new_snapshot_name, new_snapshot_description=new_snapshot_description,
             **kwargs)
 
+    @overload
+    async def vm_snapshot_get_list(
+        self,
+        *,
+        pc_id: int,
+    ) -> Dict[str, Any]:
+        ...
+
+    @overload
+    async def vm_snapshot_get_list(
+        self,
+        *,
+        vm_id: int,
+    ) -> Dict[str, Any]:
+        ...
+
     async def vm_snapshot_get_list(
                 self,
                 *,
@@ -720,6 +737,22 @@ class VmApiMixin(ClientProtocol):
         """
         method = "vm.snapshot.get.list.task"
         return await self.call(method, vm_id=vm_id, pc_id=pc_id, **kwargs)
+
+    @overload
+    async def vm_snapshot_get_tree(
+        self,
+        *,
+        pc_id: int,
+    ) -> Dict[str, Any]:
+        ...
+
+    @overload
+    async def vm_snapshot_get_tree(
+        self,
+        *,
+        vm_id: int,
+    ) -> Dict[str, Any]:
+        ...
 
     async def vm_snapshot_get_tree(
                 self,
@@ -936,7 +969,7 @@ class VmApiMixin(ClientProtocol):
                 vh_id: Optional[int] = None,
                 vl_server: Optional[int] = None,
                 vl_key: Optional[int] = None,
-                vl_type: Optional[int] = None,
+                vl_type: Optional[enums.VirtualMachineLicenseType] = None,
                 **kwargs
             ) -> List[Dict[str, Any]]:
         """
@@ -956,7 +989,7 @@ class VmApiMixin(ClientProtocol):
         :param vh_id: return license for vm host identified by **vh_id** in NETLAB+
         :param vl_server: return license with hostname or IP address matching **vl_server** in vCenter
         :param vl_key: return license with key matching **vl_key** in vCenter
-        :param vl_type: License type. :py:class:`netlab.enums.VirtualMachineLicenseType`
+        :param vl_type: License type.
 
         :returns: A list of dictionaries with the following properties.
 
