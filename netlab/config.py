@@ -30,7 +30,7 @@ class NetlabServerConfig(TypedDict):
     host: str
     "IP Address or hostname of remote NETLAB+ API."
     user: str
-    "User account username from NETLAB+ system. Usually ``'administrator'``."
+    "Currently ``'administrator'`` is the only user account allowed to use the API."
     token: str
     "Token obtained from NETLAB+ system."
     port: int

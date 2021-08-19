@@ -10,18 +10,6 @@ from ..datatypes import PCCloneSpec, HDRResult
 from .. import enums
 from ._client_protocol import ClientProtocol
 
-CLONE_SPEC_ATTRS = {
-    'pc_type',
-    'source_snapshot',
-    'clone_snapshot',
-    'clone_type',
-    'clone_role',
-    'clone_name',
-    'clone_storage_alloc',
-    'clone_datastore',
-    'clone_vh_id',
-}
-
 
 class PodApiMixin(ClientProtocol):
     pod_default_props = ['pod_id', 'pod_name', 'pt_id', 'pod_current_state']
@@ -104,7 +92,7 @@ class PodApiMixin(ClientProtocol):
 
         for pl_index, vms in enumerate(zip(user_pc_clone_specs, remote_pc_list), 1):
             user_vm, existing_vm = vms
-            bad_clone_specs = set(user_vm.keys()) - CLONE_SPEC_ATTRS
+            bad_clone_specs = set(user_vm.keys()) - PCCloneSpec.__annotations__.keys()
             if bad_clone_specs:
                 raise ValueError("These keys are not allowed: {}".format(bad_clone_specs))
 
@@ -114,20 +102,26 @@ class PodApiMixin(ClientProtocol):
                     'pc_type': user_vm.get('pc_type', existing_vm['pc_type']),
                 })
             else:
+
                 vm_path_match = re.match(r'^\[(.*)\].*', existing_vm['vm_path'])
                 assert vm_path_match
+
+                copied_user_vm = user_vm.copy()
+                del user_vm
+
                 new_vm_out.append({
                     'pl_index': pl_index,
-                    'pc_type': user_vm.get('pc_type', existing_vm['pc_type']),
+                    'pc_type': copied_user_vm.pop('pc_type', existing_vm['pc_type']),
                     'source_vm_id': existing_vm['vm_id'],
-                    'source_snapshot': user_vm.get('source_snapshot', existing_vm['vm_snapshot']),
-                    'clone_snapshot': user_vm.get('clone_snapshot', existing_vm['vm_snapshot']),
-                    'clone_type': user_vm.get('clone_type', 'LINKED'),
-                    'clone_role': user_vm.get('clone_role', 'NORMAL'),
-                    'clone_name': user_vm.get('clone_name', clone_pod_name + '_' + existing_vm['pc_label']),
-                    'clone_storage_alloc': user_vm.get('clone_storage_alloc', 'ONDEMAND'),
-                    'clone_datastore': user_vm.get('clone_datastore', vm_path_match.group(1)),
-                    'clone_vh_id': user_vm.get('clone_vh_id', existing_vm['vh_id']),
+                    'source_snapshot': copied_user_vm.pop('source_snapshot', existing_vm['vm_snapshot']),
+                    'clone_snapshot': copied_user_vm.pop('clone_snapshot', existing_vm['vm_snapshot']),
+                    'clone_type': copied_user_vm.pop('clone_type', 'LINKED'),
+                    'clone_role': copied_user_vm.pop('clone_role', 'NORMAL'),
+                    'clone_name': copied_user_vm.pop('clone_name', clone_pod_name + '_' + existing_vm['pc_label']),
+                    'clone_storage_alloc': copied_user_vm.pop('clone_storage_alloc', 'ONDEMAND'),
+                    'clone_datastore': copied_user_vm.pop('clone_datastore', vm_path_match.group(1)),
+                    'clone_vh_id': copied_user_vm.pop('clone_vh_id', existing_vm['vh_id']),
+                    **copied_user_vm,
                 })
 
         return new_vm_out

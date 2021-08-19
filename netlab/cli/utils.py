@@ -1,40 +1,34 @@
 import json
 import socket
 import sys
+import ssl
 
 import click
-from ..async_client import NetlabClient
 from ..errors.common import AuthenticationError, InvalidConfig
 from tabulate import tabulate
 
 
-def get_client(system='default', config=None, config_path=None, catch_exceptions=True) -> NetlabClient:
-    if not catch_exceptions:
-        netlab_client = NetlabClient(system, config, config_path)
-        return netlab_client
-
-    try:
-        netlab_client = NetlabClient(system, config, config_path)
-    except InvalidConfig as e:
-        click.secho("{}: {}".format(type(e).__name__, e), fg='red')
+def print_exception(exception: Exception):
+    if isinstance(exception, InvalidConfig):
+        click.secho("{}: {}".format(type(exception).__name__, exception), fg='red')
         click.secho("Check your config.json file for errors.")
-        sys.exit(1)
-    except json.JSONDecodeError as e:
-        click.secho("{}: {}".format(type(e).__name__, e), fg='red')
+    elif isinstance(exception, json.JSONDecodeError):
+        click.secho("{}: {}".format(type(exception).__name__, exception), fg='red')
         click.secho("Your config.json file has syntax errors and cannot be decoded.")
-        sys.exit(1)
-    except AuthenticationError as e:
-        click.secho("{}: {}".format(type(e).__name__, e), fg='red')
+    elif isinstance(exception, AuthenticationError):
+        click.secho("{}: {}".format(type(exception).__name__, exception), fg='red')
         click.secho("Check your API key for problems. Make sure you are using the correct user, token, and source "
                     "IP address. Make sure your API key is active.")
-        sys.exit(1)
-    except socket.error as e:
-        click.secho("{}: {}".format(type(e).__name__, e), fg='red')
+    elif isinstance(exception, socket.error):
+        click.secho("{}: {}".format(type(exception).__name__, exception), fg='red')
         click.secho("Problem connecting to the Remote API socket. Check that the Remote API is enabled. "
                     "Wait one minute and try again. Also ensure the host setting is correct.")
-        sys.exit(1)
+    elif isinstance(exception, ssl.CertificateError):
+        click.secho("{}: {}".format(type(exception).__name__, exception), fg='red')
+        click.secho("Problem with host ssl certificate. Check to make sure ssl is configured correctly.")
     else:
-        return netlab_client
+        click.secho("{}: {}".format(type(exception).__name__, exception), fg='red')
+        click.secho("Please conntact NDG support.")
 
 
 def output(data, tablefmt='pipe', headers=(), **kwargs):

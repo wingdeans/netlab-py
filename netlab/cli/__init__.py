@@ -8,8 +8,8 @@ import platform
 
 from .api import api
 from .config import config
-from .utils import get_client
-from ..errors.common import AuthenticationError, InvalidConfig
+from .utils import print_exception
+from ..async_client import NetlabClient
 
 CONTEXT_SETTINGS = dict(help_option_names=['-h', '--help'])
 
@@ -24,15 +24,19 @@ def main():
                                                   "'default'.")
 def version(system):
     """ Show the client, server, Python, and OS versions"""
+
+    asyncio.get_event_loop().run_until_complete(_async_version(system))
+
+
+async def _async_version(system):
     results: Any
     try:
-        client = get_client(system, catch_exceptions=False)
-        connection = asyncio.get_event_loop().run_until_complete(client.__aenter__())
-        results = asyncio.get_event_loop().run_until_complete(connection.system_status_get())
-    except (AuthenticationError, InvalidConfig, OSError, ValueError):
+        async with NetlabClient(system) as client:
+            results = await client.system_status_get()
+    except Exception as e:
         results = {}
-    finally:
-        asyncio.get_event_loop().run_until_complete(client.__aexit__(None, None, None))
+        print_exception(e)
+        click.echo('')
     server_version = results.get('sys_sdn_version', click.style("Unable to connect to server", fg='red'))
 
     click.echo('NETLAB+ Server : {}'.format(server_version))

@@ -1,8 +1,10 @@
 import asyncio
 import click
+import sys
 from netlab.auth import load_config, add_config, remove_config
 
-from .utils import get_client, output
+from ..async_client import NetlabClient
+from .utils import print_exception, output
 
 
 @click.group(invoke_without_command=True)
@@ -148,8 +150,12 @@ def test(system):
 
 
 async def _async_test(system):
-    async with get_client(system) as netlab_client:
-        results = await netlab_client.system_status_get()
+    try:
+        async with NetlabClient(system) as netlab_client:
+            results = await netlab_client.system_status_get()
+    except Exception as e:
+        print_exception(e)
+        sys.exit(1)
 
     click.secho("Test connection successful!\n", fg='green')
     output(results)
