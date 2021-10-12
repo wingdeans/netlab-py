@@ -7,6 +7,7 @@ from ipaddress import ip_address
 from pathlib import Path
 
 from .errors.common import InvalidConfig
+from .config import NetlabCipherListEnum
 
 ENV_PREFIX = 'NETLAB_CONFIG_'
 ENV_BOOLEANS = ['ssl']
@@ -21,6 +22,7 @@ class SystemConfig(NamedTuple):
     host: str
     port: int
     ssl: bool
+    ssl_ciphers: str
     server_hostname: Optional[str]
     message_byte_limit: int
 
@@ -32,6 +34,7 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
         'ssl': True,
         'server_hostname': None,
         'message_byte_limit': 1024 * 1024 * 64,
+        'ssl_ciphers': 'NETLAB',
     }
 
     if config:
@@ -71,6 +74,8 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
         warnings.warn('Config contains `timeout`, which is deprecated.', DeprecationWarning)
     if not defaults['ssl']:
         warnings.warn('SSL is not being used, this is insecure.', DeprecationWarning)
+
+    defaults['ssl_ciphers'] = NetlabCipherListEnum.get_cipher_list(defaults['ssl_ciphers'])
 
     return SystemConfig(**defaults)
 

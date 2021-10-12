@@ -25,6 +25,7 @@ of methods:
 import asyncio
 import logging
 import uuid
+import ssl
 from weakref import WeakValueDictionary
 from typing import Any, Dict, Optional, NoReturn, Union, TYPE_CHECKING
 
@@ -342,8 +343,15 @@ class NetlabClient(object):
         config = self._config
         try:
             logger.debug('connecting to %s', config.host)
+
+            ssl_context = None
+            if config.ssl:
+                ssl_context = ssl.create_default_context()
+                if self._config.ssl_ciphers:
+                    ssl_context.set_ciphers(self._config.ssl_ciphers)
+
             reader, writer = await asyncio.open_connection(
-                host=config.host, port=config.port, ssl=config.ssl,
+                host=config.host, port=config.port, ssl=ssl_context,
                 server_hostname=config.server_hostname, limit=config.message_byte_limit)
             logger.debug('tcp connection to %s', config.host)
         except ConnectionAbortedError as e:

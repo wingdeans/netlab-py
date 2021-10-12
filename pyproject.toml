@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "netlab"
-version = "21.1.2.4b2"
+version = "21.2.0.0b2"
 description = "NETLAB+ VE SDK for Python"
 license = "MIT"
 readme = "README.md"
@@ -34,7 +34,7 @@ netlab = "netlab.cli:main"
 "NDG Products" = "https://www.netdevgroup.com/products/"
 
 [tool.poetry.dependencies]
-python = "^3.6.2"
+python = ">= 3.6, <= 3.10"
 click =  "^7.1.2"
 tabulate =  "^0.8"
 importlib-metadata = "^3.10.0"

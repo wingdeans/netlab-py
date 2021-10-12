@@ -3,9 +3,31 @@ Config can be passed to :py:class:`netlab.async_client.NetlabClient` using envir
 using a json file on your system, or by passing a ``dict`` explicitly.
 """
 
-
-from typing import Optional
+from enum import Enum
+from typing import Optional, Union, cast
 from typing_extensions import TypedDict
+
+
+RAW_CIPHER_LIST = Union[None, 'NetlabCipherListEnum', str]
+
+
+class NetlabCipherListEnum(Enum):
+    "Preconfigured Netlab cipher lists."
+
+    NETLAB = "NETLAB"
+    "Default netlab cipher list."
+
+    @classmethod
+    def get_cipher_list(cls, ciphers: RAW_CIPHER_LIST) -> Optional[str]:
+        try:
+            ciphers = cls[cast(str, ciphers)]
+        except KeyError:
+            pass
+
+        if ciphers is cls.NETLAB:
+            return "DEFAULT:AES256-GCM-SHA384"
+        else:
+            return ciphers
 
 
 class NetlabServerConfig(TypedDict):
@@ -39,6 +61,8 @@ class NetlabServerConfig(TypedDict):
     "The hostname that ssl is configured to use. Only required if it is diffrent from 'host'."
     ssl: bool
     "Use ssl when connecting to NETLAB+. Deprecated, Please always use ssl."
+    ssl_ciphers: RAW_CIPHER_LIST
+    "ssl ciphers to use. This can be a value from `NetlabCipherListEnum` or an openssl cipher list."
     message_byte_limit: int
     "The maximum size of a NETLAB+ message."
 
