@@ -53,4 +53,4 @@ async def main():
             print("There were {} errors encountered. Please review the output above.".format(acls_with_errors))
 
 
-asyncio.get_event_loop().run_until_complete(main())
+asyncio.run(main())

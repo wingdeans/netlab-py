@@ -146,7 +146,7 @@ def get(system, oneline, settings):
 @click.option('--system', default='default', help="The NETLAB+ system to test connection to.")
 def test(system):
     """ Test that the system settings can connect successfully to the server"""
-    return asyncio.get_event_loop().run_until_complete(_async_test(system))
+    return asyncio.run(_async_test(system))
 
 
 async def _async_test(system):

@@ -27,7 +27,7 @@ import logging
 import uuid
 import ssl
 from weakref import WeakValueDictionary
-from typing import Any, Dict, Optional, NoReturn, Union, TYPE_CHECKING
+from typing import Any, Dict, Optional, NoReturn, Union, TYPE_CHECKING, cast
 
 from .serializer import serialize, deserialize
 from .auth import get_system_config
@@ -203,7 +203,11 @@ class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemAp
         bmsg = msg.encode('utf-8') + b'\n'
         logger.debug('data ---> %s', bmsg)
         self._writer.write(bmsg)
-        await self._writer.drain()
+
+        try:
+            await self._writer.drain()
+        except ConnectionResetError as e:
+            raise NetlabConnectionClosedError() from e
 
         queue: EventQueue = asyncio.Queue()
         self._event_mapping[ident] = queue
@@ -344,11 +348,15 @@ class NetlabClient(object):
         try:
             logger.debug('connecting to %s', config.host)
 
-            ssl_context = None
-            if config.ssl:
+            ssl_context: ssl.SSLContext
+            if isinstance(config.ssl, ssl.SSLContext):
+                ssl_context = config.ssl
+            else:
                 ssl_context = ssl.create_default_context()
                 if self._config.ssl_ciphers:
                     ssl_context.set_ciphers(self._config.ssl_ciphers)
+                if cast(Any, config.ssl) != 'default':
+                    logging.warning("`ssl` should be an `ssl.SSLContext` or `'default'`.")
 
             reader, writer = await asyncio.open_connection(
                 host=config.host, port=config.port, ssl=ssl_context,

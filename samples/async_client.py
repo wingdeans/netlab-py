@@ -25,8 +25,4 @@ async def main():
 
 
 if __name__ == '__main__':
-    # Boilerplate for asyncio
-    loop = asyncio.get_event_loop()
-    # Run our asyncio application
-    loop.run_until_complete(main())
-    loop.close()
+    asyncio.run(main())

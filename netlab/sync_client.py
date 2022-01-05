@@ -12,10 +12,10 @@ from .config import NetlabServerConfig
 log = logging.getLogger(__name__)
 
 
-def _sync_wrap_iter(it):
+def _sync_wrap_iter(it, loop):
     try:
         while True:
-            r = asyncio.get_event_loop().run_until_complete(it.__anext__())
+            r = loop.run_until_complete(it.__anext__())
             yield r
     except StopAsyncIteration:
         pass
@@ -38,8 +38,11 @@ class SyncClient(object):
         :param config: Configuration options. See below for all possible options for the :attr:`config`.
         :param config_path: File path location of a JSON config file to be used instead of the default location.
         """
+        self._loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(self._loop)
+
         self._async_client = NetlabClient(system=system, config=config, config_path=config_path)
-        self._connection = asyncio.get_event_loop().run_until_complete(self._async_client.__aenter__())
+        self._connection = self._loop.run_until_complete(self._async_client.__aenter__())
 
     def __repr__(self):
         return str(self._async_client)
@@ -55,11 +58,11 @@ class SyncClient(object):
         def wrapper(*args, **kwargs):
             maybe_co = func(*args, **kwargs)
             if asyncio.iscoroutine(maybe_co):
-                result = asyncio.get_event_loop().run_until_complete(maybe_co)
+                result = self._loop.run_until_complete(maybe_co)
             else:
                 result = maybe_co
             if hasattr(result, '__anext__'):
-                result = _sync_wrap_iter(result)
+                result = _sync_wrap_iter(result, self._loop)
             return result
         return wrapper
 
@@ -67,4 +70,6 @@ class SyncClient(object):
         """
         Disconnect from NETLAB+.
         """
-        asyncio.get_event_loop().run_until_complete(self._async_client.__aexit__(None, None, None))
+        self._loop.run_until_complete(self._async_client.__aexit__(None, None, None))
+        asyncio.set_event_loop(None)
+        self._loop.close()

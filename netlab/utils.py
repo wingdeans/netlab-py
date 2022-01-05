@@ -1,6 +1,6 @@
 from typing import TypeVar, Callable, Any, cast, Dict, Set
 import functools
-from distutils.version import LooseVersion
+from packaging.version import parse
 
 from .enums import HDRSeverity
 from .datatypes import HDRResult
@@ -8,8 +8,8 @@ from .errors.common import InvalidVersion
 
 
 def compare_version(v1: str, v2: str) -> int:
-    s1 = LooseVersion(v1)
-    s2 = LooseVersion(v2)
+    s1 = parse(v1)
+    s2 = parse(v2)
     if s1 == s2:
         return 0
     elif s1 > s2:

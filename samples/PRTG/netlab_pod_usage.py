@@ -57,4 +57,4 @@ async def main():
         # print sensor result to stdout
         print(result.get_json_result())
 
-asyncio.get_event_loop().run_until_complete(main())
+asyncio.run(main())

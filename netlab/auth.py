@@ -1,5 +1,7 @@
 from typing import Dict, Union, Optional, NamedTuple, Any
+from typing_extensions import Literal
 import json
+import ssl
 import logging
 import os
 import warnings
@@ -21,7 +23,7 @@ class SystemConfig(NamedTuple):
     token: str
     host: str
     port: int
-    ssl: bool
+    ssl: Union[ssl.SSLContext, Literal['default']]
     ssl_ciphers: str
     server_hostname: Optional[str]
     message_byte_limit: int
@@ -31,7 +33,7 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
     defaults: Any = {
         'host': 'localhost',
         'port': 9000,
-        'ssl': True,
+        'ssl': 'default',
         'server_hostname': None,
         'message_byte_limit': 1024 * 1024 * 64,
         'ssl_ciphers': 'NETLAB',

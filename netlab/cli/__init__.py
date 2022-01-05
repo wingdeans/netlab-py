@@ -25,7 +25,7 @@ def main():
 def version(system):
     """ Show the client, server, Python, and OS versions"""
 
-    asyncio.get_event_loop().run_until_complete(_async_version(system))
+    asyncio.run(_async_version(system))
 
 
 async def _async_version(system):

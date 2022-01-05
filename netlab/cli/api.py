@@ -20,7 +20,7 @@ from ..async_client import NetlabClient
 @click.option('--output', 'output_type', default='table', type=click.Choice(['table', 'csv', 'tsv', 'json', 'var']))
 def api(ctx, method, arguments, system, output_type):
     """ Communicate with a remote NETLAB+ server API"""
-    return asyncio.get_event_loop().run_until_complete(
+    return asyncio.run(
         _async_api(ctx, method, arguments, system, output_type)
     )
 
@@ -33,6 +33,7 @@ async def _async_api(ctx, method, arguments, system, output_type):
                 click.echo("{} is not a valid API method. Please check the documentation.".format(
                     click.style(method, fg='red')))
                 ctx.exit(1)
+            assert api_method is not None
 
             api_arguments = {}
             try:

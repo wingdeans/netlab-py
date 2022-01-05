@@ -4,11 +4,12 @@ using a json file on your system, or by passing a ``dict`` explicitly.
 """
 
 from enum import Enum
+import ssl
 from typing import Optional, Union, cast
-from typing_extensions import TypedDict
+from typing_extensions import TypedDict, Literal
 
 
-RAW_CIPHER_LIST = Union[None, 'NetlabCipherListEnum', str]
+RAW_CIPHER_LIST = Union[None, "NetlabCipherListEnum", str]
 
 
 class NetlabCipherListEnum(Enum):
@@ -49,6 +50,7 @@ class NetlabServerConfig(TypedDict):
         async with NetlabClient(config=config) as client:
             ...
     """
+
     host: str
     "IP Address or hostname of remote NETLAB+ API."
     user: str
@@ -59,8 +61,8 @@ class NetlabServerConfig(TypedDict):
     "Port of remote NETLAB+ API. Usually ``9000``."
     server_hostname: Optional[str]
     "The hostname that ssl is configured to use. Only required if it is diffrent from 'host'."
-    ssl: bool
-    "Use ssl when connecting to NETLAB+. Deprecated, Please always use ssl."
+    ssl: Union[Literal["default"], ssl.SSLContext]
+    "You may pass `ssl.SSLContext` for complete control over ssl."
     ssl_ciphers: RAW_CIPHER_LIST
     "ssl ciphers to use. This can be a value from `NetlabCipherListEnum` or an openssl cipher list."
     message_byte_limit: int
@@ -71,6 +73,7 @@ class NetlabServerEnvConfig(TypedDict, total=True):
     """
     Each of the above configuration options can be specified as environment variables.
     """
+
     NETLAB_CONFIG: str
     "Folder which contains the 'config.json'."
     NETLAB_CONFIG_HOST: str

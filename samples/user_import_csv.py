@@ -1,6 +1,7 @@
 import csv
 import os
 import sys
+from typing import Any
 
 from netlab.client import Client
 from netlab.errors.common import NetlabError
@@ -40,6 +41,7 @@ users_with_errors = 0
 
 with open(user_csv_file) as csvfile:
     reader = csv.DictReader(csvfile)
+    row: Any
     for row in reader:
         # Use the default password if acc_password is not a column in the csv or if it is empty
         if not row.get('acc_password', ''):
