@@ -355,8 +355,11 @@ class NetlabClient(object):
                 ssl_context = ssl.create_default_context()
                 if self._config.ssl_ciphers:
                     ssl_context.set_ciphers(self._config.ssl_ciphers)
-                if cast(Any, config.ssl) != 'default':
-                    logging.warning("`ssl` should be an `ssl.SSLContext` or `'default'`.")
+                if config.ssl == 'self_signed':
+                    ssl_context.check_hostname = False
+                    ssl_context.verify_mode = ssl.CERT_NONE
+                if cast(Any, config.ssl) not in ('default', 'self_signed'):
+                    logging.warning("`ssl` should be an `ssl.SSLContext`, `'default'`, or `'self_signed'`.")
 
             reader, writer = await asyncio.open_connection(
                 host=config.host, port=config.port, ssl=ssl_context,

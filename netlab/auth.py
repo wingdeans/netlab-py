@@ -1,4 +1,4 @@
-from typing import Dict, Union, Optional, NamedTuple, Any
+from typing import Dict, Union, Optional, NamedTuple, Any, List
 from typing_extensions import Literal
 import json
 import ssl
@@ -12,7 +12,7 @@ from .errors.common import InvalidConfig
 from .config import NetlabCipherListEnum
 
 ENV_PREFIX = 'NETLAB_CONFIG_'
-ENV_BOOLEANS = ['ssl']
+ENV_BOOLEANS: List[str] = []
 CONFIG_FILENAME = os.path.join('.netlab', 'config.json')
 DEFAULT_CONFIG_PATH = os.path.join(os.path.expanduser('~'), CONFIG_FILENAME)
 log = logging.getLogger(__name__)
@@ -23,7 +23,7 @@ class SystemConfig(NamedTuple):
     token: str
     host: str
     port: int
-    ssl: Union[ssl.SSLContext, Literal['default']]
+    ssl: Union[ssl.SSLContext, Literal['default', 'self_signed']]
     ssl_ciphers: str
     server_hostname: Optional[str]
     message_byte_limit: int

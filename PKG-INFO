@@ -1,13 +1,13 @@
 Metadata-Version: 2.1
 Name: netlab
-Version: 21.3.0
+Version: 21.4.0
 Summary: NETLAB+ VE SDK for Python
 Home-page: https://www.netdevgroup.com/
 License: MIT
 Keywords: netlab,development,netlab,ndg
 Author: Aaron Schif
 Author-email: aschif@netdevgroup.com
-Requires-Python: >=3.7,<=3.10
+Requires-Python: >=3.7,<3.11
 Classifier: Development Status :: 4 - Beta
 Classifier: Intended Audience :: Education
 Classifier: Intended Audience :: Information Technology

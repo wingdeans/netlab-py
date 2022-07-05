@@ -61,7 +61,7 @@ class NetlabServerConfig(TypedDict):
     "Port of remote NETLAB+ API. Usually ``9000``."
     server_hostname: Optional[str]
     "The hostname that ssl is configured to use. Only required if it is diffrent from 'host'."
-    ssl: Union[Literal["default"], ssl.SSLContext]
+    ssl: Union[Literal["default", "self_signed"], ssl.SSLContext]
     "You may pass `ssl.SSLContext` for complete control over ssl."
     ssl_ciphers: RAW_CIPHER_LIST
     "ssl ciphers to use. This can be a value from `NetlabCipherListEnum` or an openssl cipher list."
