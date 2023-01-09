@@ -287,7 +287,7 @@ class SyncClient(object):
             that are exclusively in this class. Student accounts that are members of multiple classes are not deleted.
         """
 
-    def class_roster_add(self, *, acc_id: str, cls_id: str, lead: bool = False, ros_team: Optional[str] = None, **kwargs) -> None:
+    def class_roster_add(self, *, acc_id: str, cls_id: str, lead: bool = False, ros_team: Optional[str] = None, **kwargs) -> Literal['OK']:
         r"""
         This method allows you to add a member to a class roster.
 
@@ -395,7 +395,7 @@ class SyncClient(object):
         :param roster_acc_id: A list of account IDs to assign to the specified team.
         """
 
-    def class_update(self, *, cls_id: int, cls_change_ex: Optional[bool] = None, cls_def_pw_account: Optional[str] = None, cls_def_pw_console: Optional[str] = None, cls_def_pw_enable: Optional[str] = None, cls_email_logs: Optional[netlab.enums.klass.ClassEmailLogs] = None, cls_end_date: Optional[datetime.date] = None, cls_lab_limit: Optional[netlab.enums.klass.ClassLabLimit] = None, cls_max_slots_per_res: Optional[int] = None, cls_min_hours_btw_res: Optional[int] = None, cls_name: Optional[str] = None, cls_no_delete: Optional[bool] = None, cls_retain_ilt: Optional[bool] = None, cls_retain_period: Optional[int] = None, cls_retain_st: Optional[bool] = None, cls_self_sched: Optional[bool] = None, cls_start_date: Optional[datetime.date] = None, cls_team_sched: Optional[bool] = None, cls_ext_slots_per_res: Union[int, netlab.enums.klass.ClassExtensionSlots, NoneType] = None, **kwargs) -> None:
+    def class_update(self, *, cls_id: int, cls_change_ex: Optional[bool] = None, cls_def_pw_account: Optional[str] = None, cls_def_pw_console: Optional[str] = None, cls_def_pw_enable: Optional[str] = None, cls_email_logs: Optional[netlab.enums.klass.ClassEmailLogs] = None, cls_end_date: Optional[datetime.date] = None, cls_lab_limit: Optional[netlab.enums.klass.ClassLabLimit] = None, cls_max_slots_per_res: Optional[int] = None, cls_min_hours_btw_res: Optional[int] = None, cls_name: Optional[str] = None, cls_no_delete: Optional[bool] = None, cls_retain_ilt: Optional[bool] = None, cls_retain_period: Optional[int] = None, cls_retain_st: Optional[bool] = None, cls_self_sched: Optional[bool] = None, cls_start_date: Optional[datetime.date] = None, cls_team_sched: Optional[bool] = None, cls_ext_slots_per_res: Union[int, netlab.enums.klass.ClassExtensionSlots, NoneType] = None, **kwargs) -> Literal['OK']:
         r"""
         This method allows you to update a class and its properties.
 
@@ -513,7 +513,7 @@ class SyncClient(object):
         :param pacl_uuid: Pod access control list UUID.
         """
 
-    def pod_add(self, *, pod_id: int, pt_id: str, devices: Optional[List[Dict[str, Any]]] = None, pod_acl_enabled: bool = False, pod_adv_settings: Optional[str] = None, pod_auto_net_enabled: bool = True, pod_auto_net_host_setup: bool = True, pod_auto_net_host_teardown: bool = True, pod_cat: netlab.enums.pod.PodCategory = netlab.enums.PodCategory.PERSISTENT_VM, pod_desc: Optional[str] = None, pod_name: Optional[str] = None, **kwargs) -> None:
+    def pod_add(self, *, pod_id: int, pt_id: str, devices: Optional[List[Dict[str, Any]]] = None, pod_acl_enabled: bool = False, pod_adv_settings: Optional[str] = None, pod_auto_net_enabled: bool = True, pod_auto_net_host_setup: bool = True, pod_auto_net_host_teardown: bool = True, pod_cat: netlab.enums.pod.PodCategory = netlab.enums.PodCategory.PERSISTENT_VM, pod_desc: Optional[str] = None, pod_name: Optional[str] = None, **kwargs) -> Literal['OK']:
         r"""
         This method allows you to add a pod to the NETLAB+ system. Pods created will be OFFLINE after added.
 
@@ -943,7 +943,7 @@ class SyncClient(object):
         :return: HDR result
         """
 
-    def pod_state_change(self, *, pod_id: int, state: netlab.enums.pod.PodState, **kwargs) -> None:
+    def pod_state_change(self, *, pod_id: int, state: netlab.enums.pod.PodState, **kwargs) -> Literal['OK']:
         r"""
         Sets pod state to either ONLINE, OFFLINE or RESUME.
 
@@ -2006,7 +2006,7 @@ class SyncClient(object):
             Time zone identifier.
         """
 
-    def user_account_password_set(self, *, acc_id: int, new_password: str, force_reset: bool = False, **kwargs) -> None:
+    def user_account_password_set(self, *, acc_id: int, new_password: str, force_reset: bool = False, **kwargs) -> Literal['OK']:
         r"""
         Sets the user account password.
 
@@ -2317,7 +2317,7 @@ class SyncClient(object):
             **SELECT, FILTER, ORDER** | Timezone sort order.
         """
 
-    def user_account_update(self, *, acc_id, acc_user_id=None, acc_type=None, acc_can_login=None, acc_pw_change=None, acc_password=None, acc_privs=None, acc_full_name=None, acc_display_name=None, acc_sort_name=None, acc_email=None, tz_id=None, date_format=None, time_format=None, first_weekday=None, page_length=None, **kwargs) -> None:
+    def user_account_update(self, *, acc_id, acc_user_id=None, acc_type=None, acc_can_login=None, acc_pw_change=None, acc_password=None, acc_privs=None, acc_full_name=None, acc_display_name=None, acc_sort_name=None, acc_email=None, tz_id=None, date_format=None, time_format=None, first_weekday=None, page_length=None, **kwargs) -> Literal['OK']:
         r"""
         Update the user account. For accepted values see the properties documentation for
         :meth:`~netlab.api.UserApiMixin.user_account_get`.

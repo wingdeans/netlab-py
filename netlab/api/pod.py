@@ -191,7 +191,7 @@ class PodApiMixin(ClientProtocol):
                 pod_desc: Optional[str] = None,
                 pod_name: Optional[str] = None,
                 **kwargs
-            ) -> None:
+            ) -> Literal['OK']:
         """
         This method allows you to add a pod to the NETLAB+ system. Pods created will be OFFLINE after added.
 
@@ -699,7 +699,7 @@ class PodApiMixin(ClientProtocol):
                 pod_id: int,
                 state: enums.PodState,
                 **kwargs
-            ) -> None:
+            ) -> Literal["OK"]:
         """
         Sets pod state to either ONLINE, OFFLINE or RESUME.
 

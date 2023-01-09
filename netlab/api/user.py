@@ -653,7 +653,7 @@ class UserApiMixin(ClientProtocol):
                 new_password: str,
                 force_reset: bool = False,
                 **kwargs
-            ) -> None:
+            ) -> Literal["OK"]:
         """
         Sets the user account password.
 
@@ -700,7 +700,7 @@ class UserApiMixin(ClientProtocol):
                 first_weekday=None,
                 page_length=None,
                 **kwargs
-            ) -> None:
+            ) -> Literal["OK"]:
         """
         Update the user account. For accepted values see the properties documentation for
         :meth:`~netlab.api.UserApiMixin.user_account_get`.

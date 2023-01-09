@@ -261,7 +261,7 @@ class ClassApiMixin(ClientProtocol):
                 cls_team_sched: Optional[bool] = None,
                 cls_ext_slots_per_res: Optional[Union[int, enums.ClassExtensionSlots]] = None,
                 **kwargs
-            ) -> None:
+            ) -> Literal["OK"]:
         """
         This method allows you to update a class and its properties.
 
@@ -356,7 +356,7 @@ class ClassApiMixin(ClientProtocol):
                 lead: bool = False,
                 ros_team: Optional[str] = None,
                 **kwargs
-            ) -> None:
+            ) -> Literal["OK"]:
         """
         This method allows you to add a member to a class roster.
 
