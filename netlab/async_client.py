@@ -8,6 +8,7 @@ of methods:
 - :py:class:`netlab.api.PodApiMixin`
 - :py:class:`netlab.api.ReservationApiMixin`
 - :py:class:`netlab.api.SystemApiMixin`
+- :py:class:`netlab.api.LabApiMixin`
 - :py:class:`netlab.api.UserApiMixin`
 - :py:class:`netlab.api.VmApiMixin`
 
@@ -31,7 +32,7 @@ from typing import Any, Dict, Optional, NoReturn, Union, TYPE_CHECKING, cast
 
 from .serializer import serialize, deserialize
 from .auth import get_system_config
-from .api import ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, UserApiMixin, VmApiMixin
+from .api import ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, LabApiMixin, UserApiMixin, VmApiMixin
 from .errors import error_decode, ResponseFormatError
 from .errors.common import NetlabConnectionClosedError
 from .config import NetlabServerConfig
@@ -125,7 +126,7 @@ class EventStreamFactory(object):
             logger.debug('subscription deleted %s %s', self._handle, self._event)
 
 
-class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin,
+class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, LabApiMixin,
                        UserApiMixin, VmApiMixin):
     """
     An active connection to a NETLAB+ used to communicate with it. Should only be created by a
