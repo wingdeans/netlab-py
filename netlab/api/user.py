@@ -1,5 +1,4 @@
-from typing import Optional, List, Dict, Any, Union, AsyncGenerator
-from typing_extensions import Literal
+from typing import Optional, List, Dict, Any, Union, AsyncGenerator, Literal
 
 from .. import enums
 from ..utils import minimum_version

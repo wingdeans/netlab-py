@@ -228,7 +228,8 @@ def process(obj):
             enum = ENUM_CSV[field]
             obj[field] = list(map(lambda v: enum[v], value.split(',')))
         if field in STR_CSV:
-            obj[field] = value.split(',')
+            if isinstance(value, str):
+                obj[field] = value.split(',')
         if field in BLANK_IS_NONE_FIELDS and value == '':
             obj[field] = None
     return obj

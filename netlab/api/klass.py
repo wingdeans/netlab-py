@@ -1,6 +1,5 @@
 from datetime import date
-from typing import Optional, List, Any, Union, Dict, cast
-from typing_extensions import Literal
+from typing import Optional, List, Any, Union, Dict, cast, Literal
 
 from .. import enums
 from ._client_protocol import ClientProtocol

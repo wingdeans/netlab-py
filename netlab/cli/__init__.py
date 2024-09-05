@@ -1,7 +1,6 @@
 from typing import Any
 import asyncio
-# TODO Backport in stdlib in py3.8
-from importlib_metadata import version as get_version
+from importlib.metadata import version as get_version
 
 import click
 import platform

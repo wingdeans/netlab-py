@@ -1,5 +1,4 @@
-from typing import Optional, List, Any, Dict, overload
-from typing_extensions import Literal
+from typing import Optional, List, Any, Dict, overload, Literal
 
 import warnings
 

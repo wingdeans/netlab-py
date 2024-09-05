@@ -2,8 +2,7 @@
 Datatypes for working with a vm.
 """
 
-from typing_extensions import TypedDict
-from typing import Dict, Optional, List
+from typing import Dict, Optional, List, TypedDict
 
 
 class VMAllocTotal(TypedDict):

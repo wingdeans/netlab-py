@@ -1,5 +1,4 @@
-from typing import Dict, Union, Optional, NamedTuple, Any, List
-from typing_extensions import Literal
+from typing import Dict, Union, Optional, NamedTuple, Any, List, Literal
 import json
 import ssl
 import logging
@@ -24,7 +23,7 @@ class SystemConfig(NamedTuple):
     host: str
     port: int
     ssl: Union[ssl.SSLContext, Literal['default', 'self_signed']]
-    ssl_ciphers: str
+    ssl_ciphers: Optional[str]
     server_hostname: Optional[str]
     message_byte_limit: int
 

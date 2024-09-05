@@ -49,7 +49,7 @@ class SystemApiMixin(ClientProtocol):
         return await self.call(method, **kwargs)
 
     @minimum_version('17.1.3')
-    def system_usage_cpu(self, **kwargs):
+    async def system_usage_cpu(self, **kwargs):
         """
         This method allows you to query NETLAB+ CPU usage.
 
@@ -85,7 +85,7 @@ class SystemApiMixin(ClientProtocol):
             The percentage of CPU utilization that occurred while executing at the user level (application).
         """
         method = "system.usage.cpu"
-        return self.call(method, **kwargs)
+        return await self.call(method, **kwargs)
 
     @minimum_version('17.1.3')
     async def system_usage_disk(self, **kwargs) -> Dict[str, Any]:

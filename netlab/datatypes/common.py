@@ -1,6 +1,5 @@
 from datetime import datetime
-from typing_extensions import TypedDict
-from typing import Any, List
+from typing import Any, List, TypedDict
 from ..enums import HDRStatus, HDRSeverity
 
 

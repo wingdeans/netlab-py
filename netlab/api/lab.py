@@ -1,7 +1,44 @@
-from typing import Optional, List, Any, Dict
-from typing_extensions import Literal
+from typing import Optional, List, Any, Literal, TypedDict, Union
+from typing_extensions import Required
 
 from ._client_protocol import ClientProtocol
+
+
+class LabExerciseListResult(TypedDict, total=False):
+    ex_id: Required[str]
+    "Lab exercise identifier."
+    ex_con_id: Required[str]
+    "Lab design identifier."
+    ex_im_id: Required[Union[str, None]]
+    "Internal image map identifier for clickable hotspots."
+    ex_index: str
+    "Exercise index number in lab design."
+    ex_name: str
+    "Exercise name."
+    ex_content_url: str
+    "Lab document relative URL."
+    ex_minutes: int
+    "Exercise minimum time in minutes."
+    ex_topology_image: Union[str, None]
+    "Lab topology image relative URL."
+    ex_vlan_map: Union[str, None]
+    "Alternate VLAN map for real equipment pods, overrides pod design."
+    ex_pt_id: str
+    "Exercise pod type identifier."
+    ex_tabs: str
+    "Exercise tabs enabled."
+    ex_actions: str
+    "Exercise actions enabled."
+    ex_fs_id: str
+    "Root node of folder containing configuration files for this exercise."
+    ex_content_no_preview: bool
+    "If true, user cannot preview this exercise."
+    ex_ilt_no_select: int
+    "If true, exercise is disabled in ILT."
+    cls_ids: List[int]
+    "Array of class identifiers using this content."
+    hotspots: List[Any]
+    "Array of image_map objects (for clickable hotspots)."
 
 
 class LabApiMixin(ClientProtocol):
@@ -14,7 +51,7 @@ class LabApiMixin(ClientProtocol):
         sort_property: Literal["ex_id", "ex_index", "ex_name", "ex_con_id"] = "ex_id",
         con_id: Optional[str] = None,
         **kwargs
-    ) -> List[Dict[str, Any]]:
+    ) -> List[LabExerciseListResult]:
         """
         This method allows you to retrieve a list of lab exercises installed on the system.
 

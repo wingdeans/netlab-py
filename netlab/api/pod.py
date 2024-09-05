@@ -1,5 +1,4 @@
-from typing import Union, List, Dict, Any, Optional
-from typing_extensions import Literal
+from typing import Union, List, Dict, Any, Optional, Literal
 
 from uuid import UUID
 

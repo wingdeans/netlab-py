@@ -1,8 +1,7 @@
 
 # GENERATED
 
-from typing import Union, Optional, Dict, Any, List, Generator
-from typing_extensions import Literal
+from typing import Union, Optional, Dict, Any, List, Generator, Literal
 import netlab.enums
 import netlab.datatypes.pod
 import netlab.api.system_results
@@ -424,7 +423,7 @@ class SyncClient(object):
     def history_reservation_get(self, *, res_id, **kwargs) -> Dict[str, Any]:
         ...
 
-    def lab_exercise_list(self, *, properties: Optional[List[str]] = None, sort_property: Literal['ex_id', 'ex_index', 'ex_name', 'ex_con_id'] = 'ex_id', con_id: Optional[str] = None, **kwargs) -> List[Dict[str, Any]]:
+    def lab_exercise_list(self, *, properties: Optional[List[str]] = None, sort_property: Literal['ex_id', 'ex_index', 'ex_name', 'ex_con_id'] = 'ex_id', con_id: Optional[str] = None, **kwargs) -> List[netlab.api.lab.LabExerciseListResult]:
         r"""
         This method allows you to retrieve a list of lab exercises installed on the system.
 

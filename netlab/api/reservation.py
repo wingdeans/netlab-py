@@ -1,5 +1,4 @@
-from typing import Optional, Any, Dict, List
-from typing_extensions import Literal
+from typing import Optional, Any, Dict, List, Literal
 from datetime import datetime, timedelta, date as date_type
 
 from .. import enums

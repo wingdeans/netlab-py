@@ -5,8 +5,7 @@ using a json file on your system, or by passing a ``dict`` explicitly.
 
 from enum import Enum
 import ssl
-from typing import Optional, Union, cast
-from typing_extensions import TypedDict, Literal
+from typing import Optional, Union, cast, TypedDict, Literal
 
 
 RAW_CIPHER_LIST = Union[None, "NetlabCipherListEnum", str]
@@ -16,6 +15,7 @@ class NetlabCipherListEnum(Enum):
     "Preconfigured Netlab cipher lists."
 
     NETLAB = "NETLAB"
+    PYTHON = "PYTHON"
     "Default netlab cipher list."
 
     @classmethod
@@ -27,6 +27,8 @@ class NetlabCipherListEnum(Enum):
 
         if ciphers is cls.NETLAB:
             return "DEFAULT:AES256-GCM-SHA384"
+        if ciphers is cls.PYTHON:
+            return None
         else:
             return ciphers
 

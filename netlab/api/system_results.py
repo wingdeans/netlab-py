@@ -1,6 +1,5 @@
-from typing import Any
+from typing import Any, TypedDict
 from datetime import date
-from typing_extensions import TypedDict
 
 
 class SystemStatusGetResult(TypedDict):
