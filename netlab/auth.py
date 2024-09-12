@@ -1,11 +1,11 @@
 from typing import Dict, Union, Optional, NamedTuple, Any, List, Literal
 import json
 import ssl
-import logging
 import os
 import warnings
 from ipaddress import ip_address
 from pathlib import Path
+import structlog
 
 from .errors.common import InvalidConfig
 from .config import NetlabCipherListEnum
@@ -14,7 +14,8 @@ ENV_PREFIX = 'NETLAB_CONFIG_'
 ENV_BOOLEANS: List[str] = []
 CONFIG_FILENAME = os.path.join('.netlab', 'config.json')
 DEFAULT_CONFIG_PATH = os.path.join(os.path.expanduser('~'), CONFIG_FILENAME)
-log = logging.getLogger(__name__)
+# log = logging.getLogger(__name__)
+log = structlog.get_logger()
 
 
 class SystemConfig(NamedTuple):
@@ -31,6 +32,7 @@ class SystemConfig(NamedTuple):
 def get_system_config(system, config=None, config_path=None) -> SystemConfig:
     defaults: Any = {
         'host': 'localhost',
+        'user': 'administrator',
         'port': 9000,
         'ssl': 'default',
         'server_hostname': None,
@@ -39,11 +41,20 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
     }
 
     if config:
+        log.debug('using explicit config')
         # config from Client init
         defaults.update(config)
     else:
+        log.debug('collecting config from system')
         # file config
-        defaults.update(load_config(system, config_path))
+        add_config = load_config(system, config_path)
+        log.debug(
+            'collecting config from filesystem',
+            system=system,
+            config_path=config_path,
+            config=add_config,
+        )
+        defaults.update(add_config)
 
         # environment variables config
         env_vars = [(k, v) for (k, v) in os.environ.items() if k.startswith(ENV_PREFIX)]
@@ -56,6 +67,10 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
                     env_config[key] = v.lower() in ("true", "yes", "t", "1")
                 else:
                     env_config[key] = v
+            log.debug(
+                'collecting config from envvars',
+                config=env_config,
+            )
             defaults.update(env_config)
 
     try:
@@ -64,7 +79,7 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
         ip = None
 
     if defaults['server_hostname'] is None and ip is not None and defaults['ssl']:
-        warnings.warn("You have passed an ip address without a 'server_hostname'. This is insecure.")
+        log.warn("You have passed an ip address without a 'server_hostname'. This is insecure.")
         defaults['server_hostname'] = ''
     if 'user' not in defaults:
         raise InvalidConfig('Config missing required "user".')
@@ -78,7 +93,10 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
 
     defaults['ssl_ciphers'] = NetlabCipherListEnum.get_cipher_list(defaults['ssl_ciphers'])
 
-    return SystemConfig(**defaults)
+    c = SystemConfig(**defaults)
+
+    log.debug('collected config', config=c)
+    return c
 
 
 def load_config(system=None, config_path=None):

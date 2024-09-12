@@ -2,14 +2,15 @@
 A sync shim for compatiblity with older versions of the Netlab SDK.
 """
 
-import logging
 import asyncio
 from typing import Union, Optional, Dict, Any
+
+import structlog
 
 from .async_client import NetlabClient
 from .config import NetlabServerConfig
 
-log = logging.getLogger(__name__)
+log = structlog.get_logger()
 
 
 def _sync_wrap_iter(it, loop):

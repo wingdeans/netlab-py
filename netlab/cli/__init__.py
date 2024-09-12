@@ -8,6 +8,7 @@ import platform
 from .api import api
 from .config import config
 from .utils import print_exception
+from .debug import debug
 from ..async_client import NetlabClient
 
 CONTEXT_SETTINGS = dict(help_option_names=['-h', '--help'])
@@ -47,3 +48,4 @@ async def _async_version(system):
 # manually setup top level command groups
 main.add_command(api)
 main.add_command(config)
+main.add_command(debug)

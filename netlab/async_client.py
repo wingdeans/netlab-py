@@ -24,7 +24,6 @@ of methods:
 
 
 import asyncio
-import logging
 import uuid
 import ssl
 from weakref import WeakValueDictionary
@@ -37,7 +36,9 @@ from .errors import error_decode, ResponseFormatError
 from .errors.common import NetlabConnectionClosedError
 from .config import NetlabServerConfig
 
-logger = logging.getLogger(__name__)
+import structlog
+
+logger = structlog.get_logger()
 
 UGLY_TASKS = {
     'vm.inventory.import.task',
@@ -170,9 +171,9 @@ class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemAp
     async def _event_handler(self) -> NoReturn:
         while True:
             bmsg = await self._reader.readuntil(b'\n')
-            logger.debug('data <--- %s', bmsg)
 
             msg = deserialize(bmsg.decode('utf-8'))
+            logger.debug('data recv', msg=msg)
 
             if 'id' in msg:
                 ident = uuid.UUID(msg['id'])
@@ -201,8 +202,8 @@ class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemAp
 
     async def _call_method(self, ident: uuid.UUID, data: Dict[str, Any]) -> Any:
         msg = serialize(data)
+        logger.debug('data sent', msg=msg)
         bmsg = msg.encode('utf-8') + b'\n'
-        logger.debug('data ---> %s', bmsg)
         self._writer.write(bmsg)
 
         try:
@@ -360,7 +361,7 @@ class NetlabClient(object):
                     ssl_context.check_hostname = False
                     ssl_context.verify_mode = ssl.CERT_NONE
                 if cast(Any, config.ssl) not in ('default', 'self_signed'):
-                    logging.warning("`ssl` should be an `ssl.SSLContext`, `'default'`, or `'self_signed'`.")
+                    logger.warning("`ssl` should be an `ssl.SSLContext`, `'default'`, or `'self_signed'`.")
 
             reader, writer = await asyncio.open_connection(
                 host=config.host, port=config.port, ssl=ssl_context,
