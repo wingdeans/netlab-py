@@ -106,7 +106,7 @@ def debug(ctx, system, output_file, wormhole, install_wormhole):
 
     if output_file:
         log.info("writing file", path=output_file)
-        f = open(output_file, 'w')
+        f = open(output_file, 'w', encoding='utf-8')
         structlog.configure(
             processors=[
                 structlog.contextvars.merge_contextvars,
