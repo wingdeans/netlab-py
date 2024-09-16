@@ -5,7 +5,7 @@ import os
 import warnings
 from ipaddress import ip_address
 from pathlib import Path
-import structlog
+import logging
 
 from .errors.common import InvalidConfig
 from .config import NetlabCipherListEnum
@@ -14,8 +14,8 @@ ENV_PREFIX = 'NETLAB_CONFIG_'
 ENV_BOOLEANS: List[str] = []
 CONFIG_FILENAME = os.path.join('.netlab', 'config.json')
 DEFAULT_CONFIG_PATH = os.path.join(os.path.expanduser('~'), CONFIG_FILENAME)
-# log = logging.getLogger(__name__)
-log = structlog.get_logger()
+
+log = logging.getLogger()
 
 
 class SystemConfig(NamedTuple):
@@ -23,7 +23,7 @@ class SystemConfig(NamedTuple):
     token: str
     host: str
     port: int
-    ssl: Union[ssl.SSLContext, Literal['default', 'self_signed']]
+    ssl: Union[ssl.SSLContext, Literal['default', 'noverify']]
     ssl_ciphers: Optional[str]
     server_hostname: Optional[str]
     message_byte_limit: int
@@ -49,10 +49,7 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
         # file config
         add_config = load_config(system, config_path)
         log.debug(
-            'collecting config from filesystem',
-            system=system,
-            config_path=config_path,
-            config=add_config,
+            f'collecting config from filesystem {system=} {config_path=} {config=}',
         )
         defaults.update(add_config)
 
@@ -68,8 +65,7 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
                 else:
                     env_config[key] = v
             log.debug(
-                'collecting config from envvars',
-                config=env_config,
+                f'collecting config from envvars {env_config=}',
             )
             defaults.update(env_config)
 
@@ -95,7 +91,7 @@ def get_system_config(system, config=None, config_path=None) -> SystemConfig:
 
     c = SystemConfig(**defaults)
 
-    log.debug('collected config', config=c)
+    log.debug(f'collected config {c}')
     return c
 
 
@@ -112,6 +108,7 @@ def load_config(system=None, config_path=None):
     if not config_file or not config_file.exists():
         return {}
 
+    log.debug(f'config file found {config_file=}')
     try:
         with open(config_file) as f:
             data = json.load(f)

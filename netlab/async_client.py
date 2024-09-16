@@ -27,7 +27,8 @@ import asyncio
 import uuid
 import ssl
 from weakref import WeakValueDictionary
-from typing import Any, Dict, Optional, NoReturn, Union, TYPE_CHECKING, cast
+from typing import Any, Dict, Optional, NoReturn, Union, cast
+from typing_extensions import TypeAlias
 
 from .serializer import serialize, deserialize
 from .auth import get_system_config
@@ -36,9 +37,10 @@ from .errors import error_decode, ResponseFormatError
 from .errors.common import NetlabConnectionClosedError
 from .config import NetlabServerConfig
 
-import structlog
+import logging
 
-logger = structlog.get_logger()
+log = logging.getLogger()
+
 
 UGLY_TASKS = {
     'vm.inventory.import.task',
@@ -47,14 +49,8 @@ UGLY_TASKS = {
     'vm.datacenter.discover.hosts.task',
 }
 
-if TYPE_CHECKING:  # TODO python3.9 or mypy version
-    EventQueue = asyncio.Queue[asyncio.Future[Dict[str, Any]]]
-    NoReturnTask = asyncio.Future[NoReturn]
-    AnyFuture = asyncio.Future[Any]
-else:
-    EventQueue = Any
-    NoReturnTask = Any
-    AnyFuture = Any
+EventQueue: TypeAlias = asyncio.Queue[asyncio.Future[Dict[str, Any]]]
+AnyFuture: TypeAlias = asyncio.Future[Any]
 
 
 __all__ = ['NetlabClient', 'NetlabConnection', 'EventStream']
@@ -115,7 +111,7 @@ class EventStreamFactory(object):
             event=self._event,
             criteria=self._criteria,
             handle=self._handle)
-        logger.debug('subscription created %s %s', self._handle, self._event)
+        log.debug('subscription created %s %s', self._handle, self._event)
         es = EventStream(self._connection, self._queue)
 
         return es
@@ -124,7 +120,7 @@ class EventStreamFactory(object):
         if self._connection.alive():
             await self._connection.call('event.unsubscribe', handle=self._handle, event=self._event)
             del self._connection._event_mapping[self._handle]
-            logger.debug('subscription deleted %s %s', self._handle, self._event)
+            log.debug('subscription deleted %s %s', self._handle, self._event)
 
 
 class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemApiMixin, LabApiMixin,
@@ -134,8 +130,8 @@ class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemAp
     :py:class:`NetlabClient`.
     """
     _system_version: str
-    _event_handler_task: NoReturnTask
-    _keep_alive_task: NoReturnTask
+    _event_handler_task: asyncio.Future[NoReturn]
+    _keep_alive_task: asyncio.Future[NoReturn]
 
     def __init__(self, reader, writer, config):
         self._reader: asyncio.StreamReader = reader
@@ -164,16 +160,16 @@ class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemAp
             try:
                 await asyncio.wait_for(self.call('internal.mbusd.ping'), 2.0)
             except asyncio.TimeoutError as e:
-                logger.debug('keep alive packet lost')
+                log.debug('keep alive packet lost')
                 raise NetlabConnectionClosedError("Keep alive packet lost.") from e
-            logger.debug('keep alive packet sent')
+            log.debug('keep alive packet sent')
 
     async def _event_handler(self) -> NoReturn:
         while True:
             bmsg = await self._reader.readuntil(b'\n')
 
             msg = deserialize(bmsg.decode('utf-8'))
-            logger.debug('data recv', msg=msg)
+            log.debug(f'data recv: {msg}')
 
             if 'id' in msg:
                 ident = uuid.UUID(msg['id'])
@@ -202,7 +198,7 @@ class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemAp
 
     async def _call_method(self, ident: uuid.UUID, data: Dict[str, Any]) -> Any:
         msg = serialize(data)
-        logger.debug('data sent', msg=msg)
+        log.debug(f'data sent {msg}')
         bmsg = msg.encode('utf-8') + b'\n'
         self._writer.write(bmsg)
 
@@ -348,7 +344,7 @@ class NetlabClient(object):
         assert self._connection is None
         config = self._config
         try:
-            logger.debug('connecting to %s', config.host)
+            log.debug('connecting to %s', config.host)
 
             ssl_context: ssl.SSLContext
             if isinstance(config.ssl, ssl.SSLContext):
@@ -357,23 +353,23 @@ class NetlabClient(object):
                 ssl_context = ssl.create_default_context()
                 if self._config.ssl_ciphers:
                     ssl_context.set_ciphers(self._config.ssl_ciphers)
-                if config.ssl == 'self_signed':
+                if config.ssl in ('self_signed', 'noverify'):
                     ssl_context.check_hostname = False
                     ssl_context.verify_mode = ssl.CERT_NONE
-                if cast(Any, config.ssl) not in ('default', 'self_signed'):
-                    logger.warning("`ssl` should be an `ssl.SSLContext`, `'default'`, or `'self_signed'`.")
+                if cast(Any, config.ssl) not in ('default', 'self_signed', 'noverify'):
+                    log.warning("`ssl` should be an `ssl.SSLContext`, `'default'`, or `'noverify'`.")
 
             reader, writer = await asyncio.open_connection(
                 host=config.host, port=config.port, ssl=ssl_context,
                 server_hostname=config.server_hostname, limit=config.message_byte_limit)
-            logger.debug('tcp connection to %s', config.host)
+            log.debug('tcp connection to %s', config.host)
         except ConnectionAbortedError as e:
             raise NetlabConnectionClosedError() from e
         client = NetlabConnection(reader, writer, config)
         self._connection = client
         try:
             await client._connect()
-            logger.debug('completed connection to %s', config.host)
+            log.debug('completed connection to %s', config.host)
         except Exception:
             await client._disconnect()
             raise
@@ -383,4 +379,4 @@ class NetlabClient(object):
         assert self._connection, "__aexit__ called without __aenter__"
         await self._connection._disconnect()
         self._connection = None
-        logger.debug('successfully disconnected from %s', self._config.host)
+        log.debug('successfully disconnected from %s', self._config.host)

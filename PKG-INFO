@@ -1,6 +1,6 @@
 Metadata-Version: 2.1
 Name: netlab
-Version: 22.5.0rc4
+Version: 22.5.0rc5
 Summary: NETLAB+ VE SDK for Python
 Home-page: https://www.netdevgroup.com/
 License: MIT
@@ -25,7 +25,6 @@ Classifier: Topic :: Utilities
 Requires-Dist: click (>=8.1.7,<9.0.0)
 Requires-Dist: packaging (>=21.3)
 Requires-Dist: rich (>=13.8.1,<14.0.0)
-Requires-Dist: structlog (>=24.4.0,<25.0.0)
 Requires-Dist: tabulate (>=0.8,<0.9)
 Requires-Dist: typing-extensions (>=4.12.2,<5.0.0)
 Project-URL: NDG Products, https://www.netdevgroup.com/products/

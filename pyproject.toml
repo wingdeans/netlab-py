@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "netlab"
-version = "22.5.0rc4"
+version = "22.5.0rc5"
 description = "NETLAB+ VE SDK for Python"
 license = "MIT"
 readme = "README.md"
@@ -39,7 +39,6 @@ click =  "^8.1.7"
 tabulate =  "^0.8"
 packaging = ">= 21.3"
 typing-extensions = "^4.12.2"
-structlog = "^24.4.0"
 rich = "^13.8.1"
 
 [tool.poetry.dev-dependencies]
