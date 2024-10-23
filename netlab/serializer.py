@@ -1,8 +1,8 @@
-from typing import Any
 import json
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from enum import Enum
+from typing import Any
 from uuid import UUID
 
 from . import enums
@@ -26,6 +26,7 @@ ENUMS = {
     'cls_ext_slots_per_res': (enums.ClassExtensionSlots, int),
     'com_ext_slots_per_res': (enums.CommunityExtensionSlots, int),
     'con_access': enums.ContentAccessiblity,
+    'free_alarm': enums.FreeAlarm,
 }
 
 ENUM_CSV = {

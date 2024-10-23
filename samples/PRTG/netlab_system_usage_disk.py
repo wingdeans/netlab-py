@@ -2,8 +2,9 @@ import asyncio
 import json
 import sys
 
-from netlab.async_client import NetlabClient
 from paepy.ChannelDefinition import CustomSensorResult  # type: ignore
+
+from netlab.async_client import NetlabClient
 
 
 async def main():

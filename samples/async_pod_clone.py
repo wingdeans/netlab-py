@@ -1,7 +1,7 @@
 import asyncio
 
-from netlab.async_client import NetlabClient, NetlabConnection
 from netlab import enums
+from netlab.async_client import NetlabClient, NetlabConnection
 
 SOURCE_POD_ID = 9000
 POD_NAME_TEMPLATE = 'example_pod_{}'

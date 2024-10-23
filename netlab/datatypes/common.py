@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Any, List, TypedDict
-from ..enums import HDRStatus, HDRSeverity
+
+from ..enums import HDRSeverity, HDRStatus
 
 
 class HDREvent(TypedDict):

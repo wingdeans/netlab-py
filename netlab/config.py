@@ -3,10 +3,9 @@ Config can be passed to :py:class:`netlab.async_client.NetlabClient` using envir
 using a json file on your system, or by passing a ``dict`` explicitly.
 """
 
-from enum import Enum
 import ssl
-from typing import Optional, Union, cast, TypedDict, Literal
-
+from enum import Enum
+from typing import Literal, Optional, TypedDict, Union, cast
 
 RAW_CIPHER_LIST = Union[None, "NetlabCipherListEnum", str]
 

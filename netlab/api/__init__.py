@@ -3,10 +3,10 @@ Netlab SDK api methods
 """
 
 from .klass import ClassApiMixin
+from .lab import LabApiMixin
 from .pod import PodApiMixin
 from .reservation import ReservationApiMixin
 from .system import SystemApiMixin
-from .lab import LabApiMixin
 from .user import UserApiMixin
 from .vm import VmApiMixin
 

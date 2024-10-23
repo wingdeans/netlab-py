@@ -3,7 +3,7 @@ A sync shim for compatiblity with older versions of the Netlab SDK.
 """
 
 import asyncio
-from typing import Union, Optional, Dict, Any
+from typing import Any, Dict, Optional, Union
 
 from .async_client import NetlabClient
 from .config import NetlabServerConfig

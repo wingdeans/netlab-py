@@ -1,9 +1,10 @@
-from typing import TypeVar, Callable, Any, cast, Dict, Set
 import functools
+from typing import Any, Callable, Dict, Set, TypeVar, cast
+
 from packaging.version import parse
 
-from .enums import HDRSeverity
 from .datatypes import HDRResult
+from .enums import HDRSeverity
 from .errors.common import InvalidVersion
 
 

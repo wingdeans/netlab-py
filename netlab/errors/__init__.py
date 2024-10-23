@@ -1,9 +1,9 @@
 "Errors that may be returned by Netlab or the Netlab SDK."
 
-from typing import Dict, Type, Optional
+from typing import Dict, Optional, Type
 
-from .common import UnmappedError, ResponseFormatError, NetlabError
 from . import klass, lab, pod, reservation, user, vm  # noqa: F401
+from .common import NetlabError, ResponseFormatError, UnmappedError
 
 
 def _construct_mapping() -> Dict[str, Type[NetlabError]]:

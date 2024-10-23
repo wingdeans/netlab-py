@@ -1,8 +1,9 @@
 import json
 import sys
 
-from netlab.client import Client
 from paepy.ChannelDefinition import CustomSensorResult  # type: ignore
+
+from netlab.client import Client
 
 if __name__ == "__main__":
     # interpret first command line parameter as json object

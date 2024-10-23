@@ -5,11 +5,11 @@ import sys
 
 import click
 
-from .utils import print_exception, output, resolve_enum
+from ..async_client import NetlabClient
 from ..constants import NL_OK
 from ..errors.common import InvalidVersion, NetlabError
-from ..serializer import serialize, ENUMS
-from ..async_client import NetlabClient
+from ..serializer import ENUMS, serialize
+from .utils import output, print_exception, resolve_enum
 
 
 @click.command()

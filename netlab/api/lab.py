@@ -1,4 +1,5 @@
-from typing import Optional, List, Any, Literal, TypedDict, Union
+from typing import Any, List, Literal, Optional, TypedDict, Union
+
 from typing_extensions import Required
 
 from ._client_protocol import ClientProtocol

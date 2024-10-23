@@ -1,11 +1,12 @@
 import json
 import socket
-import sys
 import ssl
+import sys
 
 import click
-from ..errors.common import AuthenticationError, InvalidConfig
 from tabulate import tabulate
+
+from ..errors.common import AuthenticationError, InvalidConfig
 
 
 def print_exception(exception: Exception):

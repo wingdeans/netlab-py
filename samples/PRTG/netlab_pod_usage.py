@@ -1,8 +1,8 @@
 import asyncio
-from typing import DefaultDict
 import json
 import sys
 from collections import defaultdict
+from typing import DefaultDict
 
 from paepy.ChannelDefinition import CustomSensorResult  # type: ignore
 

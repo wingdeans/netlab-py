@@ -1,7 +1,7 @@
 import datetime
 
-from netlab.sync_client import SyncClient
 from netlab.enums import PodState
+from netlab.sync_client import SyncClient
 
 """
 The intent of this code is to help you, the NETLAB+ administrator, learn how you can use the

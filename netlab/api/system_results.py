@@ -1,5 +1,5 @@
-from typing import Any, TypedDict
 from datetime import date
+from typing import Any, TypedDict
 
 
 class SystemStatusGetResult(TypedDict):

@@ -1,15 +1,15 @@
-from typing import Any
 import asyncio
+import platform
 from importlib.metadata import version as get_version
+from typing import Any
 
 import click
-import platform
 
+from ..async_client import NetlabClient
 from .api import api
 from .config import config
-from .utils import print_exception
 from .debug import debug
-from ..async_client import NetlabClient
+from .utils import print_exception
 
 CONTEXT_SETTINGS = dict(help_option_names=['-h', '--help'])
 

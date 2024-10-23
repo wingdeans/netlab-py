@@ -1,4 +1,5 @@
 import warnings
+
 from .sync_client import SyncClient as Client
 
 warnings.filterwarnings("default", category=DeprecationWarning)

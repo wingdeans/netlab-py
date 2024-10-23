@@ -1,11 +1,9 @@
-from typing import Optional, List, Any, Dict, overload, Literal
-
 import warnings
+from typing import Any, Dict, List, Literal, Optional, overload
 
 from .. import enums
 from ..errors.vm import VirtualMachineDatacenterNotFoundError
 from ..utils import minimum_version
-
 from ._client_protocol import ClientProtocol
 
 

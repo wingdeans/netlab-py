@@ -2,9 +2,9 @@ import asyncio
 from datetime import datetime, timedelta
 
 from netlab.async_client import NetlabClient
+from netlab.enums import ReservationType
 from netlab.errors.common import NetlabError
 from netlab.errors.user import AccountNotFoundError
-from netlab.enums import ReservationType
 
 #####################
 # Variables to change

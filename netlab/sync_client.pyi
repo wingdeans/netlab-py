@@ -1846,19 +1846,39 @@ class SyncClient(object):
         r"""
         This method allows you to query NETLAB+ disk usage.
 
-        :return: Returns an object with two properties, **data** and **programs** . They each contain an object with the
-                 following properties:
+        On success, returns an object with multiple properties corresponding to
+        the mounted disks in the NETLAB+ appliance. They each contain an object
+        with the following properties:
 
         **Properties**
 
-        avail_b
-            Available disk space in bytes.
-        total_b
-            Total disk space in bytes.
-        used_b
-            Used disk space in bytes.
-        used_pct
-            Disk space used as a percentage of the whole.
+            avail_b
+     		    Available disk space in bytes.
+            dev_path
+                The name of the mounted storage device.
+            free_alarm
+                Triggered when a disk's free space has dropped below a determined threshold.
+            mount_point
+         	  The directory where the filesystem is mounted.
+            netlab_label
+                Indicates the purpose of the disk for NETLAB+.
+            os_label
+                Indicates the purpose of the disk inside the operating system.
+            total_b
+                Total disk space in bytes.
+            used_b
+                Used disk space in bytes.
+            used_pct
+                Disk space used as a percentage of the whole.
+            vm_label
+                The name of the disk inside the appliance's virtual machine configuration.
+
+        **Warning: Backward Incompatible Change**
+
+        Previous versions of this method returned two properties, data and
+        programs . If you were directly referencing one of these two properties
+        you may now find them under new names. Refer to the netlab_label property
+        in each object to find the objects with the values of Data or Programs .
         """
 
     def system_usage_memory(self, **kwargs) -> Dict[str, Any]:
