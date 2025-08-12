@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "netlab"
-version = "22.6.0.post1"
+version = "23.0.0"
 description = "NETLAB+ VE SDK for Python"
 license = "MIT"
 readme = "README.md"

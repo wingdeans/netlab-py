@@ -15,6 +15,8 @@ class PodCategory(Enum):
     "Master VM Pod"
     NORMAL_VM = 'NV'
     "Normal VM Pod"
+    TEMPLATE_VM = 'TV'
+    "Template VM Pod"
 
 
 class PCIcon(Enum):

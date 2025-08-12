@@ -7,6 +7,8 @@ from ..datatypes import HDRResult, PCCloneSpec
 from ..utils import hdr_result, omit_nones, version_gte
 from ._client_protocol import ClientProtocol
 
+bad_vm_name_chars = re.compile('[^a-zA-Z0-9-.]')
+
 
 class PodApiMixin(ClientProtocol):
     pod_default_props = ['pod_id', 'pod_name', 'pt_id', 'pod_current_state']
@@ -106,6 +108,8 @@ class PodApiMixin(ClientProtocol):
                 copied_user_vm = user_vm.copy()
                 del user_vm
 
+
+                clean_clone_name = bad_vm_name_chars.sub('-', clone_pod_name + '-' + existing_vm['pc_label'])
                 new_vm_out.append({
                     'pl_index': pl_index,
                     'pc_type': copied_user_vm.pop('pc_type', existing_vm['pc_type']),
@@ -114,7 +118,7 @@ class PodApiMixin(ClientProtocol):
                     'clone_snapshot': copied_user_vm.pop('clone_snapshot', existing_vm['vm_snapshot']),
                     'clone_type': copied_user_vm.pop('clone_type', 'LINKED'),
                     'clone_role': copied_user_vm.pop('clone_role', 'NORMAL'),
-                    'clone_name': copied_user_vm.pop('clone_name', clone_pod_name + '_' + existing_vm['pc_label']),
+                    'clone_name': copied_user_vm.pop('clone_name', clean_clone_name),
                     'clone_storage_alloc': copied_user_vm.pop('clone_storage_alloc', 'ONDEMAND'),
                     'clone_datastore': copied_user_vm.pop('clone_datastore', vm_path_match.group(1)),
                     'clone_vh_id': copied_user_vm.pop('clone_vh_id', existing_vm['vh_id']),

@@ -24,6 +24,7 @@ of methods:
 
 
 import asyncio
+import json
 import logging
 import ssl
 import uuid
@@ -168,8 +169,9 @@ class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemAp
         while True:
             bmsg = await self._reader.readuntil(b'\n')
 
+            if log.isEnabledFor(logging.DEBUG):
+                log.debug('data recv', extra={'data': json.loads(bmsg.decode('utf-8'))})
             msg = deserialize(bmsg.decode('utf-8'))
-            log.debug(f'data recv: {msg}')
 
             if 'id' in msg:
                 ident = uuid.UUID(msg['id'])
@@ -198,7 +200,8 @@ class NetlabConnection(ClassApiMixin, PodApiMixin, ReservationApiMixin, SystemAp
 
     async def _call_method(self, ident: uuid.UUID, data: Dict[str, Any]) -> Any:
         msg = serialize(data)
-        log.debug(f'data sent {msg}')
+        if log.isEnabledFor(logging.DEBUG):
+            log.debug('data sent', extra={'data': json.loads(msg)})
         bmsg = msg.encode('utf-8') + b'\n'
         self._writer.write(bmsg)
 
