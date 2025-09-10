@@ -9,7 +9,7 @@ from netlab.errors.common import NetlabError
 
 COM_ID = 1  # community this is for
 CLS_ID = 99  # class to get roster from
-NETLAB_SYSTEM = 'DEMO'  # must be a valid entry in your config.json
+NETLAB_SYSTEM = "DEMO"  # must be a valid entry in your config.json
 
 # Make a list of pod ids, first one is for first student, second is for second student, and so on.
 # Must have the same number of list items as number of students in class.
@@ -26,7 +26,7 @@ async def main():
         acls_with_errors = 0
 
         # Get list of student IDs in a particular class
-        student_ids = [student['acc_id'] for student in await client.class_roster_list(cls_id=CLS_ID, leads=False)]
+        student_ids = [student["acc_id"] for student in await client.class_roster_list(cls_id=CLS_ID, leads=False)]
 
         assert len(student_ids) == len(POD_IDS), "There are not the same number of pods and students"
 

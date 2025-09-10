@@ -32,23 +32,23 @@ class ReservationApiMixin(ClientProtocol):
         return adjusted_time
 
     async def reservation_make(
-                self,
-                *,
-                type: enums.ReservationType,
-                pod_id: int,
-                cls_id: int,
-                end_time: datetime,
-                start_time: Optional[datetime] = None,
-                acc_id: Optional[int] = None,
-                reserver_id: Optional[int] = None,
-                tz_id: Optional[int] = None,
-                tz_olson: Optional[str] = None,
-                team: Optional[str] = None,
-                pt_id: Optional[int] = None,
-                ex_id: str,
-                init_config: enums.InitConfig = enums.InitConfig.NONE,
-                **kwargs
-            ) -> Dict[str, Any]:
+        self,
+        *,
+        type: enums.ReservationType,
+        pod_id: int,
+        cls_id: int,
+        end_time: datetime,
+        start_time: Optional[datetime] = None,
+        acc_id: Optional[int] = None,
+        reserver_id: Optional[int] = None,
+        tz_id: Optional[int] = None,
+        tz_olson: Optional[str] = None,
+        team: Optional[str] = None,
+        pt_id: Optional[int] = None,
+        ex_id: str,
+        init_config: enums.InitConfig = enums.InitConfig.NONE,
+        **kwargs,
+    ) -> Dict[str, Any]:
         """
         :param type: Type of reservation.
         :param pod_id: Pod identifier.
@@ -87,61 +87,64 @@ class ReservationApiMixin(ClientProtocol):
 
         # Because for some reason these are diffrent
         if type is enums.ReservationType.INDIVIDUAL:
-            fixed_type = 'INDIVIDUAL'
+            fixed_type = "INDIVIDUAL"
         elif type is enums.ReservationType.ILT_CLASS:
-            fixed_type = 'ILT_CLASS'
+            fixed_type = "ILT_CLASS"
         elif type is enums.ReservationType.INSTRUCTOR:
-            fixed_type = 'INSTRUCTOR'
+            fixed_type = "INSTRUCTOR"
         elif type is enums.ReservationType.TEAM:
-            fixed_type = 'TEAM'
+            fixed_type = "TEAM"
 
         res_param = {
-            'type': fixed_type,
-            'pod_id': pod_id,
-            'end_time': end_time,
-            'start_time': start_time,
-            'acc_id': acc_id,
-            'reserver_id': reserver_id,
-            'tz_id': tz_id,
-            'tz_olson': tz_olson,
-            'team': team,
-            'pt_id': pt_id,
-            'ex_id': ex_id,
-            'cls_id': cls_id,
-            'init_config': init_config,
+            "type": fixed_type,
+            "pod_id": pod_id,
+            "end_time": end_time,
+            "start_time": start_time,
+            "acc_id": acc_id,
+            "reserver_id": reserver_id,
+            "tz_id": tz_id,
+            "tz_olson": tz_olson,
+            "team": team,
+            "pt_id": pt_id,
+            "ex_id": ex_id,
+            "cls_id": cls_id,
+            "init_config": init_config,
         }
 
-        res_param = omit_nones(res_param, {
-            'start_time',
-            'acc_id',
-            'reserver_id',
-            'tz_id',
-            'tz_olson',
-            'team',
-            'pt_id',
-            'ex_id',
-            'cls_id',
-            'init_config',
-        })
+        res_param = omit_nones(
+            res_param,
+            {
+                "start_time",
+                "acc_id",
+                "reserver_id",
+                "tz_id",
+                "tz_olson",
+                "team",
+                "pt_id",
+                "ex_id",
+                "cls_id",
+                "init_config",
+            },
+        )
 
         res_param.update(kwargs)
         return await self.call(method, **res_param)
 
     async def reservation_plan(
-                self,
-                *,
-                acc_id: Optional[int] = None,
-                cls_id: Optional[int] = None,
-                date: date_type,
-                ex_id: Optional[int] = None,
-                pod_id: Optional[int] = None,
-                reserver_id: Optional[int] = None,
-                team: Optional[int] = None,
-                type: enums.ReservationType,
-                tz_id: Optional[int] = None,
-                tz_olsen: Optional[str] = None,
-                **kwargs,
-            ) -> Dict[str, Any]:
+        self,
+        *,
+        acc_id: Optional[int] = None,
+        cls_id: Optional[int] = None,
+        date: date_type,
+        ex_id: Optional[int] = None,
+        pod_id: Optional[int] = None,
+        reserver_id: Optional[int] = None,
+        team: Optional[int] = None,
+        type: enums.ReservationType,
+        tz_id: Optional[int] = None,
+        tz_olsen: Optional[str] = None,
+        **kwargs,
+    ) -> Dict[str, Any]:
         """
         Used to provide information on all pods available for a proposed date.
 
@@ -184,37 +187,35 @@ class ReservationApiMixin(ClientProtocol):
         method = "reservation.plan"
 
         params = {
-            'date': date,
-            'type': type,
-            'acc_id': acc_id,
-            'cls_id': cls_id,
-            'ex_id': ex_id,
-            'pod_id': pod_id,
-            'reserver_id': reserver_id,
-            'team': team,
-            'tz_id': tz_id,
-            'tz_olson': tz_olsen,
+            "date": date,
+            "type": type,
+            "acc_id": acc_id,
+            "cls_id": cls_id,
+            "ex_id": ex_id,
+            "pod_id": pod_id,
+            "reserver_id": reserver_id,
+            "team": team,
+            "tz_id": tz_id,
+            "tz_olson": tz_olsen,
         }
 
-        params = omit_nones(params, {
-            'acc_id',
-            'cls_id',
-            'ex_id',
-            'pod_id',
-            'reserver_id',
-            'team',
-            'tz_id',
-            'tz_olson',
-        })
+        params = omit_nones(
+            params,
+            {
+                "acc_id",
+                "cls_id",
+                "ex_id",
+                "pod_id",
+                "reserver_id",
+                "team",
+                "tz_id",
+                "tz_olson",
+            },
+        )
 
         return await self.call(method, **params, **kwargs)
 
-    async def reservation_get(
-                self,
-                *,
-                res_id: int,
-                **kwargs
-            ) -> Dict[str, Any]:
+    async def reservation_get(self, *, res_id: int, **kwargs) -> Dict[str, Any]:
         """
         Get parameters of a reservation.
 
@@ -307,17 +308,12 @@ class ReservationApiMixin(ClientProtocol):
         """
 
         method = "reservation.get"
-        res_param = {'res_id': res_id}
+        res_param = {"res_id": res_id}
 
         res_param.update(kwargs)
         return await self.call(method, **res_param)
 
-    async def reservation_post(
-                self,
-                *,
-                res_id: int,
-                **kwargs
-            ) -> None:
+    async def reservation_post(self, *, res_id: int, **kwargs) -> None:
         """
         Ends a reservation that has already started.
 
@@ -327,12 +323,7 @@ class ReservationApiMixin(ClientProtocol):
         method = "reservation.post"
         return await self.call(method, res_id=res_id, **kwargs)
 
-    async def reservation_cancel(
-                self,
-                *,
-                res_id: int,
-                **kwargs
-            ) -> None:
+    async def reservation_cancel(self, *, res_id: int, **kwargs) -> None:
         """
         Cancel a reservation in NETLAB+ prior to reservation being started.
 
@@ -370,39 +361,39 @@ class ReservationApiMixin(ClientProtocol):
 
     @overload
     async def reservation_query(
-            self,
-            *,
-            active: Optional[bool] = None,
-            min_time: Optional[datetime] = None,
-            max_time: Optional[datetime] = None,
-            cls_id: Optional[int] = None,
-            pod_id: Optional[int] = None,
-        ) -> List[Dict[str, Any]]: ...
+        self,
+        *,
+        active: Optional[bool] = None,
+        min_time: Optional[datetime] = None,
+        max_time: Optional[datetime] = None,
+        cls_id: Optional[int] = None,
+        pod_id: Optional[int] = None,
+    ) -> List[Dict[str, Any]]: ...
 
     @overload
     async def reservation_query(
-            self,
-            *,
-            active: Optional[bool] = None,
-            scope: enums.ReservationScope = enums.ReservationScope.ALL,
-            min_time: Optional[datetime] = None,
-            max_time: Optional[datetime] = None,
-            com_id: Optional[int] = None,
-            pod_id: Optional[int] = None,
-        ) -> List[Dict[str, Any]]: ...
+        self,
+        *,
+        active: Optional[bool] = None,
+        scope: enums.ReservationScope = enums.ReservationScope.ALL,
+        min_time: Optional[datetime] = None,
+        max_time: Optional[datetime] = None,
+        com_id: Optional[int] = None,
+        pod_id: Optional[int] = None,
+    ) -> List[Dict[str, Any]]: ...
 
     async def reservation_query(
-                self,
-                *,
-                active: Optional[bool] = None,
-                scope: enums.ReservationScope = enums.ReservationScope.ALL,
-                min_time: Optional[datetime] = None,
-                max_time: Optional[datetime] = None,
-                com_id: Optional[int] = None,
-                cls_id: Optional[int] = None,
-                pod_id: Optional[int] = None,
-                **kwargs
-            ) -> List[Dict[str, Any]]:
+        self,
+        *,
+        active: Optional[bool] = None,
+        scope: enums.ReservationScope = enums.ReservationScope.ALL,
+        min_time: Optional[datetime] = None,
+        max_time: Optional[datetime] = None,
+        com_id: Optional[int] = None,
+        cls_id: Optional[int] = None,
+        pod_id: Optional[int] = None,
+        **kwargs,
+    ) -> List[Dict[str, Any]]:
         """
         Return a list of reservations filtered on criteria. Take note of the acceptable overrides.
 
@@ -502,30 +493,26 @@ class ReservationApiMixin(ClientProtocol):
 
         res_param: Dict[str, Any] = {}
         if active:
-            res_param['active'] = active
+            res_param["active"] = active
         if cls_id:
-            res_param['cls_id'] = cls_id
+            res_param["cls_id"] = cls_id
         if com_id:
-            res_param['com_id'] = com_id
+            res_param["com_id"] = com_id
         if max_time:
-            res_param['max_time'] = max_time
+            res_param["max_time"] = max_time
         if min_time:
-            res_param['min_time'] = min_time
+            res_param["min_time"] = min_time
         if pod_id:
-            res_param['pod_id'] = pod_id
+            res_param["pod_id"] = pod_id
         if scope:
-            res_param['scope'] = scope
+            res_param["scope"] = scope
 
         res_param.update(kwargs)
         return await self.call(method, **res_param)
 
     async def reservation_time_now(
-                self,
-                *,
-                tz_id: Optional[int] = None,
-                tz_olson: Optional[str] = None,
-                **kwargs
-            ) -> Dict[str, Any]:
+        self, *, tz_id: Optional[int] = None, tz_olson: Optional[str] = None, **kwargs
+    ) -> Dict[str, Any]:
         """
         This method returns the current NETLAB time.
 
@@ -577,32 +564,32 @@ class ReservationApiMixin(ClientProtocol):
         res_param: Dict[str, Any] = {}
 
         if not (tz_id is None or tz_id == 0):  # tz_id==0 is utc, but this fails if passed to api
-            res_param['tz_id'] = tz_id
+            res_param["tz_id"] = tz_id
         if tz_olson is not None:
-            res_param['tz_olson'] = tz_olson
+            res_param["tz_olson"] = tz_olson
 
         res_param.update(kwargs)
         return await self.call(method, **res_param)
 
     async def reservation_time_offset(
-                self,
-                *,
-                time: Optional[datetime] = None,
-                op: Optional[Literal['+', '-']] = None,
-                tz_id_in: Optional[int] = None,
-                tz_olson_in=None,
-                tz_id_out=None,
-                tz_olson_out=None,
-                slot_roundup=False,
-                years=None,
-                months=None,
-                weeks=None,
-                days=None,
-                hours=None,
-                minutes=None,
-                seconds=None,
-                **kwargs
-            ) -> Dict[str, Any]:
+        self,
+        *,
+        time: Optional[datetime] = None,
+        op: Optional[Literal["+", "-"]] = None,
+        tz_id_in: Optional[int] = None,
+        tz_olson_in=None,
+        tz_id_out=None,
+        tz_olson_out=None,
+        slot_roundup=False,
+        years=None,
+        months=None,
+        weeks=None,
+        days=None,
+        hours=None,
+        minutes=None,
+        seconds=None,
+        **kwargs,
+    ) -> Dict[str, Any]:
         """
         This method returns the current time with a timezone offset.
 
@@ -653,47 +640,47 @@ class ReservationApiMixin(ClientProtocol):
         """
 
         method = "reservation.time.offset"
-        res_param = {'slot_roundup': slot_roundup}
+        res_param = {"slot_roundup": slot_roundup}
 
         if time:
-            res_param['time'] = time
+            res_param["time"] = time
         if op:
-            res_param['op'] = op
+            res_param["op"] = op
         if not (tz_id_in is None or tz_id_in == 0):  # tz_id==0 is utc, but this fails if passed to api
-            res_param['tz_id_in'] = tz_id_in
+            res_param["tz_id_in"] = tz_id_in
         if tz_olson_in:
-            res_param['tz_olson_in'] = tz_olson_in
+            res_param["tz_olson_in"] = tz_olson_in
         if not (tz_id_out is None or tz_id_out == 0):  # tz_id==0 is utc, but this fails if passed to api
-            res_param['tz_id_out'] = tz_id_out
+            res_param["tz_id_out"] = tz_id_out
         if tz_olson_out:
-            res_param['tz_olson_out'] = tz_olson_out
+            res_param["tz_olson_out"] = tz_olson_out
         if years:
-            res_param['years'] = years
+            res_param["years"] = years
         if months:
-            res_param['months'] = months
+            res_param["months"] = months
         if weeks:
-            res_param['weeks'] = weeks
+            res_param["weeks"] = weeks
         if days:
-            res_param['days'] = days
+            res_param["days"] = days
         if hours:
-            res_param['hours'] = hours
+            res_param["hours"] = hours
         if minutes:
-            res_param['minutes'] = minutes
+            res_param["minutes"] = minutes
         if seconds:
-            res_param['seconds'] = seconds
+            res_param["seconds"] = seconds
 
         res_param.update(kwargs)
         return await self.call(method, **res_param)
 
     async def reservation_time_delta(
-                self,
-                *,
-                end: datetime,
-                start: Optional[datetime] = None,
-                tz_id: Optional[int] = None,
-                tz_olson: Optional[str] = None,
-                **kwargs
-            ) -> Dict[str, Any]:
+        self,
+        *,
+        end: datetime,
+        start: Optional[datetime] = None,
+        tz_id: Optional[int] = None,
+        tz_olson: Optional[str] = None,
+        **kwargs,
+    ) -> Dict[str, Any]:
         """
         This method returns time between two timestamps with optional timezone offset.
 
@@ -719,24 +706,19 @@ class ReservationApiMixin(ClientProtocol):
         method = "reservation.time.delta"
 
         res_param: Dict[str, Any] = {
-            'end': end,
+            "end": end,
         }
         if start:
-            res_param['start'] = start
+            res_param["start"] = start
         if not (tz_id is None or tz_id == 0):  # tz_id==0 is utc, but this fails if passed to api
-            res_param['tz_id'] = tz_id
+            res_param["tz_id"] = tz_id
         if tz_olson:
-            res_param['tz_olson'] = tz_olson
+            res_param["tz_olson"] = tz_olson
 
         res_param.update(kwargs)
         return await self.call(method, **res_param)
 
-    async def reservation_extend(
-                self,
-                *,
-                res_id,
-                **kwargs
-            ) -> Dict[str, Any]:
+    async def reservation_extend(self, *, res_id, **kwargs) -> Dict[str, Any]:
         """
         Request a 30 minute lab reservation extension.
 
@@ -797,15 +779,10 @@ class ReservationApiMixin(ClientProtocol):
         + A student (or instructor learner) may not extend an ILT reservation.  Only a lead instructor can do that.
         """
 
-        method = 'reservation.extend'
+        method = "reservation.extend"
         return await self.call(method, res_id=res_id, **kwargs)
 
-    @minimum_version('18.1.0')
-    async def history_reservation_get(
-                self,
-                *,
-                res_id,
-                **kwargs
-            ) -> Dict[str, Any]:
+    @minimum_version("18.1.0")
+    async def history_reservation_get(self, *, res_id, **kwargs) -> Dict[str, Any]:
         method = "history.reservation.get"
         return await self.call(method, res_id=res_id, **kwargs)

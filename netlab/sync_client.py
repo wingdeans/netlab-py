@@ -22,14 +22,15 @@ class SyncClient(object):
     """
     A client instance with which you can use to interact with a remote NETLAB+ system.
     """
+
     _async_client: NetlabClient
 
     def __init__(
-                self,
-                system: str = 'default',
-                config: Union[None, NetlabServerConfig, Dict[str, Any]] = None,
-                config_path: Optional[str] = None
-            ):
+        self,
+        system: str = "default",
+        config: Union[None, NetlabServerConfig, Dict[str, Any]] = None,
+        config_path: Optional[str] = None,
+    ):
         """
         :param system: The name to identify a NETLAB+ system. Defaults to **'default'**.
         :param config: Configuration options. See below for all possible options for the :attr:`config`.
@@ -49,6 +50,7 @@ class SyncClient(object):
 
     def __getattr__(self, name):
         from functools import wraps
+
         func = getattr(self._connection, name)
 
         @wraps(func)
@@ -58,9 +60,10 @@ class SyncClient(object):
                 result = self._loop.run_until_complete(maybe_co)
             else:
                 result = maybe_co
-            if hasattr(result, '__anext__'):
+            if hasattr(result, "__anext__"):
                 result = _sync_wrap_iter(result, self._loop)
             return result
+
         return wrapper
 
     def disconnect(self) -> None:

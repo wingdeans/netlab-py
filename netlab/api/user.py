@@ -6,32 +6,69 @@ from ._client_protocol import ClientProtocol
 
 
 class UserApiMixin(ClientProtocol):
-    user_account_default_props = ['acc_id', 'acc_user_id', 'acc_email', 'acc_type']
-    user_account_list_props = ['acc_can_login', 'acc_display_name', 'acc_email', 'acc_full_name', 'acc_id',
-                               'acc_last_ip', 'acc_last_login', 'acc_last_ua',
-                               'acc_logins', 'acc_privs', 'acc_pw_change', 'acc_session_time_started', 'acc_sort_name',
-                               'acc_sys', 'acc_time_created', 'acc_time_last_access', 'acc_type', 'acc_user_id',
-                               'acc_uuid', 'com_id', 'tz_id']
-    user_account_get_props = user_account_list_props + ['com_full_name', 'tz_iana', 'tz_name', 'acc_nlx_terms',
-                                                        'acc_npd_terms', 'acc_pw_console', 'acc_pw_enable',
-                                                        'accman_list_com_id', 'date_format', 'time_format',
-                                                        'first_weekday', 'page_length']
+    user_account_default_props = ["acc_id", "acc_user_id", "acc_email", "acc_type"]
+    user_account_list_props = [
+        "acc_can_login",
+        "acc_display_name",
+        "acc_email",
+        "acc_full_name",
+        "acc_id",
+        "acc_last_ip",
+        "acc_last_login",
+        "acc_last_ua",
+        "acc_logins",
+        "acc_privs",
+        "acc_pw_change",
+        "acc_session_time_started",
+        "acc_sort_name",
+        "acc_sys",
+        "acc_time_created",
+        "acc_time_last_access",
+        "acc_type",
+        "acc_user_id",
+        "acc_uuid",
+        "com_id",
+        "tz_id",
+    ]
+    user_account_get_props = user_account_list_props + [
+        "com_full_name",
+        "tz_iana",
+        "tz_name",
+        "acc_nlx_terms",
+        "acc_npd_terms",
+        "acc_pw_console",
+        "acc_pw_enable",
+        "accman_list_com_id",
+        "date_format",
+        "time_format",
+        "first_weekday",
+        "page_length",
+    ]
 
-    user_account_privs = ['COMWIDE', 'SYSWIDE', 'POD_DESIGNER', 'LAB_DESIGNER']
+    user_account_privs = ["COMWIDE", "SYSWIDE", "POD_DESIGNER", "LAB_DESIGNER"]
 
-    community_default_props = ['com_id', 'com_full_name']
-    community_props = ['com_alt_banner', 'com_alt_banner_height', 'com_alt_banner_width', 'com_enabled',
-                       'com_full_name', 'com_id', 'com_max_slots_per_res', 'com_min_hours_btw_res',
-                       'com_mynetlab_news', 'com_mynetlab_welcome']
+    community_default_props = ["com_id", "com_full_name"]
+    community_props = [
+        "com_alt_banner",
+        "com_alt_banner_height",
+        "com_alt_banner_width",
+        "com_enabled",
+        "com_full_name",
+        "com_id",
+        "com_max_slots_per_res",
+        "com_min_hours_btw_res",
+        "com_mynetlab_news",
+        "com_mynetlab_welcome",
+    ]
 
     async def user_account_list(
-                self,
-                *,
-                com_id: Optional[int] = None,
-                acc_type: Optional[enums.AccountType] = None,
-                properties: Union[List[str], Literal['all', 'default']] = "default",
-                **kwargs
-            ) -> List[Dict[str, Any]]:
+        self,
+        *,
+        com_id: Optional[int] = None,
+        acc_type: Optional[enums.AccountType] = None,
+        properties: Union[List[str], Literal["all", "default"]] = "default",
+        **kwargs,
+    ) -> List[Dict[str, Any]]:
         """
         Query a list of the user accounts in the NETLAB system. The list method
         is only restricted by community id and account types. The properties
@@ -95,16 +132,16 @@ class UserApiMixin(ClientProtocol):
             Time zone identifier.
         """
 
-        if properties == 'all':
+        if properties == "all":
             properties = self.user_account_list_props
-        if properties == 'default':
+        if properties == "default":
             properties = self.user_account_default_props
 
         filters: Dict[str, Any] = {}
         if com_id is not None:
-            filters['com_id'] = com_id
+            filters["com_id"] = com_id
         if acc_type is not None:
-            filters['acc_type'] = acc_type
+            filters["acc_type"] = acc_type
 
         result = []
 
@@ -112,15 +149,15 @@ class UserApiMixin(ClientProtocol):
             result.append(user)
         return result
 
-    @minimum_version('17.1.4')
+    @minimum_version("17.1.4")
     async def user_account_search_iter(
-                self,
-                *,
-                properties: List[str] = ['acc_id'],
-                order: Optional[Union[str, List[str]]] = None,
-                filter: Any = None,  # TODO
-                limit: int = 100,
-            ) -> AsyncGenerator[Dict[str, Any], None]:
+        self,
+        *,
+        properties: List[str] = ["acc_id"],
+        order: Optional[Union[str, List[str]]] = None,
+        filter: Any = None,  # TODO
+        limit: int = 100,
+    ) -> AsyncGenerator[Dict[str, Any], None]:
         """
         This method queries and/or retrieves user accounts.
 
@@ -280,25 +317,25 @@ class UserApiMixin(ClientProtocol):
                 limit=limit,
             )
             current_page += 1
-            total_pages = data['total_pages']
-            for record in data['data']:
-                acc_id = record['acc_id']
+            total_pages = data["total_pages"]
+            for record in data["data"]:
+                acc_id = record["acc_id"]
                 if acc_id not in acc_ids:
                     acc_ids.add(acc_id)
                     yield record
 
-    @minimum_version('17.1.4')
+    @minimum_version("17.1.4")
     async def user_account_search(
-                self,
-                *,
-                properties: List[str] = ['acc_id'],
-                order: Optional[Union[str, List[str]]] = None,
-                filter=None,  # TODO
-                limit: int = 100,
-                page: Optional[int] = None,
-                offset: Optional[int] = None,
-                **kwargs
-            ) -> Dict[str, Any]:
+        self,
+        *,
+        properties: List[str] = ["acc_id"],
+        order: Optional[Union[str, List[str]]] = None,
+        filter=None,  # TODO
+        limit: int = 100,
+        page: Optional[int] = None,
+        offset: Optional[int] = None,
+        **kwargs,
+    ) -> Dict[str, Any]:
         """
         This method queries and/or retrieves user accounts. Also see
         :meth:`~netlab.api.UserApiMixin.user_account_search_iter`.
@@ -459,16 +496,19 @@ class UserApiMixin(ClientProtocol):
                     new_filter[k] = v
 
         return await self.call(
-            'user.account.search.task', properties=properties, order=order, filter=new_filter,
-            limit=limit, page=page, offset=offset, **kwargs)
+            "user.account.search.task",
+            properties=properties,
+            order=order,
+            filter=new_filter,
+            limit=limit,
+            page=page,
+            offset=offset,
+            **kwargs,
+        )
 
     async def user_account_get(
-                self,
-                *,
-                acc_id: int,
-                properties: Union[List[str], Literal['all', 'default']] = 'default',
-                **kwargs
-            ) -> Dict[str, Any]:
+        self, *, acc_id: int, properties: Union[List[str], Literal["all", "default"]] = "default", **kwargs
+    ) -> Dict[str, Any]:
         """
         Retrieves a user account on the NETLAB system.
 
@@ -551,37 +591,37 @@ class UserApiMixin(ClientProtocol):
             The number of items to display in paginated lists. Possible values are *10, 25, 50, 100*. A value of
             *-1* will disable pagination and return all items.
         """
-        method = 'user.account.get'
+        method = "user.account.get"
 
-        if properties == 'all':
+        if properties == "all":
             properties = self.user_account_get_props
-        if properties == 'default':
+        if properties == "default":
             properties = self.user_account_default_props
 
         return await self.call(method, acc_id=acc_id, properties=properties, **kwargs)
 
     async def user_account_add(
-                self,
-                *,
-                com_id: int,
-                acc_user_id: str,
-                acc_password: str,
-                acc_full_name: str,
-                acc_type: enums.AccountType = enums.AccountType.STUDENT,
-                acc_privs: Optional[List[Union[str, enums.AccountPrivileges]]] = None,
-                acc_display_name: Optional[str] = None,
-                acc_sort_name: Optional[str] = None,
-                acc_email: Optional[str] = None,
-                acc_can_login: bool = True,
-                acc_pw_change: bool = True,
-                cls_id: Optional[int] = None,
-                tz_id: int = 11,
-                date_format: enums.DateFormat = enums.DateFormat.ISO,
-                time_format: enums.TimeFormat = enums.TimeFormat.HOUR24,
-                first_weekday: int = 0,
-                page_length: int = 25,
-                **kwargs
-            ) -> int:
+        self,
+        *,
+        com_id: int,
+        acc_user_id: str,
+        acc_password: str,
+        acc_full_name: str,
+        acc_type: enums.AccountType = enums.AccountType.STUDENT,
+        acc_privs: Optional[List[Union[str, enums.AccountPrivileges]]] = None,
+        acc_display_name: Optional[str] = None,
+        acc_sort_name: Optional[str] = None,
+        acc_email: Optional[str] = None,
+        acc_can_login: bool = True,
+        acc_pw_change: bool = True,
+        cls_id: Optional[int] = None,
+        tz_id: int = 11,
+        date_format: enums.DateFormat = enums.DateFormat.ISO,
+        time_format: enums.TimeFormat = enums.TimeFormat.HOUR24,
+        first_weekday: int = 0,
+        page_length: int = 25,
+        **kwargs,
+    ) -> int:
         """
         Add a user account on the NETLAB system. For accepted values see the properties documentation for
         :meth:`~netlab.api.UserApiMixin.user_account_get`.
@@ -611,18 +651,18 @@ class UserApiMixin(ClientProtocol):
 
         method = "user.account.add"
         params = {
-            'com_id': com_id,
-            'acc_user_id': acc_user_id,
-            'acc_password': acc_password,
-            'acc_full_name': acc_full_name,
-            'acc_type': acc_type,
-            'acc_can_login': acc_can_login,
-            'acc_pw_change': acc_pw_change,
-            'tz_id': tz_id,
-            'date_format': date_format,
-            'time_format': time_format,
-            'first_weekday': first_weekday,
-            'page_length': page_length
+            "com_id": com_id,
+            "acc_user_id": acc_user_id,
+            "acc_password": acc_password,
+            "acc_full_name": acc_full_name,
+            "acc_type": acc_type,
+            "acc_can_login": acc_can_login,
+            "acc_pw_change": acc_pw_change,
+            "tz_id": tz_id,
+            "date_format": date_format,
+            "time_format": time_format,
+            "first_weekday": first_weekday,
+            "page_length": page_length,
         }
 
         if acc_privs:
@@ -632,27 +672,22 @@ class UserApiMixin(ClientProtocol):
                     acc_privs_str.append(acc)
                 else:
                     acc_privs_str.append(acc.value)
-            params['acc_privs'] = ','.join(acc_privs_str).upper()
+            params["acc_privs"] = ",".join(acc_privs_str).upper()
         if acc_display_name:
-            params['acc_display_name'] = acc_display_name
+            params["acc_display_name"] = acc_display_name
         if acc_sort_name:
-            params['acc_sort_name'] = acc_sort_name
+            params["acc_sort_name"] = acc_sort_name
         if acc_email:
-            params['acc_email'] = acc_email
+            params["acc_email"] = acc_email
         if cls_id:
-            params['cls_id'] = cls_id
+            params["cls_id"] = cls_id
 
         params.update(kwargs)
         return int(await self.call(method, **params))
 
     async def user_account_password_set(
-                self,
-                *,
-                acc_id: int,
-                new_password: str,
-                force_reset: bool = False,
-                **kwargs
-            ) -> Literal["OK"]:
+        self, *, acc_id: int, new_password: str, force_reset: bool = False, **kwargs
+    ) -> Literal["OK"]:
         """
         Sets the user account password.
 
@@ -664,12 +699,7 @@ class UserApiMixin(ClientProtocol):
         method = "user.account.password.set"
         return await self.call(method, acc_id=acc_id, new_password=new_password, force_reset=force_reset, **kwargs)
 
-    async def user_account_remove(
-                self,
-                *,
-                acc_id: int,
-                **kwargs
-            ) -> None:
+    async def user_account_remove(self, *, acc_id: int, **kwargs) -> None:
         """
         Removes the specified user account.
 
@@ -680,26 +710,26 @@ class UserApiMixin(ClientProtocol):
         return await self.call(method, acc_id=acc_id, **kwargs)
 
     async def user_account_update(
-                self,
-                *,
-                acc_id,
-                acc_user_id=None,
-                acc_type=None,
-                acc_can_login=None,
-                acc_pw_change=None,
-                acc_password=None,
-                acc_privs=None,
-                acc_full_name=None,
-                acc_display_name=None,
-                acc_sort_name=None,
-                acc_email=None,
-                tz_id=None,
-                date_format=None,
-                time_format=None,
-                first_weekday=None,
-                page_length=None,
-                **kwargs
-            ) -> Literal["OK"]:
+        self,
+        *,
+        acc_id,
+        acc_user_id=None,
+        acc_type=None,
+        acc_can_login=None,
+        acc_pw_change=None,
+        acc_password=None,
+        acc_privs=None,
+        acc_full_name=None,
+        acc_display_name=None,
+        acc_sort_name=None,
+        acc_email=None,
+        tz_id=None,
+        date_format=None,
+        time_format=None,
+        first_weekday=None,
+        page_length=None,
+        **kwargs,
+    ) -> Literal["OK"]:
         """
         Update the user account. For accepted values see the properties documentation for
         :meth:`~netlab.api.UserApiMixin.user_account_get`.
@@ -724,56 +754,56 @@ class UserApiMixin(ClientProtocol):
         :param int page_length: The number of items to display in paginated lists.
         """
         method = "user.account.update"
-        params: Dict[str, Any] = {'acc_id': acc_id}
+        params: Dict[str, Any] = {"acc_id": acc_id}
 
         if acc_user_id:
-            params['acc_user_id'] = acc_user_id
+            params["acc_user_id"] = acc_user_id
         if acc_type:
-            params['acc_type'] = acc_type
+            params["acc_type"] = acc_type
         if acc_can_login is not None:
-            params['acc_can_login'] = acc_can_login
+            params["acc_can_login"] = acc_can_login
         if acc_pw_change is not None:
-            params['acc_pw_change'] = acc_pw_change
+            params["acc_pw_change"] = acc_pw_change
         if acc_password:
-            params['acc_password'] = acc_password
+            params["acc_password"] = acc_password
         if acc_privs:
             if isinstance(acc_privs, (list, tuple, set)):
                 acc_privs = ",".join(map(lambda v: v.value, acc_privs))
-            params['acc_privs'] = acc_privs.upper()
+            params["acc_privs"] = acc_privs.upper()
         if acc_full_name:
-            params['acc_full_name'] = acc_full_name
+            params["acc_full_name"] = acc_full_name
         if acc_display_name:
-            params['acc_display_name'] = acc_display_name
+            params["acc_display_name"] = acc_display_name
         if acc_sort_name:
-            params['acc_sort_name'] = acc_sort_name
+            params["acc_sort_name"] = acc_sort_name
         if acc_email:
-            params['acc_email'] = acc_email
+            params["acc_email"] = acc_email
         if tz_id:
-            params['tz_id'] = tz_id
+            params["tz_id"] = tz_id
         if date_format:
-            params['date_format'] = date_format
+            params["date_format"] = date_format
         if time_format:
-            params['time_format'] = time_format
+            params["time_format"] = time_format
         if first_weekday:
-            params['first_weekday'] = first_weekday
+            params["first_weekday"] = first_weekday
         if page_length:
-            params['page_length'] = page_length
+            params["page_length"] = page_length
 
         params.update(kwargs)
         return await self.call(method, **params)
 
     async def user_community_add(
-                self,
-                *,
-                com_full_name: str,
-                com_id: int,
-                com_enabled: bool = True,
-                com_max_slots_per_res: Optional[int] = None,
-                com_min_hours_btw_res: Optional[int] = None,
-                com_mynetlab_news: Optional[str] = None,
-                com_mynetlab_welcome: Optional[str] = None,
-                **kwargs
-            ) -> int:
+        self,
+        *,
+        com_full_name: str,
+        com_id: int,
+        com_enabled: bool = True,
+        com_max_slots_per_res: Optional[int] = None,
+        com_min_hours_btw_res: Optional[int] = None,
+        com_mynetlab_news: Optional[str] = None,
+        com_mynetlab_welcome: Optional[str] = None,
+        **kwargs,
+    ) -> int:
         """
         This method allows you to add a community to the NETLAB+ system.
 
@@ -790,7 +820,7 @@ class UserApiMixin(ClientProtocol):
 
         assert com_id < 100, "Community id out of range"  # TODO document and confirm
         return await self.call(
-            'user.community.add',
+            "user.community.add",
             com_full_name=com_full_name,
             com_id=com_id,
             com_enabled=com_enabled,
@@ -798,21 +828,22 @@ class UserApiMixin(ClientProtocol):
             com_min_hours_btw_res=com_min_hours_btw_res,
             com_mynetlab_news=com_mynetlab_news,
             com_mynetlab_welcome=com_mynetlab_welcome,
-            **kwargs)
+            **kwargs,
+        )
 
     async def user_community_update(
-                self,
-                *,
-                com_id: int,
-                com_full_name: Optional[str] = None,
-                com_enabled: Optional[bool] = None,
-                com_mynetlab_welcome: Optional[str] = None,
-                com_mynetlab_news: Optional[str] = None,
-                com_min_hours_btw_res: Optional[int] = None,
-                com_max_slots_per_res: Optional[int] = None,
-                com_ext_slots_per_res: Union[None, int, enums.CommunityExtensionSlots] = None,
-                **kwargs
-            ) -> None:
+        self,
+        *,
+        com_id: int,
+        com_full_name: Optional[str] = None,
+        com_enabled: Optional[bool] = None,
+        com_mynetlab_welcome: Optional[str] = None,
+        com_mynetlab_news: Optional[str] = None,
+        com_min_hours_btw_res: Optional[int] = None,
+        com_max_slots_per_res: Optional[int] = None,
+        com_ext_slots_per_res: Union[None, int, enums.CommunityExtensionSlots] = None,
+        **kwargs,
+    ) -> None:
         """
         Update a community.
 
@@ -828,10 +859,17 @@ class UserApiMixin(ClientProtocol):
         :type com_ext_slots_per_res: int or enums.CommunityExtensionSlots
         """
         return await self.call(
-            'user.community.update', com_id=com_id, com_full_name=com_full_name, com_enabled=com_enabled,
-            com_mynetlab_welcome=com_mynetlab_welcome, com_mynetlab_news=com_mynetlab_news,
-            com_min_hours_btw_res=com_min_hours_btw_res, com_max_slots_per_res=com_max_slots_per_res,
-            com_ext_slots_per_res=com_ext_slots_per_res, **kwargs)
+            "user.community.update",
+            com_id=com_id,
+            com_full_name=com_full_name,
+            com_enabled=com_enabled,
+            com_mynetlab_welcome=com_mynetlab_welcome,
+            com_mynetlab_news=com_mynetlab_news,
+            com_min_hours_btw_res=com_min_hours_btw_res,
+            com_max_slots_per_res=com_max_slots_per_res,
+            com_ext_slots_per_res=com_ext_slots_per_res,
+            **kwargs,
+        )
 
     async def user_community_remove(self, *, com_id, **kwargs) -> None:
         """
@@ -840,7 +878,7 @@ class UserApiMixin(ClientProtocol):
         :param int com_id: Community identifier.
         """
 
-        return await self.call('user.community.remove', com_id=com_id)
+        return await self.call("user.community.remove", com_id=com_id)
 
     async def user_community_find(self, *, com_full_name: str, **kwargs) -> Optional[int]:
         """
@@ -857,12 +895,8 @@ class UserApiMixin(ClientProtocol):
         return None if result is None else int(result)
 
     async def user_community_get(
-                self,
-                *,
-                com_id: int,
-                properties: Union[List[str], Literal['all', 'default']] = "default",
-                **kwargs
-            ) -> Dict[str, Any]:
+        self, *, com_id: int, properties: Union[List[str], Literal["all", "default"]] = "default", **kwargs
+    ) -> Dict[str, Any]:
         """
         This method allows you to retrieve a community and its properties.
 
@@ -899,9 +933,9 @@ class UserApiMixin(ClientProtocol):
         """
 
         method = "user.community.get"
-        if properties == 'all':
+        if properties == "all":
             properties = self.community_props
-        if properties == 'default':
+        if properties == "default":
             properties = self.community_default_props
 
         return await self.call(method, com_id=com_id, properties=properties, **kwargs)
@@ -944,9 +978,9 @@ class UserApiMixin(ClientProtocol):
         """
 
         method = "user.community.list"
-        if properties == 'all':
+        if properties == "all":
             properties = self.community_props
-        if properties == 'default':
+        if properties == "default":
             properties = self.community_default_props
 
         return await self.call(method, properties=properties, sort_property=sort_property, **kwargs)
@@ -984,7 +1018,7 @@ class UserApiMixin(ClientProtocol):
         method = "user.logins.system.set"
         return await self.call(method, enabled=enabled, logout=logout, **kwargs)
 
-    @minimum_version('18.2.0')
+    @minimum_version("18.2.0")
     async def user_session_keepalive(self, *, acc_id, **kwargs):
         """
         This method performs a keepalive on a logged in user's session and

@@ -47,7 +47,7 @@ class SystemApiMixin(ClientProtocol):
         method = "system.status.get"
         return await self.call(method, **kwargs)
 
-    @minimum_version('17.1.3')
+    @minimum_version("17.1.3")
     async def system_usage_cpu(self, **kwargs):
         """
         This method allows you to query NETLAB+ CPU usage.
@@ -86,7 +86,7 @@ class SystemApiMixin(ClientProtocol):
         method = "system.usage.cpu"
         return await self.call(method, **kwargs)
 
-    @minimum_version('17.1.3')
+    @minimum_version("17.1.3")
     async def system_usage_disk(self, **kwargs) -> Dict[str, Any]:
         """
         This method allows you to query NETLAB+ disk usage.
@@ -98,13 +98,13 @@ class SystemApiMixin(ClientProtocol):
         **Properties**
 
             avail_b
-     		    Available disk space in bytes.
+                         Available disk space in bytes.
             dev_path
                 The name of the mounted storage device.
             free_alarm
                 Triggered when a disk's free space has dropped below a determined threshold.
             mount_point
-         	  The directory where the filesystem is mounted.
+                   The directory where the filesystem is mounted.
             netlab_label
                 Indicates the purpose of the disk for NETLAB+.
             os_label
@@ -128,7 +128,7 @@ class SystemApiMixin(ClientProtocol):
         method = "system.usage.disk"
         return await self.call(method, **kwargs)
 
-    @minimum_version('17.1.3')
+    @minimum_version("17.1.3")
     async def system_usage_memory(self, **kwargs) -> Dict[str, Any]:
         """
         This method allows you to query NETLAB+ memory usage.
@@ -147,7 +147,7 @@ class SystemApiMixin(ClientProtocol):
         method = "system.usage.memory"
         return await self.call(method, **kwargs)
 
-    @minimum_version('17.1.4')
+    @minimum_version("17.1.4")
     async def system_time_timezone_get(self, *, tz_id, **kwargs) -> Dict[str, Any]:
         """
         Match a netlab timezone id to the timezone iana.
@@ -165,10 +165,10 @@ class SystemApiMixin(ClientProtocol):
         tz_sort
             The sort order of the timezone.
         """
-        method = 'system.time.timezone.get'
+        method = "system.time.timezone.get"
         return await self.call(method, tz_id=tz_id, **kwargs)
 
-    @minimum_version('17.1.4')
+    @minimum_version("17.1.4")
     async def system_time_timezone_list(self, **kwargs) -> List[Dict[str, Any]]:
         """
         Match a netlab timezone id to the timezone iana.
@@ -188,19 +188,19 @@ class SystemApiMixin(ClientProtocol):
             The sort order of the timezone.
         """
 
-        method = 'system.time.timezone.list'
+        method = "system.time.timezone.list"
         return await self.call(method, **kwargs)
 
-    @minimum_version('19.0.1')
+    @minimum_version("19.0.1")
     async def system_perf_query(
-                self,
-                *,
-                start_time: datetime,
-                end_time: Optional[datetime] = None,
-                metrics: Optional[List[str]] = None,
-                sources: Optional[List[str]] = None,
-                **kwargs,
-            ) -> List[Dict[str, Any]]:
+        self,
+        *,
+        start_time: datetime,
+        end_time: Optional[datetime] = None,
+        metrics: Optional[List[str]] = None,
+        sources: Optional[List[str]] = None,
+        **kwargs,
+    ) -> List[Dict[str, Any]]:
         """
         This method is used to query system performance metrics.
 
@@ -233,11 +233,6 @@ class SystemApiMixin(ClientProtocol):
 
         method = "system.perf.query"
 
-        params = {
-            'start_time': start_time,
-            'end_time': end_time,
-            'metrics': metrics,
-            'sources': sources
-        }
+        params = {"start_time": start_time, "end_time": end_time, "metrics": metrics, "sources": sources}
 
         return await self.call(method, **params, **kwargs)

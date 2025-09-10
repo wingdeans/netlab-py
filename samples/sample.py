@@ -22,7 +22,7 @@ alter noted variables and be up and running in minutes.
 
 # The system will need to be changed to the name given to your system in the .netlab/config.json file
 # or create a entry for DEMO in your config.json.
-tapi = SyncClient(system='DEMO')
+tapi = SyncClient(system="DEMO")
 
 
 def pod_add():
@@ -82,9 +82,13 @@ def pod_clone(src_pid=None, clone_pid_rng=None, clone_pname=None, pc_clone_specs
     # TODO: JJ/TK: need to ensure that we give a best practice of for enumerating pods and pod naming conventions.
     for pid in clone_pid_rng:
         print(datetime.datetime.now())
-        output = tapi.pod_clone_task(source_pod_id=src_pid, clone_pod_id=pid, clone_pod_name=clone_pname+str(pid),
-                                     pc_clone_specs=pc_clone_specs)
-        print("Cloned Pod: " + str(pid) + '\t' + str(output['status']))
+        output = tapi.pod_clone_task(
+            source_pod_id=src_pid,
+            clone_pod_id=pid,
+            clone_pod_name=clone_pname + str(pid),
+            pc_clone_specs=pc_clone_specs,
+        )
+        print("Cloned Pod: " + str(pid) + "\t" + str(output["status"]))
 
 
 def pod_list():
@@ -100,19 +104,20 @@ def pod_list():
     # If you want an easy way to see your returned values and have values appear in columns you can
     # use the following for loop to iterate through the returned records and print their values:
     for i in mlist:
-        output = '{0}\t{1}\t{2}\t{3}\n'.format(str(i['pod_id']), str(i['pod_name']), str(i['pod_desc']),
-                                               str(i['pod_uuid']))
+        output = "{0}\t{1}\t{2}\t{3}\n".format(
+            str(i["pod_id"]), str(i["pod_name"]), str(i["pod_desc"]), str(i["pod_uuid"])
+        )
         print(output)
 
     # This will return the contents of the mlist variable to the calling function.
     return mlist
 
 
-def pod_get(pod_id=int()):
+def pod_get(pod_id: int):
     """
     Retrieves information about an individual pod. Requires pod_id for input.
     """
-    result = tapi.pod_get(pod_id=pod_id, properties=['pod_id', 'pod_name', 'pod_desc', 'pod_uuid'])
+    result = tapi.pod_get(pod_id=pod_id, properties=["pod_id", "pod_name", "pod_desc", "pod_uuid"])
     print(result)
 
     return result
@@ -141,19 +146,19 @@ def pod_remove(pidrange, remove_vms="DISK"):
             # First, set or ensure the pod is set to offline
             tapi.pod_state_change(pod_id=pid, state=PodState.OFFLINE)
             offline_time = datetime.datetime.now()
-            print("Pod Offline: " + str(pid) + '\tOK\t' + str(offline_time))
+            print("Pod Offline: " + str(pid) + "\tOK\t" + str(offline_time))
             # Now we can remove the pod.
             result = tapi.pod_remove_task(pod_id=pid, remove_vms=remove_vms)
             removed_time = datetime.datetime.now()
-            print("Pod Removed: " + str(pid) + '\t' + str(result['status']) + "\t" + str(removed_time))
+            print("Pod Removed: " + str(pid) + "\t" + str(result["status"]) + "\t" + str(removed_time))
     elif isinstance(pidrange, int):
         tapi.pod_state_change(pod_id=pidrange, state=PodState.OFFLINE)
         offline_time = datetime.datetime.now()
-        print("Pod Offline: " + str(pidrange) + '\tOK\t' + str(offline_time))
+        print("Pod Offline: " + str(pidrange) + "\tOK\t" + str(offline_time))
         # Now we can remove the pod.
         result = tapi.pod_remove_task(pod_id=pidrange, remove_vms=remove_vms)
         removed_time = datetime.datetime.now()
-        print("Pod Removed: " + str(pidrange) + '\t' + str(result['status']) + "\t" + str(removed_time))
+        print("Pod Removed: " + str(pidrange) + "\t" + str(result["status"]) + "\t" + str(removed_time))
 
 
 def pod_online(pidrange):
@@ -196,7 +201,7 @@ def pod_offline(pidrange):
         print("Brought Offline: " + str(pidrange) + "\tOK")
 
 
-def user_list(search_param=''):
+def user_list(search_param=""):
     """
     List users and restrict the output to a passed search parameter.
 
@@ -205,10 +210,10 @@ def user_list(search_param=''):
     temp_list = tapi.user_account_list()
     del_acc_ids = []
     for x in temp_list:
-        if x['acc_user_id'].startswith(search_param):
-            ret_acc_id = x['acc_id']
-            ret_acc_user_id = x['acc_user_id']
-            print('acc_id=' + str(ret_acc_id) + '\tacc_user_id=' + str(ret_acc_user_id))
+        if x["acc_user_id"].startswith(search_param):
+            ret_acc_id = x["acc_id"]
+            ret_acc_user_id = x["acc_user_id"]
+            print("acc_id=" + str(ret_acc_id) + "\tacc_user_id=" + str(ret_acc_user_id))
             del_acc_ids.append(ret_acc_id)
     return del_acc_ids
 
@@ -229,12 +234,18 @@ def user_add(com_id, acc_user_id, acc_password, acc_full_name, acc_type="S", cls
             cls_id, tz_id, acc_display_name, acc_sort_name, acc_email )
     """
 
-    tapi.user_account_add(com_id=com_id, acc_user_id=acc_user_id, acc_password=acc_password,
-                          acc_full_name=acc_full_name, acc_type=acc_type, cls_id=cls_id)
+    tapi.user_account_add(
+        com_id=com_id,
+        acc_user_id=acc_user_id,
+        acc_password=acc_password,
+        acc_full_name=acc_full_name,
+        acc_type=acc_type,
+        cls_id=cls_id,
+    )
     return
 
 
-def user_del(search_param=''):
+def user_del(search_param=""):
     """
     Delete a user from the system.
 
@@ -243,7 +254,7 @@ def user_del(search_param=''):
     del_list = user_list(search_param=search_param)
     for x in del_list:
         tapi.user_account_remove(acc_id=x)
-        print('acc_id=' + str(x) + '\tdeleted')
+        print("acc_id=" + str(x) + "\tdeleted")
     return
 
 
@@ -285,7 +296,7 @@ def class_get(cls_id):
     return result
 
 
-def class_list(com_id='1'):
+def class_list(com_id="1"):
     """
     List available classes on system.
 
@@ -293,7 +304,7 @@ def class_list(com_id='1'):
     """
     result = tapi.class_list(com_id=com_id)
     for iklass in result:
-        print('output: \t' + str(iklass['cls_id']) + '\t' + iklass['cls_name'] + '\t' + iklass['cls_uuid'] + '\n')
+        print("output: \t" + str(iklass["cls_id"]) + "\t" + iklass["cls_name"] + "\t" + iklass["cls_uuid"] + "\n")
     return
 
 
@@ -307,10 +318,14 @@ def lplus_base():
     # Set a prefix for pod identification.
     # A good prefix will include identifiers for course/lab set, datastore location and host. In the sample
     # below we also supply a P at the end as the pod_id will be attached to it, please see pod_clone().
-    pod_prefix = 'LPlus_Base_L_H81_P'
+    pod_prefix = "LPlus_Base_L_H81_P"
 
-    pod_clone(src_pid=pod_master, clone_pid_rng=pod_rng, clone_pname=pod_prefix,
-              pc_clone_specs={"clone_datastore": "MCNC_HOST81_LOCAL", "clone_vh_id": 1})
+    pod_clone(
+        src_pid=pod_master,
+        clone_pid_rng=pod_rng,
+        clone_pname=pod_prefix,
+        pc_clone_specs={"clone_datastore": "MCNC_HOST81_LOCAL", "clone_vh_id": 1},
+    )
     # Uncomment the following if you wish to bring pods online. You can change the pod_online()
     # function to pod_offline() to take the pods offline.
     # for i in pod_rng:

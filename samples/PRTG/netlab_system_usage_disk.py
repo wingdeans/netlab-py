@@ -15,23 +15,30 @@ async def main():
     else:
         sys_args = sys.argv[1]
     prtg = json.loads(sys_args)
-    system = prtg.get('params', "default").lower()
+    system = prtg.get("params", "default").lower()
 
     # PRTG runs sensors as a different user. Specify the Administrator user's netlab config file here
-    async with NetlabClient(system, config_path='C:/Users/Administrator/.netlab/config.json') as client:
+    async with NetlabClient(system, config_path="C:/Users/Administrator/.netlab/config.json") as client:
         # query data from netlab api
         response = await client.system_usage_disk()
-        data_free_space = int(100 - response['data']['used_pct'])
-        data_free_bytes = response['data']['total_b'] - response['data']['used_b']
-        programs_free_space = int(100 - response['programs']['used_pct'])
-        programs_free_bytes = response['programs']['total_b'] - response['programs']['used_b']
+        data_free_space = int(100 - response["data"]["used_pct"])
+        data_free_bytes = response["data"]["total_b"] - response["data"]["used_b"]
+        programs_free_space = int(100 - response["programs"]["used_pct"])
+        programs_free_bytes = response["programs"]["total_b"] - response["programs"]["used_b"]
 
         # create sensor result
         result = CustomSensorResult("OK")
 
         # add primary channel for percentage of data partition free space
-        result.add_channel(channel_name="Free Space - data", primary_channel=True, unit='Percent',
-                           value=data_free_space, is_limit_mode=True, limit_min_warning=25, limit_min_error=10)
+        result.add_channel(
+            channel_name="Free Space - data",
+            primary_channel=True,
+            unit="Percent",
+            value=data_free_space,
+            is_limit_mode=True,
+            limit_min_warning=25,
+            limit_min_error=10,
+        )
 
         # additional channels for remaining values
         result.add_channel(channel_name="Free Bytes - data", unit="BytesDisk", value=data_free_bytes)

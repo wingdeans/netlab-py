@@ -8,12 +8,7 @@ from ._client_protocol import ClientProtocol
 
 
 class VmApiMixin(ClientProtocol):
-    async def vm_datacenter_get(
-                self,
-                *,
-                vdc_id: int,
-                **kwargs
-            ) -> Dict[str, Any]:
+    async def vm_datacenter_get(self, *, vdc_id: int, **kwargs) -> Dict[str, Any]:
         """
         This method allows you to retrieve a datacenter's information by vdc_id.
 
@@ -48,12 +43,7 @@ class VmApiMixin(ClientProtocol):
         method = "vm.datacenter.get"
         return await self.call(method, vdc_id=vdc_id, **kwargs)
 
-    async def vm_datacenter_find(
-                self,
-                *,
-                vdc_name: str,
-                **kwargs
-            ) -> Optional[int]:
+    async def vm_datacenter_find(self, *, vdc_name: str, **kwargs) -> Optional[int]:
         """
         This method allows you to find a datacenter's **vdc_id** by the datacenter name.
 
@@ -65,7 +55,7 @@ class VmApiMixin(ClientProtocol):
         method = "vm.datacenter.get"
         try:
             result = await self.call(method, vdc_name=vdc_name, **kwargs)
-            return result['vdc_id']
+            return result["vdc_id"]
         except VirtualMachineDatacenterNotFoundError:
             return None
 
@@ -102,12 +92,7 @@ class VmApiMixin(ClientProtocol):
         method = "vm.datacenter.list"
         return await self.call(method, **kwargs)
 
-    async def vm_datacenter_test(
-                self,
-                *,
-                vdc_id: int,
-                **kwargs
-            ) -> Literal['PASSED', 'FAILED']:
+    async def vm_datacenter_test(self, *, vdc_id: int, **kwargs) -> Literal["PASSED", "FAILED"]:
         """
         This method allows you to call a task to test communication to datacenter.
 
@@ -119,12 +104,7 @@ class VmApiMixin(ClientProtocol):
         method = "vm.datacenter.test.task"
         return await self.call(method, vdc_id=vdc_id, **kwargs)
 
-    async def vm_host_get(
-                self,
-                *,
-                vh_id: int,
-                **kwargs
-            ) -> Dict[str, Any]:
+    async def vm_host_get(self, *, vh_id: int, **kwargs) -> Dict[str, Any]:
         """
         This method allows you to retrieve a virtual host information.
 
@@ -213,12 +193,7 @@ class VmApiMixin(ClientProtocol):
         method = "vm.host.get"
         return await self.call(method, vh_id=vh_id, **kwargs)
 
-    async def vm_host_find(
-                self,
-                *,
-                vh_name: str,
-                **kwargs
-            ) -> Optional[int]:
+    async def vm_host_find(self, *, vh_name: str, **kwargs) -> Optional[int]:
         """
         This method allows you to find a virtual host's **vh_id** by the virtual host name.
 
@@ -232,17 +207,12 @@ class VmApiMixin(ClientProtocol):
         hosts = await self.call(method, **kwargs)
 
         for host in hosts:
-            if host.get('vh_name') == vh_name:
-                return host['vh_id']
+            if host.get("vh_name") == vh_name:
+                return host["vh_id"]
         else:
             return None
 
-    async def vm_host_list(
-                self,
-                *,
-                vdc_id: Optional[str] = None,
-                **kwargs
-            ) -> List[Dict[str, Any]]:
+    async def vm_host_list(self, *, vdc_id: Optional[str] = None, **kwargs) -> List[Dict[str, Any]]:
         """
         This method allows you to retrieve a list of virtual hosts information.
 
@@ -332,25 +302,25 @@ class VmApiMixin(ClientProtocol):
         return await self.call(method, vdc_id=vdc_id, **kwargs)
 
     async def vm_inventory_add(
-                self,
-                *,
-                vdc_id,
-                vm_uuid,
-                vm_name,
-                vm_path=None,
-                vm_alloc_mem_mb,
-                vm_alloc_cpu_n,
-                vhg_id=None,
-                vh_id=None,
-                vm_role=enums.VirtualMachineRole.NORMAL,
-                vm_comments=None,
-                vm_vendor_os_id=None,
-                vm_vendor_os_name=None,
-                vm_netlab_os_id=None,
-                vm_parent_id=None,
-                vm_parent_snapname=None,
-                **kwargs
-            ) -> List[Dict[str, Any]]:
+        self,
+        *,
+        vdc_id,
+        vm_uuid,
+        vm_name,
+        vm_path=None,
+        vm_alloc_mem_mb,
+        vm_alloc_cpu_n,
+        vhg_id=None,
+        vh_id=None,
+        vm_role=enums.VirtualMachineRole.NORMAL,
+        vm_comments=None,
+        vm_vendor_os_id=None,
+        vm_vendor_os_name=None,
+        vm_netlab_os_id=None,
+        vm_parent_id=None,
+        vm_parent_snapname=None,
+        **kwargs,
+    ) -> List[Dict[str, Any]]:
         """
         *``vm_inventory_add`` is deprecated, please use ``vm_inventory_import_task`` instead*
 
@@ -380,24 +350,34 @@ class VmApiMixin(ClientProtocol):
         vm_id
             Virtual machine identifier.
         """
-        warnings.warn("'vm_inventory_add' is deprecated, please use 'vm_inventory_import_task' instead",
-                      DeprecationWarning)
+        warnings.warn(
+            "'vm_inventory_add' is deprecated, please use 'vm_inventory_import_task' instead", DeprecationWarning
+        )
 
-        method = 'vm.inventory.add'
+        method = "vm.inventory.add"
         return await self.call(
-            method, vdc_id=vdc_id, vm_uuid=vm_uuid, vm_name=vm_name, vm_path=vm_path,
-            vm_alloc_mem_mb=vm_alloc_mem_mb, vm_alloc_cpu_n=vm_alloc_cpu_n, vhg_id=vhg_id, vh_id=vh_id,
-            vm_role=vm_role, vm_comments=vm_comments, vm_vendor_os_id=vm_vendor_os_id,
-            vm_vendor_os_name=vm_vendor_os_name, vm_netlab_os_id=vm_netlab_os_id,
-            vm_parent_id=vm_parent_id, vm_parent_snapname=vm_parent_snapname, **kwargs)
+            method,
+            vdc_id=vdc_id,
+            vm_uuid=vm_uuid,
+            vm_name=vm_name,
+            vm_path=vm_path,
+            vm_alloc_mem_mb=vm_alloc_mem_mb,
+            vm_alloc_cpu_n=vm_alloc_cpu_n,
+            vhg_id=vhg_id,
+            vh_id=vh_id,
+            vm_role=vm_role,
+            vm_comments=vm_comments,
+            vm_vendor_os_id=vm_vendor_os_id,
+            vm_vendor_os_name=vm_vendor_os_name,
+            vm_netlab_os_id=vm_netlab_os_id,
+            vm_parent_id=vm_parent_id,
+            vm_parent_snapname=vm_parent_snapname,
+            **kwargs,
+        )
 
     async def vm_inventory_import_task(
-                self,
-                *,
-                vdc_id: int,
-                vm_property_list: List[Dict[str, Any]],
-                **kwargs
-            ) -> List[Dict[str, Any]]:
+        self, *, vdc_id: int, vm_property_list: List[Dict[str, Any]], **kwargs
+    ) -> List[Dict[str, Any]]:
         """
         Method to call a task to import virtual machine into NETLAB+ inventory.
 
@@ -438,15 +418,10 @@ class VmApiMixin(ClientProtocol):
         vm_id
             Virtual machine identifier.
         """
-        method = 'vm.inventory.import.task'
+        method = "vm.inventory.import.task"
         return await self.call(method, vdc_id=vdc_id, vm_property_list=vm_property_list, **kwargs)
 
-    async def vm_inventory_get(
-                self,
-                *,
-                vm_id: int,
-                **kwargs
-            ) -> Dict[str, Any]:
+    async def vm_inventory_get(self, *, vm_id: int, **kwargs) -> Dict[str, Any]:
         """
         This method allows you to retrieve one or more virtual machines from NETLAB+ inventory.
 
@@ -528,13 +503,13 @@ class VmApiMixin(ClientProtocol):
         return await self.call(method, vm_id=vm_id, **kwargs)
 
     async def vm_inventory_list(
-                self,
-                *,
-                vdc_id: Optional[int] = None,
-                roles: Optional[List[str]] = None,
-                attached: Optional[bool] = None,
-                **kwargs
-            ) -> List[Dict[str, Any]]:
+        self,
+        *,
+        vdc_id: Optional[int] = None,
+        roles: Optional[List[str]] = None,
+        attached: Optional[bool] = None,
+        **kwargs,
+    ) -> List[Dict[str, Any]]:
         """
         This method allows you to list the virtual machines from NETLAB+ inventory.
 
@@ -618,26 +593,26 @@ class VmApiMixin(ClientProtocol):
         params: Dict[str, Any] = {}
 
         if vdc_id:
-            params['vdc_id'] = vdc_id
+            params["vdc_id"] = vdc_id
         if roles:
-            params['roles'] = roles
+            params["roles"] = roles
         if attached is not None:
-            params['attached'] = attached
+            params["attached"] = attached
 
         params.update(kwargs)
         return await self.call(method, **params)
 
     async def vm_snapshot_add(
-                self,
-                *,
-                vm_id: Optional[int] = None,
-                pc_id: Optional[int] = None,
-                snapshot_name: str,
-                dump_memory: bool = False,
-                sync: bool = False,
-                description: Optional[str] = None,
-                **kwargs
-            ) -> None:
+        self,
+        *,
+        vm_id: Optional[int] = None,
+        pc_id: Optional[int] = None,
+        snapshot_name: str,
+        dump_memory: bool = False,
+        sync: bool = False,
+        description: Optional[str] = None,
+        **kwargs,
+    ) -> None:
         """
         Method to call a task to add snapshot to virtual machine.
 
@@ -651,19 +626,26 @@ class VmApiMixin(ClientProtocol):
 
         method = "vm.snapshot.add.task"
         return await self.call(
-            method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, dump_memory=dump_memory,
-            sync=sync, description=description, **kwargs)
+            method,
+            vm_id=vm_id,
+            pc_id=pc_id,
+            snapshot_name=snapshot_name,
+            dump_memory=dump_memory,
+            sync=sync,
+            description=description,
+            **kwargs,
+        )
 
     async def vm_snapshot_edit(
-                self,
-                *,
-                vm_id: Optional[int] = None,
-                pc_id: Optional[int] = None,
-                snapshot_id: Optional[int] = None,
-                new_snapshot_name: Optional[str] = None,
-                new_snapshot_description: Optional[str] = None,
-                **kwargs
-            ) -> None:
+        self,
+        *,
+        vm_id: Optional[int] = None,
+        pc_id: Optional[int] = None,
+        snapshot_id: Optional[int] = None,
+        new_snapshot_name: Optional[str] = None,
+        new_snapshot_description: Optional[str] = None,
+        **kwargs,
+    ) -> None:
         """
         Method to call a task to edit a snapshot.
 
@@ -675,33 +657,32 @@ class VmApiMixin(ClientProtocol):
         """
         method = "vm.snapshot.edit.task"
         return await self.call(
-            method, vm_id=vm_id, pc_id=pc_id, snapshot_id=snapshot_id,
-            new_snapshot_name=new_snapshot_name, new_snapshot_description=new_snapshot_description,
-            **kwargs)
+            method,
+            vm_id=vm_id,
+            pc_id=pc_id,
+            snapshot_id=snapshot_id,
+            new_snapshot_name=new_snapshot_name,
+            new_snapshot_description=new_snapshot_description,
+            **kwargs,
+        )
 
     @overload
     async def vm_snapshot_get_list(
         self,
         *,
         pc_id: int,
-    ) -> Dict[str, Any]:
-        ...
+    ) -> Dict[str, Any]: ...
 
     @overload
     async def vm_snapshot_get_list(
         self,
         *,
         vm_id: int,
-    ) -> Dict[str, Any]:
-        ...
+    ) -> Dict[str, Any]: ...
 
     async def vm_snapshot_get_list(
-                self,
-                *,
-                vm_id: Optional[int] = None,
-                pc_id: Optional[int] = None,
-                **kwargs
-            ) -> Dict[str, Any]:
+        self, *, vm_id: Optional[int] = None, pc_id: Optional[int] = None, **kwargs
+    ) -> Dict[str, Any]:
         """
         Method to call a task to retrieve a list of snapshots.
 
@@ -740,24 +721,18 @@ class VmApiMixin(ClientProtocol):
         self,
         *,
         pc_id: int,
-    ) -> Dict[str, Any]:
-        ...
+    ) -> Dict[str, Any]: ...
 
     @overload
     async def vm_snapshot_get_tree(
         self,
         *,
         vm_id: int,
-    ) -> Dict[str, Any]:
-        ...
+    ) -> Dict[str, Any]: ...
 
     async def vm_snapshot_get_tree(
-                self,
-                *,
-                vm_id: Optional[int] = None,
-                pc_id: Optional[int] = None,
-                **kwargs
-            ) -> Dict[str, Any]:
+        self, *, vm_id: Optional[int] = None, pc_id: Optional[int] = None, **kwargs
+    ) -> Dict[str, Any]:
         """
         Method to call a task to retrieve snapshot tree.
 
@@ -790,16 +765,16 @@ class VmApiMixin(ClientProtocol):
         return await self.call(method, vm_id=vm_id, pc_id=pc_id, **kwargs)
 
     async def vm_snapshot_remove(
-                self,
-                *,
-                vm_id: Optional[int] = None,
-                pc_id: Optional[int] = None,
-                snapshot_name: Optional[str] = None,
-                snapshot_id: Optional[int] = None,
-                remove_children: Optional[bool] = None,
-                remove_all_snapshots: Optional[bool] = None,
-                **kwargs
-            ) -> None:
+        self,
+        *,
+        vm_id: Optional[int] = None,
+        pc_id: Optional[int] = None,
+        snapshot_name: Optional[str] = None,
+        snapshot_id: Optional[int] = None,
+        remove_children: Optional[bool] = None,
+        remove_all_snapshots: Optional[bool] = None,
+        **kwargs,
+    ) -> None:
         """
         Method to call a task to remove snapshot from virtual machine.
 
@@ -812,18 +787,25 @@ class VmApiMixin(ClientProtocol):
         """
         method = "vm.snapshot.remove.task"
         return await self.call(
-            method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, snapshot_id=snapshot_id,
-            remove_children=remove_children, remove_all_snapshots=remove_all_snapshots, **kwargs)
+            method,
+            vm_id=vm_id,
+            pc_id=pc_id,
+            snapshot_name=snapshot_name,
+            snapshot_id=snapshot_id,
+            remove_children=remove_children,
+            remove_all_snapshots=remove_all_snapshots,
+            **kwargs,
+        )
 
     async def vm_snapshot_revert(
-                self,
-                *,
-                vm_id: Optional[int] = None,
-                pc_id: Optional[int] = None,
-                snapshot_name: Optional[str] = None,
-                snapshot_id: Optional[int] = None,
-                **kwargs
-            ) -> None:
+        self,
+        *,
+        vm_id: Optional[int] = None,
+        pc_id: Optional[int] = None,
+        snapshot_name: Optional[str] = None,
+        snapshot_id: Optional[int] = None,
+        **kwargs,
+    ) -> None:
         """
         Method to call a task to revert to snapshot from virtual machine.
 
@@ -834,24 +816,25 @@ class VmApiMixin(ClientProtocol):
         """
         method = "vm.snapshot.revert.task"
         return await self.call(
-            method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, snapshot_id=snapshot_id, **kwargs)
+            method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, snapshot_id=snapshot_id, **kwargs
+        )
 
     async def vm_clone_task(
-                self,
-                *,
-                parent_vm_id: int,
-                parent_snapname: str,
-                clone_role: enums.VirtualMachineRole,
-                clone_type: enums.CloneType,
-                clone_name: str,
-                clone_datastore: Optional[str] = None,
-                clone_storage_alloc: enums.CloneStorageAllocation = enums.CloneStorageAllocation.ONDEMAND,
-                clone_vh_id: Optional[int] = None,
-                clone_vhg_id: Optional[int] = None,
-                clone_comments: Optional[str] = None,
-                copy_bios_uuid: bool = False,
-                **kwargs
-            ) -> int:
+        self,
+        *,
+        parent_vm_id: int,
+        parent_snapname: str,
+        clone_role: enums.VirtualMachineRole,
+        clone_type: enums.CloneType,
+        clone_name: str,
+        clone_datastore: Optional[str] = None,
+        clone_storage_alloc: enums.CloneStorageAllocation = enums.CloneStorageAllocation.ONDEMAND,
+        clone_vh_id: Optional[int] = None,
+        clone_vhg_id: Optional[int] = None,
+        clone_comments: Optional[str] = None,
+        copy_bios_uuid: bool = False,
+        **kwargs,
+    ) -> int:
         """
         Method to call a task to clone a virtual machine.
 
@@ -870,34 +853,29 @@ class VmApiMixin(ClientProtocol):
         """
         method = "vm.clone.task"
         args = {
-            'clone_name': clone_name,
-            'clone_type': clone_type,
-            'clone_role': clone_role,
-            'parent_vm_id': parent_vm_id,
-            'copy_bios_uuid': copy_bios_uuid,
-            'parent_snapname': parent_snapname,
+            "clone_name": clone_name,
+            "clone_type": clone_type,
+            "clone_role": clone_role,
+            "parent_vm_id": parent_vm_id,
+            "copy_bios_uuid": copy_bios_uuid,
+            "parent_snapname": parent_snapname,
         }
         args.update(kwargs)
 
         # if parent_snapname is not None:
         #     args['parent_snapname'] = parent_snapname
         if clone_datastore is not None:
-            args['clone_datastore'] = clone_datastore
+            args["clone_datastore"] = clone_datastore
         if clone_vh_id is not None:
-            args['clone_vh_id'] = clone_vh_id
+            args["clone_vh_id"] = clone_vh_id
         if clone_vhg_id is not None:
-            args['clone_vhg_id'] = clone_vhg_id
+            args["clone_vhg_id"] = clone_vhg_id
         if clone_comments is not None:
-            args['clone_comments'] = clone_comments
+            args["clone_comments"] = clone_comments
 
         return await self.call(method, **args)
 
-    async def vm_inventory_remove_disk_task(
-                self,
-                *,
-                vm_id: int,
-                **kwargs
-            ) -> None:
+    async def vm_inventory_remove_disk_task(self, *, vm_id: int, **kwargs) -> None:
         """
         Remove virtual machine from NETLAB+ inventory, datacenter, and disk.
 
@@ -906,22 +884,17 @@ class VmApiMixin(ClientProtocol):
 
         :param vm_id: Virtual machine identifier.
         """
-        method = 'vm.inventory.remove.disk.task'
+        method = "vm.inventory.remove.disk.task"
 
         args = {
-            'vm_id': vm_id,
+            "vm_id": vm_id,
         }
 
         args.update(kwargs)
 
         return await self.call(method, **args)
 
-    async def vm_inventory_remove_datacenter_task(
-                self,
-                *,
-                vm_id: int,
-                **kwargs
-            ) -> None:
+    async def vm_inventory_remove_datacenter_task(self, *, vm_id: int, **kwargs) -> None:
         """
         Remove virtual machine from NETLAB+ inventory and datacenter.
         Does NOT remove VM from disk.
@@ -931,18 +904,13 @@ class VmApiMixin(ClientProtocol):
         method = "vm.inventory.remove.datacenter.task"
 
         args = {
-            'vm_id': vm_id,
+            "vm_id": vm_id,
         }
         args.update(kwargs)
 
         return await self.call(method, **args)
 
-    async def vm_inventory_remove_local(
-                self,
-                *,
-                vm_id,
-                **kwargs
-            ) -> None:
+    async def vm_inventory_remove_local(self, *, vm_id, **kwargs) -> None:
         """
         Remove virtual machine from NETLAB+ inventory only.
         Does NOT remove VM from datacenter or disk.
@@ -952,23 +920,23 @@ class VmApiMixin(ClientProtocol):
         method = "vm.inventory.remove.local"
 
         args = {
-            'vm_id': vm_id,
+            "vm_id": vm_id,
         }
         args.update(kwargs)
 
         return await self.call(method, **args)
 
-    @minimum_version('18.2.0')
+    @minimum_version("18.2.0")
     async def vm_license_list(
-                self,
-                *,
-                vdc_id: Optional[int] = None,
-                vh_id: Optional[int] = None,
-                vl_server: Optional[int] = None,
-                vl_key: Optional[int] = None,
-                vl_type: Optional[enums.VirtualMachineLicenseType] = None,
-                **kwargs
-            ) -> List[Dict[str, Any]]:
+        self,
+        *,
+        vdc_id: Optional[int] = None,
+        vh_id: Optional[int] = None,
+        vl_server: Optional[int] = None,
+        vl_key: Optional[int] = None,
+        vl_type: Optional[enums.VirtualMachineLicenseType] = None,
+        **kwargs,
+    ) -> List[Dict[str, Any]]:
         """
         This method returns a list of cached VMware vCenter and server licenses.
 
@@ -1018,19 +986,19 @@ class VmApiMixin(ClientProtocol):
         params.update(**kwargs)
 
         if vdc_id is not None:
-            params['vdc_id'] = vdc_id
+            params["vdc_id"] = vdc_id
         if vh_id is not None:
-            params['vh_id'] = vh_id
+            params["vh_id"] = vh_id
         if vl_server is not None:
-            params['vl_server'] = vl_server
+            params["vl_server"] = vl_server
         if vl_key is not None:
-            params['vl_key'] = vl_key
+            params["vl_key"] = vl_key
         if vl_type is not None:
-            params['vl_type'] = vl_type
+            params["vl_type"] = vl_type
 
         return await self.call(method, **params)
 
-    @minimum_version('18.2.0')
+    @minimum_version("18.2.0")
     async def vm_license_update_task(self, **kwargs) -> Dict[str, Any]:
         """
         This method scans each vCenter server in all NETLAB+ datacenters and returns the VMware
@@ -1092,11 +1060,11 @@ class VmApiMixin(ClientProtocol):
         return await self.call(method, **kwargs)
 
     async def vm_host_perf_realtime_list(
-                self,
-                *,
-                vh_id: Optional[List[int]] = None,
-                **kwargs,
-            ) -> List[Dict[str, Any]]:
+        self,
+        *,
+        vh_id: Optional[List[int]] = None,
+        **kwargs,
+    ) -> List[Dict[str, Any]]:
         """
         This method returns real-time virtual machine host performance data for one or more hosts.
 
@@ -1136,6 +1104,6 @@ class VmApiMixin(ClientProtocol):
         params = {}
 
         if vh_id is not None:
-            params['vh_id'] = ','.join(map(str, vh_id))
+            params["vh_id"] = ",".join(map(str, vh_id))
 
         return await self.call(method, **params, **kwargs)

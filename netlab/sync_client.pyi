@@ -1853,13 +1853,13 @@ class SyncClient(object):
         **Properties**
 
             avail_b
-     		    Available disk space in bytes.
+                         Available disk space in bytes.
             dev_path
                 The name of the mounted storage device.
             free_alarm
                 Triggered when a disk's free space has dropped below a determined threshold.
             mount_point
-         	  The directory where the filesystem is mounted.
+                   The directory where the filesystem is mounted.
             netlab_label
                 Indicates the purpose of the disk for NETLAB+.
             os_label

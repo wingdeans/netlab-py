@@ -2,9 +2,8 @@ from enum import Enum
 
 
 class HDRSeverity(Enum):
-    """
+    """ """
 
-    """
     NONE = 0
     "Show no warnings."
     FATAL = 1
@@ -36,6 +35,7 @@ class HDRStatus(Enum):
 
 class TimeFormat(Enum):
     ""
+
     HOUR24 = "24"
     "24 Hour"
     HOUR12 = "12"
@@ -44,23 +44,24 @@ class TimeFormat(Enum):
 
 class DateFormat(Enum):
     ""
-    ISO = 'ISO'
+
+    ISO = "ISO"
     "YYYY-MM-DD"
-    DMY_SLASH = 'DMY_SLASH'
+    DMY_SLASH = "DMY_SLASH"
     "DD/MM/YYYY"
-    DMY_HYPHEN = 'DMY_HYPHEN'
+    DMY_HYPHEN = "DMY_HYPHEN"
     "DD-MM-YYYY"
-    DMY_DOT = 'DMY_DOT'
+    DMY_DOT = "DMY_DOT"
     "DD.MM.YYYY"
-    DMY_SPACE = 'DMY_SPACE'
+    DMY_SPACE = "DMY_SPACE"
     "DD MM YYYY"
-    DD_MMM_YYYY = 'DD_MMM_YYYY'
+    DD_MMM_YYYY = "DD_MMM_YYYY"
     "DD-Mon-YYYY"
-    MDY_SLASH = 'MDY_SLASH'
+    MDY_SLASH = "MDY_SLASH"
     "MM/DD/YYYY"
-    DAY_MDY = 'DAY_MDY'
+    DAY_MDY = "DAY_MDY"
     "Day Mon D, YYYY"
-    CHINESE = 'CHINESE'
+    CHINESE = "CHINESE"
     "YYYY M D"
-    JAPANESE = 'JAPANESE'
+    JAPANESE = "JAPANESE"
     "YYYY MM DD"

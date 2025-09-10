@@ -6,6 +6,7 @@ using a json file on your system, or by passing a ``dict`` explicitly.
 import ssl
 from enum import Enum
 from typing import Literal, Optional, TypedDict, Union, cast
+from urllib.parse import urlparse
 
 RAW_CIPHER_LIST = Union[None, "NetlabCipherListEnum", str]
 
@@ -85,3 +86,15 @@ class NetlabServerEnvConfig(TypedDict, total=True):
     "Token obtained from NETLAB+ system."
     NETLAB_CONFIG_PORT: str
     "Port of remote NETLAB+ API."
+
+
+def resolve_config(config: str | None):
+    if isinstance(config, str):
+        p = urlparse(config)
+
+        if p.scheme == "":
+            pass
+        elif p.scheme == "py":
+            pass
+        elif p.scheme == "file":
+            pass

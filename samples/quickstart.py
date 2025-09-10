@@ -1,4 +1,3 @@
-
 import asyncio
 from pprint import pprint
 
@@ -11,5 +10,5 @@ async def main():
         pprint(info)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     asyncio.run(main())

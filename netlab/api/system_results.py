@@ -4,6 +4,7 @@ from typing import Any, TypedDict
 
 class SystemStatusGetResult(TypedDict):
     " "
+
     cpu_n: int
     "Number of CPUs detected by the virtual appliance."
     uptime_sec: int

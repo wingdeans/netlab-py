@@ -4,6 +4,8 @@ import logging
 import platform
 import shutil
 import socket
+import sys
+from importlib.metadata import version as get_version
 from typing import Union
 
 from rich.console import Console
@@ -34,8 +36,12 @@ async def main(
         release_string = f"{platform.win32_edition()}-{platform.win32_ver()}"
 
     log.info(
-        f"platform data platform={platform.platform()} python_version={platform.python_version()} system={platform.system()} os_release={release_string}",
+        f"platform={platform.platform()} system={platform.system()} os_release={release_string}",
     )
+
+    log.info(f"python_version={platform.python_version()} python_executable={sys.executable}")
+
+    log.info(f"netlab-py-sdk version={get_version('netlab')}")
 
     console.rule("Checking netlab sdk config")
     try:

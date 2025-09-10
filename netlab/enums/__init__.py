@@ -22,18 +22,33 @@ from .user import AccountPrivileges, AccountType, CommunityExtensionSlots
 from .vm import CloneStorageAllocation, CloneType, PowerState, VirtualMachineLicenseType
 
 __all__ = (
-    'TimeFormat', 'DateFormat', 'HDRSeverity', 'HDRStatus',
-
-    'ClassEmailLogs', 'ClassLabLimit', 'ClassExtensionSlots',
-
-    'PCIcon', 'PCType', 'PLIcon', 'PodCategory', 'PodState', 'RemoveVMS', 'VirtualHostComPath',
-    'VirtualMachineRole', 'PodAdminState', 'PodCurrentState',
-
-    'ReservationType', 'ReservationScope', 'InitConfig',
-
-    'FreeAlarm',
-
-    'AccountPrivileges', 'AccountType', 'CommunityExtensionSlots', 'ContentAccessiblity',
-
-    'PowerState', 'CloneStorageAllocation', 'CloneType', 'VirtualMachineLicenseType'
+    "TimeFormat",
+    "DateFormat",
+    "HDRSeverity",
+    "HDRStatus",
+    "ClassEmailLogs",
+    "ClassLabLimit",
+    "ClassExtensionSlots",
+    "PCIcon",
+    "PCType",
+    "PLIcon",
+    "PodCategory",
+    "PodState",
+    "RemoveVMS",
+    "VirtualHostComPath",
+    "VirtualMachineRole",
+    "PodAdminState",
+    "PodCurrentState",
+    "ReservationType",
+    "ReservationScope",
+    "InitConfig",
+    "FreeAlarm",
+    "AccountPrivileges",
+    "AccountType",
+    "CommunityExtensionSlots",
+    "ContentAccessiblity",
+    "PowerState",
+    "CloneStorageAllocation",
+    "CloneType",
+    "VirtualMachineLicenseType",
 )

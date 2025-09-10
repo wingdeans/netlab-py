@@ -27,9 +27,9 @@ def error_decode(e):
     elif not isinstance(e, dict):
         return ResponseFormatError()
     else:
-        error_code = e['message']
+        error_code = e["message"]
         try:
-            error_data = e['data']['message']
+            error_data = e["data"]["message"]
         except KeyError:
             error_data = None
 

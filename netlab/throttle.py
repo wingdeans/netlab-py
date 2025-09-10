@@ -1,6 +1,36 @@
 import asyncio
+from contextlib import AbstractAsyncContextManager
 from datetime import datetime, timedelta
-from typing import Union
+from logging import getLogger
+from typing import Any, Awaitable, TypeVar, Union
+
+from typing_extensions import Never, deprecated, override
+
+_background_tasks: set[asyncio.Task[Any]] = set()
+
+log = getLogger(__name__)
+
+
+class _SleepUntil(object):
+    def __init__(self, dt: datetime | timedelta):
+        self._dt: datetime = datetime.fromtimestamp(0)
+        self.update(dt)
+        self._lock = asyncio.Lock()
+
+    def update(self, dt: datetime | timedelta) -> None:
+        if isinstance(dt, timedelta):
+            dt = datetime.now() + dt
+
+        if dt > self._dt:
+            self._dt = dt
+
+    async def __call__(self) -> None:
+        async with self._lock:
+            while (delta := self._dt - datetime.now()) > timedelta(seconds=0):
+                await asyncio.sleep(delta.total_seconds())
+
+
+T = TypeVar("T")
 
 
 class Throttler(object):
@@ -16,86 +46,92 @@ class Throttler(object):
     bucket. It will keep the bucket overturned until it completes. When it
     completes, the bucket will wait to be filled so that another task can use
     it.
-
-    Note that `refresh = 0` is just a semaphore.
-
-    :param pod_id: Pod ID
-    :param state: PC Pod State
     """
-
-    _restore_time: timedelta
-    _restore_last: datetime
-    _buckets_total: float
-    _buckets_taken: float
-    _buckets_pending: float
-    _buckets_are_pending: asyncio.Event
-    _lock: asyncio.Lock
 
     def __init__(
         self,
-        buckets: float,
+        buckets: int,
         refresh: Union[float, timedelta],
+        stagger: Union[float, timedelta] = timedelta(0.0),
     ):
         """
         Create a throttle object.
 
         :param buckets: Number of buckets (concurrent tasks).
         :param refresh: Time (seconds) taken to fill a bucket.
+        :param stagger: Stagger task start times.
         """
-
         if isinstance(refresh, timedelta):
             self._restore_time = refresh
         else:
             self._restore_time = timedelta(seconds=refresh)
-        self._restore_last = datetime.utcnow()
-        self._buckets_total = buckets
-        self._buckets_taken = 0.0
-        self._buckets_pending = 0.0
-        self._buckets_are_pending = asyncio.Event()
-        self._buckets_are_pending.set()
-        self._lock = asyncio.Lock()
 
-    def _refresh(self):
-        now = datetime.utcnow()
-        restored_buckets = (now - self._restore_last) / self._restore_time
-        self._buckets_pending -= restored_buckets
-        self._buckets_pending = max(0, self._buckets_pending)
-        self._restore_last = now
-        if self._buckets_pending + self._buckets_taken < self._buckets_total:
-            return 0
+        if isinstance(stagger, timedelta):
+            self._stagger = stagger
         else:
-            taken = self._buckets_pending
-            time = taken % 1 * self._restore_time
-            return time.total_seconds()
+            self._stagger = timedelta(seconds=stagger)
 
-    async def _grab_bucket(self):
-        async with self._lock:
-            if self._buckets_pending == 0:
-                await self._buckets_are_pending.wait()
-                self._buckets_are_pending.clear()
-            wait_time = self._refresh()
-            await asyncio.sleep(wait_time)
-            self._buckets_taken += 1
+        self._stagger_wait = _SleepUntil(timedelta(seconds=0))
 
-    def _release_bucket(self):
-        self._refresh()
-        self._buckets_taken -= 1
-        self._buckets_pending += 1
-        self._buckets_are_pending.set()
+        self._filler_task = asyncio.create_task(self._filler())
+        _background_tasks.add(self._filler_task)  # For GC
+        self._filler_task.add_done_callback(_background_tasks.discard)
 
-    async def wrap(self, co):
-        try:
-            await self._grab_bucket()
-        except asyncio.CancelledError as e:
-            await co.throw(e)
-        try:
-            result = await co
-            return result
-        finally:
-            self._release_bucket()
+        self._buckets_total = buckets
+        self._full_buckets = asyncio.Queue[None]()
+        for i in range(self._buckets_total):
+            self._full_buckets.put_nowait(None)
 
+        self._empty_buckets = asyncio.Queue[None]()
+
+    def __del__(self) -> None:
+        self._filler_task.cancel()
+
+    async def _filler(self) -> Never:
+        while True:
+            await self._empty_buckets.get()
+            await asyncio.sleep(self._restore_time.total_seconds())
+            self._full_buckets.put_nowait(None)
+
+    async def bucket(self) -> "Bucket":
+        await self._stagger_wait()
+        await self._full_buckets.get()
+        self._stagger_wait.update(self._stagger)
+
+        return Bucket(self)
+
+    @deprecated("Use .bucket")
+    async def wrap(self, co: Awaitable[T]) -> T:
+        async with self:
+            return await co
+
+    @deprecated("Use .bucket")
     async def __aenter__(self) -> None:
-        await self._grab_bucket()
+        await self._full_buckets.get()
 
+    @deprecated("Use .bucket")
     async def __aexit__(self, exc_type, exc_value, traceback):
-        self._release_bucket()
+        self._empty_buckets.put_nowait(None)
+
+
+class Bucket(AbstractAsyncContextManager[None]):
+    def __init__(self, throttler: Throttler):
+        self._used: bool = False
+        self._throttler: Throttler = throttler
+
+    async def __call__(self, co: Awaitable[T]) -> T:
+        async with self:
+            return await co
+
+    @override
+    async def __aenter__(self) -> None:
+        assert self._used is False
+
+    @override
+    async def __aexit__(self, exc_type, exc_value, traceback):
+        self._throttler._empty_buckets.put_nowait(None)
+        self._used = True
+
+    def __del__(self) -> None:
+        if self._used is False:
+            log.warn("Deleting unused bucket")

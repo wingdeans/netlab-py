@@ -64,48 +64,48 @@ def find_wormhole():
 @click.pass_context
 def debug(ctx, system, output_file, wormhole, install_wormhole):
     """
-        This will collect debugging data that will be useful for us to assist you.
+    This will collect debugging data that will be useful for us to assist you.
 
-        It will:
+    It will:
 
-        \b
-        - Collect system data
-        - Collect config and where it came from
-        - Run openssl s_client
-        - Connect to a netlab and collects debug traffic
-        - Collect `system_status_get`
-        - Collect full traceback of all errors
-        - Optional: output to file
-        - Optional: install magic wormhole
-        - Optional: send the results over magic wormhole
+    \b
+    - Collect system data
+    - Collect config and where it came from
+    - Run openssl s_client
+    - Connect to a netlab and collects debug traffic
+    - Collect `system_status_get`
+    - Collect full traceback of all errors
+    - Optional: output to file
+    - Optional: install magic wormhole
+    - Optional: send the results over magic wormhole
 
-        # Using magic wormhole
+    # Using magic wormhole
 
-        https://magic-wormhole.readthedocs.io/en/latest/
+    https://magic-wormhole.readthedocs.io/en/latest/
 
-        If you cannot easily collect the debug output, you can use the --wormhole
-        flag to easily get the debug output at a different computer. Simply install
-        magic-wormhole on the other computer and follow the instructions at the end
-        if the debug output.
+    If you cannot easily collect the debug output, you can use the --wormhole
+    flag to easily get the debug output at a different computer. Simply install
+    magic-wormhole on the other computer and follow the instructions at the end
+    if the debug output.
 
-        Example::
+    Example::
 
-        \b
-            $ netlab debug --wormhole --install-wormhole
-            2024-09-11 21:12:55 [info     ] writing file     path=/tmp/netlab_debug_0y5xltrx.txt
-            ─────────────────────────────── Collecting system data ───────────────────────────────
-            ───────────────────────────── Checking netlab sdk config ─────────────────────────────
-            ───────────────────────────── Running `openssl s_client` ─────────────────────────────
-            ──────────────────────────── Finished `openssl s_client` ─────────────────────────────
-            ─────────────────────────── Debug data collection complete ───────────────────────────
-            Sending 9.7 kB file named 'netlab_debug_0y5xltrx.txt'
-            Wormhole code is: 88-headwaters-blowtorch
-            On the other computer, please run:
+    \b
+        $ netlab debug --wormhole --install-wormhole
+        2024-09-11 21:12:55 [info     ] writing file     path=/tmp/netlab_debug_0y5xltrx.txt
+        ─────────────────────────────── Collecting system data ───────────────────────────────
+        ───────────────────────────── Checking netlab sdk config ─────────────────────────────
+        ───────────────────────────── Running `openssl s_client` ─────────────────────────────
+        ──────────────────────────── Finished `openssl s_client` ─────────────────────────────
+        ─────────────────────────── Debug data collection complete ───────────────────────────
+        Sending 9.7 kB file named 'netlab_debug_0y5xltrx.txt'
+        Wormhole code is: 88-headwaters-blowtorch
+        On the other computer, please run:
 
-            wormhole receive 88-headwaters-blowtorch
+        wormhole receive 88-headwaters-blowtorch
 
-        In this example, you would run `wormhole receive 88-headwaters-blowtorch`
-        on the reciving computer.
+    In this example, you would run `wormhole receive 88-headwaters-blowtorch`
+    on the reciving computer.
     """
 
     logging.config.dictConfig(LOGGING)

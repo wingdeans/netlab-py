@@ -7,9 +7,10 @@ from .pod import PCCloneSpec
 from .vm import VMAlloc, VMAllocHostInfo, VMAllocTotal
 
 __all__ = (
-    'VMAlloc', 'VMAllocTotal', 'VMAllocHostInfo',
-
-    'PCCloneSpec',
-
-    'HDREvent', 'HDRResult',
+    "VMAlloc",
+    "VMAllocTotal",
+    "VMAllocHostInfo",
+    "PCCloneSpec",
+    "HDREvent",
+    "HDRResult",
 )

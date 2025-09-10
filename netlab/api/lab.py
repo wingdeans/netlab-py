@@ -51,7 +51,7 @@ class LabApiMixin(ClientProtocol):
         properties: Optional[List[str]] = None,
         sort_property: Literal["ex_id", "ex_index", "ex_name", "ex_con_id"] = "ex_id",
         con_id: Optional[str] = None,
-        **kwargs
+        **kwargs,
     ) -> List[LabExerciseListResult]:
         """
         This method allows you to retrieve a list of lab exercises installed on the system.
@@ -101,10 +101,4 @@ class LabApiMixin(ClientProtocol):
         """
         method = "lab.exercise.list"
 
-        return await self.call(
-            method,
-            con_id=con_id,
-            sort_property=sort_property,
-            properties=properties,
-            **kwargs
-        )
+        return await self.call(method, con_id=con_id, sort_property=sort_property, properties=properties, **kwargs)

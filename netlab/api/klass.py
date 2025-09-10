@@ -8,25 +8,57 @@ from ._client_protocol import ClientProtocol
 class ClassApiMixin(ClientProtocol):
     "Methods for working with classes."
 
-    class_default_props = ['cls_id', 'cls_name', 'com_id']
-    class_props = ['cls_change_ex', 'cls_def_pw_account', 'cls_def_pw_console', 'cls_def_pw_enable',
-                   'cls_email_logs', 'cls_end_date', 'cls_id', 'cls_lab_limit', 'cls_max_slots_per_res',
-                   'cls_min_hours_btw_res', 'cls_name', 'cls_no_delete', 'cls_retain_ilt', 'cls_retain_period',
-                   'cls_retain_st', 'cls_self_sched', 'cls_start_date', 'cls_team_sched', 'cls_uuid', 'com_id',
-                   'enrollment', 'leads']
+    class_default_props = ["cls_id", "cls_name", "com_id"]
+    class_props = [
+        "cls_change_ex",
+        "cls_def_pw_account",
+        "cls_def_pw_console",
+        "cls_def_pw_enable",
+        "cls_email_logs",
+        "cls_end_date",
+        "cls_id",
+        "cls_lab_limit",
+        "cls_max_slots_per_res",
+        "cls_min_hours_btw_res",
+        "cls_name",
+        "cls_no_delete",
+        "cls_retain_ilt",
+        "cls_retain_period",
+        "cls_retain_st",
+        "cls_self_sched",
+        "cls_start_date",
+        "cls_team_sched",
+        "cls_uuid",
+        "com_id",
+        "enrollment",
+        "leads",
+    ]
 
-    roster_default_props = ['acc_id', 'acc_user_id', 'acc_email', 'lead']
-    roster_props = ['acc_display_name', 'acc_email', 'acc_full_name', 'acc_id', 'acc_last_login', 'acc_logins',
-                    'acc_sort_name', 'acc_time_last_access', 'acc_type', 'acc_user_id', 'cls_id', 'lead', 'ros_team']
+    roster_default_props = ["acc_id", "acc_user_id", "acc_email", "lead"]
+    roster_props = [
+        "acc_display_name",
+        "acc_email",
+        "acc_full_name",
+        "acc_id",
+        "acc_last_login",
+        "acc_logins",
+        "acc_sort_name",
+        "acc_time_last_access",
+        "acc_type",
+        "acc_user_id",
+        "cls_id",
+        "lead",
+        "ros_team",
+    ]
 
     async def class_list(
-                self,
-                *,
-                com_id: Optional[int] = None,
-                member: bool = False,
-                properties: Union[List[str], Literal['default', 'all']] = "default",
-                **kwargs
-            ) -> List[Dict[str, Any]]:
+        self,
+        *,
+        com_id: Optional[int] = None,
+        member: bool = False,
+        properties: Union[List[str], Literal["default", "all"]] = "default",
+        **kwargs,
+    ) -> List[Dict[str, Any]]:
         """
         This method allows you to retrieve a list of classes and their properties.
 
@@ -84,35 +116,35 @@ class ClassApiMixin(ClientProtocol):
             List of leads and properties sorted by acc_sort_name.
         """
         method = "class.list"
-        if properties == 'all':
+        if properties == "all":
             properties = self.class_props
-        if properties == 'default':
+        if properties == "default":
             properties = self.class_default_props
         return await self.call(method, com_id=com_id, member=member, properties=properties, **kwargs)
 
     async def class_add(
-                self,
-                *,
-                cls_name: str,
-                com_id: int,
-                cls_change_ex: bool = True,
-                cls_def_pw_account: Optional[str] = None,
-                cls_def_pw_console: Optional[str] = None,
-                cls_def_pw_enable: Optional[str] = None,
-                cls_email_logs: enums.ClassEmailLogs = enums.ClassEmailLogs.NO,
-                cls_end_date: Optional[date] = None,
-                cls_lab_limit: enums.ClassLabLimit = enums.ClassLabLimit.ENFORCE,
-                cls_max_slots_per_res: Optional[int] = None,
-                cls_min_hours_btw_res: Optional[int] = None,
-                cls_no_delete: bool = False,
-                cls_retain_ilt: bool = False,
-                cls_retain_period: Optional[date] = None,
-                cls_retain_st: bool = True,
-                cls_self_sched: bool = True,
-                cls_start_date: Optional[date] = None,
-                cls_team_sched: bool = False,
-                **kwargs
-            ) -> int:
+        self,
+        *,
+        cls_name: str,
+        com_id: int,
+        cls_change_ex: bool = True,
+        cls_def_pw_account: Optional[str] = None,
+        cls_def_pw_console: Optional[str] = None,
+        cls_def_pw_enable: Optional[str] = None,
+        cls_email_logs: enums.ClassEmailLogs = enums.ClassEmailLogs.NO,
+        cls_end_date: Optional[date] = None,
+        cls_lab_limit: enums.ClassLabLimit = enums.ClassLabLimit.ENFORCE,
+        cls_max_slots_per_res: Optional[int] = None,
+        cls_min_hours_btw_res: Optional[int] = None,
+        cls_no_delete: bool = False,
+        cls_retain_ilt: bool = False,
+        cls_retain_period: Optional[date] = None,
+        cls_retain_st: bool = True,
+        cls_self_sched: bool = True,
+        cls_start_date: Optional[date] = None,
+        cls_team_sched: bool = False,
+        **kwargs,
+    ) -> int:
         """
         This method allows you to add a class to the NETLAB+ system.
 
@@ -140,41 +172,45 @@ class ClassApiMixin(ClientProtocol):
         """
 
         method = "class.add"
-        params = {'cls_name': cls_name, 'com_id': com_id, 'cls_change_ex': cls_change_ex,
-                  'cls_email_logs': cls_email_logs, 'cls_lab_limit': cls_lab_limit, 'cls_no_delete': cls_no_delete,
-                  'cls_retain_ilt': cls_retain_ilt, 'cls_retain_st': cls_retain_st, 'cls_self_sched': cls_self_sched,
-                  'cls_team_sched': cls_team_sched}
+        params = {
+            "cls_name": cls_name,
+            "com_id": com_id,
+            "cls_change_ex": cls_change_ex,
+            "cls_email_logs": cls_email_logs,
+            "cls_lab_limit": cls_lab_limit,
+            "cls_no_delete": cls_no_delete,
+            "cls_retain_ilt": cls_retain_ilt,
+            "cls_retain_st": cls_retain_st,
+            "cls_self_sched": cls_self_sched,
+            "cls_team_sched": cls_team_sched,
+        }
 
         if cls_def_pw_account:
-            params['cls_def_pw_account'] = cls_def_pw_account
+            params["cls_def_pw_account"] = cls_def_pw_account
         if cls_def_pw_console:
-            params['cls_def_pw_console'] = cls_def_pw_console
+            params["cls_def_pw_console"] = cls_def_pw_console
         if cls_def_pw_enable:
-            params['cls_def_pw_enable'] = cls_def_pw_enable
+            params["cls_def_pw_enable"] = cls_def_pw_enable
 
         if cls_start_date:
-            params['cls_start_date'] = cls_start_date
+            params["cls_start_date"] = cls_start_date
         if cls_end_date:
-            params['cls_end_date'] = cls_end_date
+            params["cls_end_date"] = cls_end_date
 
         if cls_max_slots_per_res:
-            params['cls_max_slots_per_res'] = cls_max_slots_per_res
+            params["cls_max_slots_per_res"] = cls_max_slots_per_res
         if cls_min_hours_btw_res:
-            params['cls_min_hours_btw_res'] = cls_min_hours_btw_res
+            params["cls_min_hours_btw_res"] = cls_min_hours_btw_res
 
         if cls_retain_period:
-            params['cls_retain_period'] = cls_retain_period
+            params["cls_retain_period"] = cls_retain_period
 
         params.update(kwargs)
         return int(await self.call(method, **params))
 
     async def class_get(
-                self,
-                *,
-                cls_id: int,
-                properties: Union[List[str], Literal['all', 'default']] = "default",
-                **kwargs
-            ) -> Dict[str, Any]:
+        self, *, cls_id: int, properties: Union[List[str], Literal["all", "default"]] = "default", **kwargs
+    ) -> Dict[str, Any]:
         """
         This method allows you to retrieve a single class and properties.
 
@@ -231,36 +267,36 @@ class ClassApiMixin(ClientProtocol):
         """
 
         method = "class.get"
-        if properties == 'all':
+        if properties == "all":
             properties = self.class_props
-        if properties == 'default':
+        if properties == "default":
             properties = self.class_default_props
         return await self.call(method, cls_id=cls_id, properties=properties, **kwargs)
 
     async def class_update(
-                self,
-                *,
-                cls_id: int,
-                cls_change_ex: Optional[bool] = None,
-                cls_def_pw_account: Optional[str] = None,
-                cls_def_pw_console: Optional[str] = None,
-                cls_def_pw_enable: Optional[str] = None,
-                cls_email_logs: Optional[enums.ClassEmailLogs] = None,
-                cls_end_date: Optional[date] = None,
-                cls_lab_limit: Optional[enums.ClassLabLimit] = None,
-                cls_max_slots_per_res: Optional[int] = None,
-                cls_min_hours_btw_res: Optional[int] = None,
-                cls_name: Optional[str] = None,
-                cls_no_delete: Optional[bool] = None,
-                cls_retain_ilt: Optional[bool] = None,
-                cls_retain_period: Optional[int] = None,
-                cls_retain_st: Optional[bool] = None,
-                cls_self_sched: Optional[bool] = None,
-                cls_start_date: Optional[date] = None,
-                cls_team_sched: Optional[bool] = None,
-                cls_ext_slots_per_res: Optional[Union[int, enums.ClassExtensionSlots]] = None,
-                **kwargs
-            ) -> Literal["OK"]:
+        self,
+        *,
+        cls_id: int,
+        cls_change_ex: Optional[bool] = None,
+        cls_def_pw_account: Optional[str] = None,
+        cls_def_pw_console: Optional[str] = None,
+        cls_def_pw_enable: Optional[str] = None,
+        cls_email_logs: Optional[enums.ClassEmailLogs] = None,
+        cls_end_date: Optional[date] = None,
+        cls_lab_limit: Optional[enums.ClassLabLimit] = None,
+        cls_max_slots_per_res: Optional[int] = None,
+        cls_min_hours_btw_res: Optional[int] = None,
+        cls_name: Optional[str] = None,
+        cls_no_delete: Optional[bool] = None,
+        cls_retain_ilt: Optional[bool] = None,
+        cls_retain_period: Optional[int] = None,
+        cls_retain_st: Optional[bool] = None,
+        cls_self_sched: Optional[bool] = None,
+        cls_start_date: Optional[date] = None,
+        cls_team_sched: Optional[bool] = None,
+        cls_ext_slots_per_res: Optional[Union[int, enums.ClassExtensionSlots]] = None,
+        **kwargs,
+    ) -> Literal["OK"]:
         """
         This method allows you to update a class and its properties.
 
@@ -287,55 +323,49 @@ class ClassApiMixin(ClientProtocol):
         """
 
         method = "class.update"
-        params: Dict[str, Any] = {'cls_id': cls_id}
+        params: Dict[str, Any] = {"cls_id": cls_id}
 
         if cls_name:
-            params['cls_name'] = cls_name
+            params["cls_name"] = cls_name
         if cls_start_date:
-            params['cls_start_date'] = cls_start_date
+            params["cls_start_date"] = cls_start_date
         if cls_end_date:
-            params['cls_end_date'] = cls_end_date
+            params["cls_end_date"] = cls_end_date
         if cls_def_pw_account:
-            params['cls_def_pw_account'] = cls_def_pw_account
+            params["cls_def_pw_account"] = cls_def_pw_account
         if cls_def_pw_console:
-            params['cls_def_pw_console'] = cls_def_pw_console
+            params["cls_def_pw_console"] = cls_def_pw_console
         if cls_def_pw_enable:
-            params['cls_def_pw_enable'] = cls_def_pw_enable
+            params["cls_def_pw_enable"] = cls_def_pw_enable
         if cls_email_logs:
-            params['cls_email_logs'] = cls_email_logs
+            params["cls_email_logs"] = cls_email_logs
         if cls_lab_limit:
-            params['cls_lab_limit'] = cls_lab_limit
+            params["cls_lab_limit"] = cls_lab_limit
         if cls_no_delete is not None:
-            params['cls_no_delete'] = cls_no_delete
+            params["cls_no_delete"] = cls_no_delete
         if cls_retain_ilt is not None:
-            params['cls_retain_ilt'] = cls_retain_ilt
+            params["cls_retain_ilt"] = cls_retain_ilt
         if cls_retain_st is not None:
-            params['cls_retain_st'] = cls_retain_st
+            params["cls_retain_st"] = cls_retain_st
         if cls_retain_period:
-            params['cls_retain_period'] = cls_retain_period
+            params["cls_retain_period"] = cls_retain_period
         if cls_self_sched is not None:
-            params['cls_self_sched'] = cls_self_sched
+            params["cls_self_sched"] = cls_self_sched
         if cls_team_sched is not None:
-            params['cls_team_sched'] = cls_team_sched
+            params["cls_team_sched"] = cls_team_sched
         if cls_change_ex is not None:
-            params['cls_change_ex'] = cls_change_ex
+            params["cls_change_ex"] = cls_change_ex
         if cls_min_hours_btw_res:
-            params['cls_min_hours_btw_res'] = cls_min_hours_btw_res
+            params["cls_min_hours_btw_res"] = cls_min_hours_btw_res
         if cls_max_slots_per_res:
-            params['cls_max_slots_per_res'] = cls_max_slots_per_res
+            params["cls_max_slots_per_res"] = cls_max_slots_per_res
         if cls_ext_slots_per_res is not None:
-            params['cls_ext_slots_per_res'] = cls_ext_slots_per_res
+            params["cls_ext_slots_per_res"] = cls_ext_slots_per_res
 
         params.update(kwargs)
         return await self.call(method, **params)
 
-    async def class_remove(
-                self,
-                *,
-                cls_id: int,
-                delete_students: bool = False,
-                **kwargs
-            ) -> None:
+    async def class_remove(self, *, cls_id: int, delete_students: bool = False, **kwargs) -> None:
         """
         This method removes a class from the NETLAB+ system.
 
@@ -348,14 +378,8 @@ class ClassApiMixin(ClientProtocol):
         return await self.call(method, cls_id=cls_id, delete_students=delete_students, **kwargs)
 
     async def class_roster_add(
-                self,
-                *,
-                acc_id: str,
-                cls_id: str,
-                lead: bool = False,
-                ros_team: Optional[str] = None,
-                **kwargs
-            ) -> Literal["OK"]:
+        self, *, acc_id: str, cls_id: str, lead: bool = False, ros_team: Optional[str] = None, **kwargs
+    ) -> Literal["OK"]:
         """
         This method allows you to add a member to a class roster.
 
@@ -366,21 +390,15 @@ class ClassApiMixin(ClientProtocol):
         """
 
         method = "class.roster.add"
-        params = {'acc_id': acc_id, 'cls_id': cls_id, 'lead': lead}
+        params = {"acc_id": acc_id, "cls_id": cls_id, "lead": lead}
 
         if ros_team:
-            params['ros_team'] = ros_team
+            params["ros_team"] = ros_team
 
         params.update(kwargs)
         return await self.call(method, **params)
 
-    async def class_roster_list(
-                self,
-                *,
-                cls_id: int,
-                leads: bool = False,
-                **kwargs
-            ):
+    async def class_roster_list(self, *, cls_id: int, leads: bool = False, **kwargs):
         """
         This method lists users in the class roster.
 
@@ -423,13 +441,7 @@ class ClassApiMixin(ClientProtocol):
         method = "class.roster.list"
         return await self.call(method, cls_id=cls_id, leads=leads, **kwargs)
 
-    async def class_roster_remove(
-                self,
-                *,
-                acc_id: int,
-                cls_id: str,
-                **kwargs
-            ) -> None:
+    async def class_roster_remove(self, *, acc_id: int, cls_id: str, **kwargs) -> None:
         """
         This method removes a user from the class roster.
 
@@ -441,12 +453,12 @@ class ClassApiMixin(ClientProtocol):
         return await self.call(method, acc_id=acc_id, cls_id=cls_id, **kwargs)
 
     async def class_roster_get(
-                self,
-                *,
-                cls_id: int,
-                acc_id: Optional[int],
-                **kwargs,
-            ) -> Dict[str, Any]:
+        self,
+        *,
+        cls_id: int,
+        acc_id: Optional[int],
+        **kwargs,
+    ) -> Dict[str, Any]:
         """
         This method returns class roster information for a single user.
 
@@ -484,18 +496,18 @@ class ClassApiMixin(ClientProtocol):
         ros_team
             Team identifier [A-Z] or `None` if user is not assigned to a team.
         """
-        method = 'class.roster.get'
+        method = "class.roster.get"
 
         return await self.call(method, acc_id=acc_id, cls_id=cls_id, **kwargs)
 
     async def class_roster_team_update(
-                self,
-                *,
-                cls_id: int,
-                ros_team: Optional[str] = None,
-                roster_acc_id: List[int],
-                **kwargs,
-            ) -> str:
+        self,
+        *,
+        cls_id: int,
+        ros_team: Optional[str] = None,
+        roster_acc_id: List[int],
+        **kwargs,
+    ) -> str:
         """
         This method will create and update teams (groups of students) for a given class roster.
 
@@ -506,9 +518,9 @@ class ClassApiMixin(ClientProtocol):
         :param roster_acc_id: A list of account IDs to assign to the specified team.
         """
 
-        method = 'class.roster.team.update'
+        method = "class.roster.team.update"
 
-        acc_id_csv = ','.join(map(str, roster_acc_id))
+        acc_id_csv = ",".join(map(str, roster_acc_id))
 
         return await self.call(method, cls_id=cls_id, ros_team=ros_team, roster_acc_id=acc_id_csv, **kwargs)
 
@@ -594,7 +606,7 @@ class ClassApiMixin(ClientProtocol):
         self,
         *,
         cls_id: int,
-        properties: Union[Literal['all'], List[str]] = 'all',
+        properties: Union[Literal["all"], List[str]] = "all",
         **kwargs,
     ) -> List[Dict[str, Any]]:
         """
@@ -642,8 +654,8 @@ class ClassApiMixin(ClientProtocol):
         """
         method = "class.content.list"
 
-        if properties == 'all':
-            properties = cast(Literal['all'], None)
+        if properties == "all":
+            properties = cast(Literal["all"], None)
 
         return await self.call(
             method,

@@ -38,6 +38,7 @@ class VMAlloc(TypedDict):
     """
     VMAlloc contains information about potential VM resource consumption in a given pod.
     """
+
     total: VMAllocTotal
     """
     Contains total number of virtual machines, virtual CPUs, and memory allocation of the

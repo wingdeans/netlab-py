@@ -5,17 +5,18 @@ class PodCategory(Enum):
     """
     Pod category type.
     """
-    REAL_EQUIPMENT = 'RE'
+
+    REAL_EQUIPMENT = "RE"
     "Real Equipment Pod (i.e. Cisco Equipment)"
-    PERSISTENT_VM = 'PV'
+    PERSISTENT_VM = "PV"
     "Persistent VM Pod"
-    EPHEMERAL_VM = 'EV'
+    EPHEMERAL_VM = "EV"
     "Ephemeral VM Pod"
-    MASTER_VM = 'MV'
+    MASTER_VM = "MV"
     "Master VM Pod"
-    NORMAL_VM = 'NV'
+    NORMAL_VM = "NV"
     "Normal VM Pod"
-    TEMPLATE_VM = 'TV'
+    TEMPLATE_VM = "TV"
     "Template VM Pod"
 
 
@@ -23,6 +24,7 @@ class PCIcon(Enum):
     """
     Icon Identifier
     """
+
     PC = "P"
     "PC"
     SERVER = "S"
@@ -33,6 +35,7 @@ class PCType(Enum):
     """
     PC Type.
     """
+
     ABSENT = "ABSENT"
     "PC is absent."
     AVMI = "AVMI"
@@ -43,6 +46,7 @@ class PLIcon(Enum):
     """
     Pod design PC icon identifier.
     """
+
     PC = "P"
     "PC"
     SERVER = "S"
@@ -53,9 +57,10 @@ class VirtualHostComPath(Enum):
     """
     Virtual host communication path.
     """
-    OUTSIDE = 'OUTSIDE'
+
+    OUTSIDE = "OUTSIDE"
     "Communication will be done on the OUTSIDE network."
-    INSIDE = 'INSIDE'
+    INSIDE = "INSIDE"
     "Communication will be done on the INSIDE (169.254.0.x) network."
 
 
@@ -63,18 +68,19 @@ class VirtualMachineRole(Enum):
     """
     Virtual machine role in NETLAB+ inventory.
     """
-    NORMAL = 'NORMAL'
+
+    NORMAL = "NORMAL"
     "Virtual machine will typically revert to snapshot after reservation."
-    MASTER = 'MASTER'
+    MASTER = "MASTER"
     """
     Virtual machine is often associated with the Master Pod. Additional protections are in place
     to prevent accidental removal.
     """
-    PERSISTENT = 'PERSISTENT'
+    PERSISTENT = "PERSISTENT"
     """
     Virtual machine will not revert to snapshot after reservation.
     """
-    TEMPLATE = 'TEMPLATE'
+    TEMPLATE = "TEMPLATE"
     """
     Pristine virtual machine image used as the basis for cloning many virtual machines.
     Template VMs cannot be powered on, modified, or assigned to pods.
@@ -85,11 +91,12 @@ class PodState(Enum):
     """
     PC Pod State
     """
-    ONLINE = 'ONLINE'
+
+    ONLINE = "ONLINE"
     "Online."
-    OFFLINE = 'OFFLINE'
+    OFFLINE = "OFFLINE"
     "Offline"
-    RESUME = 'RESUME'
+    RESUME = "RESUME"
     "Resume"
 
 
@@ -97,13 +104,14 @@ class RemoveVMS(Enum):
     """
     How to remove VMs during pod removal.
     """
-    NONE = 'NONE'
+
+    NONE = "NONE"
     "None"
-    LOCAL = 'LOCAL'
+    LOCAL = "LOCAL"
     "Local"
-    DATACENTER = 'DATACENTER'
+    DATACENTER = "DATACENTER"
     "Datacenter"
-    DISK = 'DISK'
+    DISK = "DISK"
     "Disk"
 
 
@@ -114,6 +122,7 @@ class PodAdminState(Enum):
     The administrative state is the state that is desired, not necessarily the current running
     state (:py:class:`netlab.enums.PodAdminState`).
     """
+
     OFFLINE = "OFFLINE"
     "Pod is offline and idle."
     ONLINE = "ONLINE"
@@ -142,6 +151,7 @@ class PodCurrentState(Enum):
     """
     This enumeration describes the possible running states of a pod.
     """
+
     OFFLINE = "OFFLINE"
     "Pod is offline and idle."
     ONLINE = "ONLINE"

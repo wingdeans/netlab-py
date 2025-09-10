@@ -1,3 +1,3 @@
 "Netlab SDK"
 
-__title__ = 'netlab'
+__title__ = "netlab"

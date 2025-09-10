@@ -15,22 +15,22 @@ async def main():
     else:
         sys_args = sys.argv[1]
     prtg = json.loads(sys_args)
-    system = prtg.get('params', "default").lower()
+    system = prtg.get("params", "default").lower()
 
     # PRTG runs sensors as a different user. Specify the Administrator user's netlab config file here
-    async with NetlabClient(system, config_path='C:/Users/Administrator/.netlab/config.json') as client:
+    async with NetlabClient(system, config_path="C:/Users/Administrator/.netlab/config.json") as client:
         # query data from netlab api
         response = await client.system_usage_memory()
 
-        total_b = response['ram']['total_b']
-        free_b = response['ram']['free_b']
+        total_b = response["ram"]["total_b"]
+        free_b = response["ram"]["free_b"]
         free_pct = int((free_b / total_b) * 100)
 
         # create sensor result
         result = CustomSensorResult("OK")
 
         # add primary channel for percentage of free memory
-        result.add_channel(channel_name="Percent Free Memory", primary_channel=True, unit='Percent', value=free_pct)
+        result.add_channel(channel_name="Percent Free Memory", primary_channel=True, unit="Percent", value=free_pct)
 
         # additional channels for remaining values
         result.add_channel(channel_name="Free Memory", unit="BytesMemory", value=free_b)

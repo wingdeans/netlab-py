@@ -3,11 +3,12 @@ from enum import Enum
 
 class FreeAlarm(Enum):
     "These values are triggered when a disk's free space has dropped below a determined threshold."
-    CLEAR = 'CLEAR'
+
+    CLEAR = "CLEAR"
     "The disk has adequate free space."
-    WARN = 'WARN'
+    WARN = "WARN"
     "The disk has reached free space warning"
-    MAJOR = 'MAJOR'
+    MAJOR = "MAJOR"
     "The disk is nearly out of free space."
-    CRITICAL = 'CRITICAL'
+    CRITICAL = "CRITICAL"
     "The disk is out of free space."

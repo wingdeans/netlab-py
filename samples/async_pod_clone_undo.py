@@ -15,13 +15,11 @@ async def remove_pod(client, pod_number):
 
 async def main():
     async with NetlabClient() as client:
-        for pod_task in asyncio.as_completed([
-            remove_pod(client, i) for i in POD_RANGE
-        ]):
+        for pod_task in asyncio.as_completed([remove_pod(client, i) for i in POD_RANGE]):
             pod_name = await pod_task
 
-            print(f'Removed pod: {pod_name}')
+            print(f"Removed pod: {pod_name}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     asyncio.run(main())

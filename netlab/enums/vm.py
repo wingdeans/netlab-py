@@ -3,6 +3,7 @@ from enum import Enum
 
 class PowerState(Enum):
     "Remote PC power state change."
+
     POWERED_ON = "POWERED_ON"
     "Remote PC has powered on."
     POWERED_OFF = "POWER_OFF"
@@ -27,22 +28,25 @@ class PowerState(Enum):
 
 class CloneStorageAllocation(Enum):
     "How to allocate VM image."
-    ONDEMAND = 'ONDEMAND'
+
+    ONDEMAND = "ONDEMAND"
     "Allocate on demand."
-    PREALLOCATED = 'PREALLOCATED'
+    PREALLOCATED = "PREALLOCATED"
     "Preallocate."
 
 
 class CloneType(Enum):
     "How to clone."
-    LINKED = 'LINKED'
+
+    LINKED = "LINKED"
     "Delta of a full virtual machine."
-    FULL = 'FULL'
+    FULL = "FULL"
     "Complete copy of the virtual machine."
 
 
 class VirtualMachineLicenseType(Enum):
     "Virtual machine type."
+
     VHOST = "vhost"
     "License is for a vCenter server."
     VCENTER = "vcenter"
