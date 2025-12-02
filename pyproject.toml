@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "netlab"
-version = "24.0.0"
+version = "24.1.0"
 description = "NETLAB+ VE SDK for Python"
 license = "MIT"
 readme = "README.md"
@@ -46,7 +46,7 @@ taskgroup = "^0.2.2"
 doc2dash = "^3.1.0"
 python-json-logger = "^3.3.0"
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
 pytest-cov = "^2.11.1"
 pytest = ">= 3.0.1"
 tox = ">= 2.4"
@@ -61,6 +61,7 @@ pytest-asyncio = "^0.15.1"
 types-tabulate = "^0.1.0"
 cryptography = ">36.0.0"
 ruff = "*"
+types-toml = "*"
 
 [tool.mypy]
 python_version = "3.10"

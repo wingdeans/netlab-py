@@ -1,14 +1,12 @@
-import asyncio
 from pprint import pprint
 
-from netlab.async_client import NetlabClient
+from netlab.sync_client import SyncClient
 
 
 async def main():
-    async with NetlabClient() as connection:
-        info = await connection.system_status_get()
-        pprint(info)
+    client = SyncClient()
+    pprint(client.system_status_get())
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()

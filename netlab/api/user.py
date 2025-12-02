@@ -484,9 +484,11 @@ class UserApiMixin(ClientProtocol):
         """
         # Netlab does not understand bool; json.dumps(default) is not called for bools, only on
         # non-json-native objects.
-        new_filter: Optional[Dict[str, Any]]
+        new_filter: dict[str, Any] | str | None
         if filter is None:
             new_filter = None
+        elif isinstance(filter, str):
+            new_filter = filter
         else:
             new_filter = {}
             for k, v in filter.items():

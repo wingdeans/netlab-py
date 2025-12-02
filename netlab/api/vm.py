@@ -815,8 +815,19 @@ class VmApiMixin(ClientProtocol):
         :param snapshot_id: Snapshot identifier.
         """
         method = "vm.snapshot.revert.task"
+
+        params = {}
+
+        if snapshot_id is not None:
+            params["snapshot_id"] = snapshot_id
+
         return await self.call(
-            method, vm_id=vm_id, pc_id=pc_id, snapshot_name=snapshot_name, snapshot_id=snapshot_id, **kwargs
+            method,
+            vm_id=vm_id,
+            pc_id=pc_id,
+            snapshot_name=snapshot_name,
+            **params,
+            **kwargs,
         )
 
     async def vm_clone_task(

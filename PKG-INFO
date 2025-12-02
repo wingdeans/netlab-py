@@ -1,9 +1,9 @@
-Metadata-Version: 2.1
+Metadata-Version: 2.4
 Name: netlab
-Version: 24.0.0
+Version: 24.1.0
 Summary: NETLAB+ VE SDK for Python
-Home-page: https://www.netdevgroup.com/
 License: MIT
+License-File: LICENSE
 Keywords: netlab,development,netlab,ndg
 Author: Aaron Schif
 Author-email: aschif@netdevgroup.com
@@ -20,6 +20,9 @@ Classifier: Operating System :: POSIX :: Linux
 Classifier: Programming Language :: Python :: 3
 Classifier: Programming Language :: Python :: 3.10
 Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Programming Language :: Python :: 3.13
+Classifier: Programming Language :: Python :: 3.14
 Classifier: Topic :: Utilities
 Requires-Dist: click (>=8.1.7,<9.0.0)
 Requires-Dist: doc2dash (>=3.1.0,<4.0.0)
@@ -31,6 +34,7 @@ Requires-Dist: tabulate (>=0.8,<0.9)
 Requires-Dist: taskgroup (>=0.2.2,<0.3.0)
 Requires-Dist: tomli (>=2.2.1,<3.0.0)
 Requires-Dist: typing-extensions (>=4.12.2,<5.0.0)
+Project-URL: Homepage, https://www.netdevgroup.com/
 Project-URL: NDG Products, https://www.netdevgroup.com/products/
 Description-Content-Type: text/markdown
 
